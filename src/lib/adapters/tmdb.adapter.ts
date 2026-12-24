@@ -1,0 +1,209 @@
+import { z } from 'zod';
+import type { UnifiedMediaItem } from '@/types/media';
+import type {
+  AdapterCandidateItem,
+  MediaProviderAdapter,
+  SearchProviderOptions,
+} from './types';
+
+const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
+const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+const TMDB_TIMEOUT_MS = 4000;
+const TMDB_ANIMATION_GENRE_ID = 16;
+
+const tmdbSearchEnvelopeSchema = z.object({
+  results: z.array(z.unknown()),
+});
+
+const tmdbMediaItemSchema = z.object({
+  id: z.number().int(),
+  media_type: z.string().optional(),
+  title: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  original_title: z.string().nullable().optional(),
+  original_name: z.string().nullable().optional(),
+  poster_path: z.string().nullable().optional(),
+  release_date: z.string().nullable().optional(),
+  first_air_date: z.string().nullable().optional(),
+  overview: z.string().nullable().optional(),
+  genre_ids: z.array(z.number()).nullable().optional(),
+  original_language: z.string().nullable().optional(),
+  popularity: z.number().nullable().optional(),
+});
+
+type TmdbRawItem = z.infer<typeof tmdbMediaItemSchema>;
+
+function extractReleaseYear(dateValue: string | null | undefined): number | null {
+  if (!dateValue) {
+    return null;
+  }
+
+  const match = /^(\d{4})/.exec(dateValue.trim());
+  if (!match) {
+    return null;
+  }
+
+  const year = Number(match[1]);
+  return Number.isInteger(year) && year >= 1000 && year <= 9999 ? year : null;
+}
+
+function normalizeOriginalTitle(
+  originalTitle: string | null | undefined,
+  title: string,
+): string | null {
+  const trimmed = originalTitle?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (trimmed.toLowerCase() === title.toLowerCase()) {
+    return null;
+  }
+
+  return trimmed;
+}
+
+function buildSignal(externalSignal?: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(TMDB_TIMEOUT_MS);
+  return externalSignal
+    ? AbortSignal.any([externalSignal, timeoutSignal])
+    : timeoutSignal;
+}
+
+function normalizeTmdbItem(
+  raw: TmdbRawItem,
+  resolvedType: 'movie' | 'tv',
+): AdapterCandidateItem | null {
+  const rawTitle = resolvedType === 'movie' ? raw.title : raw.name;
+  const title = rawTitle?.trim();
+  if (!title) {
+    return null;
+  }
+
+  const rawOriginalTitle =
+    resolvedType === 'movie' ? raw.original_title : raw.original_name;
+  const rawDate =
+    resolvedType === 'movie' ? raw.release_date : raw.first_air_date;
+
+  const posterPath = raw.poster_path?.trim();
+  const posterUrl = posterPath ? `${TMDB_IMAGE_BASE_URL}${posterPath}` : null;
+  const overview = raw.overview?.trim() || null;
+
+  const item: UnifiedMediaItem = {
+    externalId: String(raw.id),
+    source: 'tmdb',
+    type: resolvedType,
+    title,
+    originalTitle: normalizeOriginalTitle(rawOriginalTitle, title),
+    posterUrl,
+    releaseYear: extractReleaseYear(rawDate),
+    totalEpisodes: resolvedType === 'movie' ? 1 : null,
+    overview,
+  };
+
+  const isJapaneseAnimation = Boolean(
+    raw.genre_ids?.includes(TMDB_ANIMATION_GENRE_ID) &&
+      raw.original_language === 'ja',
+  );
+
+  const popularity =
+    typeof raw.popularity === 'number' && Number.isFinite(raw.popularity)
+      ? raw.popularity
+      : 0;
+
+  return {
+    item,
+    isJapaneseAnimation,
+    popularity,
+  };
+}
+
+export class TmdbAdapter implements MediaProviderAdapter {
+  readonly source = 'tmdb' as const;
+
+  async search(options: SearchProviderOptions): Promise<AdapterCandidateItem[]> {
+    if (options.type === 'anime') {
+      return [];
+    }
+
+    const readAccessToken = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
+    const apiKey = process.env.TMDB_API_KEY?.trim();
+
+    if (!readAccessToken && !apiKey) {
+      throw new Error(
+        'TMDB credentials are not configured (TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY).',
+      );
+    }
+
+    const endpoint =
+      options.type === 'movie'
+        ? '/search/movie'
+        : options.type === 'tv'
+          ? '/search/tv'
+          : '/search/multi';
+
+    const url = new URL(`${TMDB_API_BASE_URL}${endpoint}`);
+    url.searchParams.set('query', options.query);
+    url.searchParams.set('include_adult', 'false');
+    url.searchParams.set('page', '1');
+
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    };
+
+    if (readAccessToken) {
+      headers.Authorization = `Bearer ${readAccessToken}`;
+    } else if (apiKey) {
+      url.searchParams.set('api_key', apiKey);
+    }
+
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      headers,
+      signal: buildSignal(options.signal),
+    });
+
+    if (!response.ok) {
+      throw new Error(`TMDB request failed with HTTP ${response.status}.`);
+    }
+
+    const payload: unknown = await response.json();
+    const parsedEnvelope = tmdbSearchEnvelopeSchema.safeParse(payload);
+
+    if (!parsedEnvelope.success) {
+      throw new Error('TMDB returned an unexpected response payload.');
+    }
+
+    const candidates: AdapterCandidateItem[] = [];
+
+    for (const rawEntry of parsedEnvelope.data.results) {
+      const parsedItem = tmdbMediaItemSchema.safeParse(rawEntry);
+      if (!parsedItem.success) {
+        continue;
+      }
+
+      const raw = parsedItem.data;
+      let resolvedType: 'movie' | 'tv';
+
+      if (options.type === 'all') {
+        if (raw.media_type !== 'movie' && raw.media_type !== 'tv') {
+          continue;
+        }
+        resolvedType = raw.media_type;
+      } else {
+        resolvedType = options.type;
+      }
+
+      const candidate = normalizeTmdbItem(raw, resolvedType);
+      if (candidate) {
+        candidates.push(candidate);
+      }
+    }
+
+    if (options.type !== 'all') {
+      return candidates.slice(0, options.limit);
+    }
+
+    return candidates;
+  }
+}
