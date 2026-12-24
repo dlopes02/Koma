@@ -22,7 +22,15 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.key
+*.p12
+*.pfx
+
+# editor & IDE
+.vscode/
+.idea/
 
 # debug
 npm-debug.log*
