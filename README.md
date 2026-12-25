@@ -15,9 +15,13 @@
 - **Identidade Visual "KOMA · Neo-Editorial Cinema" (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Obsidian Ink* (`#09090D` + Vermilion `#FF4632`) e tema claro *Editorial Ivory Magazine* (`#F6F2EA` + Vermilion `#DF3624`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
 - **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
 - **Estúdio Widescreen Poster-First + Virtual Scrolling:** Layouts até `1920px` com alternador de vista **Galeria (pósteres 2:3 até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
-- **Filtragem e Ordenação Server-Side na `/library`:** Contadores reais por estado e formato calculados em PostgreSQL (com atualização otimista e rollback), pedidos canceláveis (`AbortController`) em `GET /api/entries` e paginação determinística por cursor acima de dezenas ou centenas de obras.
-- **Edição de Perfil (`PATCH /api/profile`):** Modal acessível (`ProfileSettingsModal`) para editar nome de exibição e URL de avatar com validação Zod v4 estrita (`http:`/`https:`), pré-visualização ao vivo com fallback para iniciais e resposta `Cache-Control: no-store` sem exposição de `email`.
-- **Perfis Públicos (`/u/[username]`), Favicon & OpenGraph Dinâmico:** Página pública panorâmica com KPIs em SQL, distribuição por formato/estado, histograma de notas `1–10`, favicon editorial (`src/app/icon.tsx`) e cartões `1200x630` via `next/og` na home (`/opengraph-image`) e nos perfis (`/u/[username]/opengraph-image`).
+- **Filtragem, Atalhos (`⌘K` / `Ctrl+K` e `/`) & Nota Média em Tempo Real na `/library`:** Contadores reais por estado, formato e nota média (`scoreSum` / `ratedCount`) calculados em PostgreSQL com atualização otimista instantânea e rollback seguro, atalhos de produtividade (`Ctrl+K` para pesquisa global e `/` para filtro local), pedidos canceláveis (`AbortController`) em `GET /api/entries` e paginação determinística por cursor.
+- **Centro de Definições em 3 Abas (Perfil, Segurança & Portabilidade de Dados):**
+  - **Perfil (`PATCH /api/profile`):** Edição de nome, URL de avatar (`http:`/`https:`) e biografia curta (`bio` até 160 caracteres) com pré-visualização ao vivo e zero exposição de `email`.
+  - **Segurança:** Alteração de palavra-passe (com revogação automática de outras sessões) e **Eliminação Definitiva de Conta** protegida por confirmação de palavra-passe.
+  - **Dados & Exportação (`GET /api/entries/export`):** Download direto em **JSON** e **CSV RFC 4180 (UTF-8 BOM)** com neutralização de *CSV Formula Injection* (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- **Ciclo Completo de Autenticação & Proteção de Produção:** Recuperação de palavra-passe (`/forgot-password` e `/reset-password`) com envio transacional HTML/plain-text via **Resend** (`fetch` nativo, opcional com fallback em dev), input com botão Mostrar/Ocultar e medidor de força de 4 segmentos, **Cloudflare Turnstile CAPTCHA** opcional (adaptativo Dark/Light e PT/EN), *sliding-window rate limiting* por rota/IP/utilizador (`429 TOO_MANY_REQUESTS`), *security headers* HTTP globais e *health check* (`GET /api/health`).
+- **Perfis Públicos (`/u/[username]`) com Bio & Destaques Top 4:** Cabeçalho editorial com biografia, faixa curada **Destaques / Top Highlights** (top 4 obras com `score >= 8`), KPIs SQL, histograma `1–10`, guarda de concorrência em paginação (`AbortController`), favicon (`src/app/icon.tsx`), cartões OpenGraph `1200x630`, `robots.txt`, `sitemap.xml` e páginas legais bilingues (`/privacy` e `/terms`).
 
 ---
 
@@ -30,8 +34,8 @@
 | **Estilização & UI** | Tailwind CSS `4` (tokens semânticos Dark/Light), `Bricolage Grotesque` + `Geist`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
 | **Internacionalização** | Sistema `PT / EN` tipado estrito (`PreferencesProvider` + `useI18n` hydration-safe) |
 | **Base de Dados & ORM** | PostgreSQL (compatível com Neon / Supabase), Drizzle ORM + `drizzle-kit`, `postgres.js` |
-| **Autenticação** | Better Auth (email/password + `username` único *case-insensitive*) |
-| **Testes** | Vitest (testes unitários determinísticos de adaptadores, validações, serviços e rotas) |
+| **Autenticação & Segurança** | Better Auth (login, registo, reset/change password, delete account), Rate Limiter *sliding-window*, Cloudflare Turnstile opcional, Resend opcional |
+| **Testes** | Vitest (testes unitários determinísticos de adaptadores, segurança, email, exportação, validações, serviços e rotas) |
 
 ---
 
@@ -46,25 +50,32 @@
 src/
 ├── app/
 │   ├── api/
-│   │   ├── auth/[...all]/      # Better Auth handlers
-│   │   ├── entries/            # GET/POST /api/entries & PATCH/DELETE /api/entries/[id]
-│   │   ├── profile/            # PATCH /api/profile (edição autenticada de nome e avatar)
-│   │   ├── search/             # GET /api/search (TMDB + AniList)
-│   │   └── users/[username]/   # GET /api/users/[username] (perfil público + cache HTTP)
+│   │   ├── auth/[...all]/      # Better Auth handlers + rate limit & Turnstile guard
+│   │   ├── entries/            # GET/POST /api/entries, PATCH/DELETE /api/entries/[id] & GET /api/entries/export
+│   │   ├── health/             # GET /api/health (SELECT 1 + latência PostgreSQL)
+│   │   ├── profile/            # PATCH /api/profile (nome, avatar e bio até 160 chars)
+│   │   ├── search/             # GET /api/search (TMDB + AniList com rate limit)
+│   │   └── users/[username]/   # GET /api/users/[username] (perfil, stats, top 4 highlights e entradas)
+│   ├── error.tsx & not-found.tsx # Páginas globais editoriais Dark/Light + PT/EN
+│   ├── forgot-password/        # Pedido seguro de recuperação de palavra-passe
+│   ├── reset-password/         # Redefinição de palavra-passe com Suspense + validação de token
+│   ├── privacy/ & terms/       # Páginas legais bilingues PT/EN e atribuição oficial TMDB/AniList
+│   ├── robots.ts & sitemap.ts  # Metadados SEO estáticos para crawlers
 │   ├── icon.tsx                # Favicon editorial 32x32 gerado via next/og
 │   ├── opengraph-image.tsx     # Cartão OpenGraph 1200x630 da página inicial
-│   ├── library/                # Estúdio autenticado widescreen (sidebar + filtragem server-side)
-│   ├── login/ & register/      # Autenticação split-screen full-bleed
-│   └── u/[username]/           # Perfil público panorâmico, not-found.tsx & opengraph-image.tsx
+│   ├── library/                # Estúdio autenticado widescreen (Ctrl+K, nota média live, 3 abas de definições)
+│   ├── login/ & register/      # Autenticação split-screen com toggle de password, força e Turnstile
+│   └── u/[username]/           # Perfil público com bio, Destaques Top 4, not-found.tsx & opengraph-image.tsx
 ├── components/
-│   ├── auth/                   # Painel visual editorial e formulários split-screen de login/registo
-│   ├── home/                   # LandingView cinematográfica widescreen (vitrine Bento + 4 pilares)
-│   ├── library/                # Workspace, pesquisa, cartões Galeria/Compacto e modais de detalhe/perfil
-│   ├── profile/                # Header panorâmico, painel Bento de estatísticas SQL e biblioteca pública
+│   ├── auth/                   # AuthVisualPanel, PasswordInput, TurnstileWidget e formulários split-screen
+│   ├── home/                   # LandingView cinematográfica widescreen (vitrine Bento + 4 pilares + rodapé legal)
+│   ├── legal/                  # LegalDocumentView bilingue para Privacidade e Termos
+│   ├── library/                # Workspace, pesquisa (Ctrl+K), cartões e modais de detalhe e definições (3 abas)
+│   ├── profile/                # Header com bio, ProfileHighlightsStrip (Top 4), Stats Bento e biblioteca pública
 │   ├── providers/              # PreferencesProvider (tema Dark/Light + idioma PT/EN hydration-safe)
 │   └── shared/                 # VirtualizedMediaGrid (até 6 colunas) & ThemeLocaleControls
-├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL
-├── lib/                        # Adaptadores, serviços de domínio, autenticação, i18n e schemas Zod v4
+├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL incrementais
+├── lib/                        # Adaptadores, segurança (rate-limit/turnstile), email (resend), serviços, auth e Zod v4
 └── types/                      # Contratos TypeScript partilhados (DTOs e erros de API)
 ```
 
@@ -88,9 +99,15 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 # Segredo criptográfico Better Auth (mín. 32 caracteres aleatórios)
 BETTER_AUTH_SECRET="change-me-to-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3000"
+
+# Opcionais de Produção v2.0 (degradação graciosa automática se omitidos)
+RESEND_API_KEY=""
+EMAIL_FROM="Koma <noreply@koma-list.vercel.app>"
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=""
+TURNSTILE_SECRET_KEY=""
 ```
 
-> A API GraphQL do **AniList** é pública para consultas de catálogo e não requer chave de API.
+> A API GraphQL do **AniList** é pública e não requer chave. **Resend** e **Cloudflare Turnstile** são 100% opcionais: sem essas variáveis, o widget CAPTCHA fica invisível e os links de recuperação de palavra-passe são registados na consola local em desenvolvimento.
 
 ---
 

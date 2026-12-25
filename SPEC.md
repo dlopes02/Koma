@@ -13,7 +13,7 @@
 - **Database:** PostgreSQL (Neon or Supabase compatible, pooled connections)
 - **ORM & Migrations:** Drizzle ORM + `drizzle-kit` + `postgres` (`postgres.js`)
 - **Validation:** Zod v4
-- **Authentication:** Better Auth (email/password + `username`, Drizzle PostgreSQL adapter, UUID keys)
+- **Authentication & Security:** Better Auth (email/password + `username`, password reset via Resend `fetch`, password change, account deletion), sliding-window rate limiter, optional Cloudflare Turnstile CAPTCHA, global HTTP security headers
 - **Testing:** Vitest
 
 ## 3. Architectural Principles
@@ -26,10 +26,10 @@
    - Composite uniqueness on `(source, external_id, type)` prevents numeric ID collisions between TMDB movies and TV shows.
 3. **Public Profiles & SQL-Aggregated Stats:**
    - Public routes at `/u/[username]` and `GET /api/users/[username]` resolve usernames case-insensitively via a functional `lower(username)` unique index (`users_username_lower_unique_idx`).
-   - Strict column projection guarantees `email`, `emailVerified`, passwords, tokens, and session metadata are never exposed publicly.
-   - Profile statistics (totals, episodes watched, average score, counts by status/type, and 1–10 score distribution) are aggregated directly in PostgreSQL via 4 parallel Drizzle SQL queries and rendered in `/u/[username]` as well as `/u/[username]/opengraph-image`.
+   - Strict column projection (`id`, `name`, `username`, `avatarUrl`, `bio`, `createdAt`) guarantees `email`, `emailVerified`, passwords, tokens, and session metadata are never exposed publicly.
+   - Profile statistics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `scoreSum`, counts by status/type, and 1–10 score distribution) plus Top 4 Highlights (`score >= 8`, ordered by `score DESC, updated_at DESC, id DESC`) are queried directly in PostgreSQL in parallel and rendered on `/u/[username]`.
 4. **Responsive UX, Server-Side Filtering & Sequential Optimistic Mutations:**
-   - `/library` loads initial entries and SQL status/format counts in parallel on the server, fetches filtered/sorted pages via `GET /api/entries` with `AbortController`, and updates SQL badges optimistically with rollback on error.
+   - `/library` loads initial entries and SQL status/format/score totals in parallel on the server, supports `⌘K`/`Ctrl+K` (global catalog search) and `/` (local library filter) keyboard shortcuts, fetches filtered/sorted pages via `GET /api/entries` with `AbortController`, and updates SQL badges + live `averageScore` optimistically via `trackedStatusRef`, `trackedProgressRef`, and `trackedScoreRef` with rollback on error.
    - Optimistic UI updates serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
    - Widescreen window-virtualized media grids (`VirtualizedMediaGrid`) support `gallery` (2:3 vertical posters) and `compact` modes paired with deterministic cursor pagination.
 5. **Dual Theme & Bilingual Preferences (Zero FOUC, Hydration-Safe):**
@@ -86,7 +86,7 @@
 ### Tables
 
 1. **`users`**
-   - Columns: `id` (UUID PK), `name`, `username`, `email`, `email_verified` (boolean, default `false`), `avatar_url`, `created_at` (timestamptz), `updated_at` (timestamptz).
+   - Columns: `id` (UUID PK), `name`, `username`, `email`, `email_verified` (boolean, default `false`), `avatar_url`, `bio` (nullable text), `created_at` (timestamptz), `updated_at` (timestamptz).
    - Indexes:
      - `users_username_unique_idx` (`username`, unique)
      - `users_email_unique_idx` (`email`, unique)
@@ -117,16 +117,21 @@
 
 ### Routes & Endpoints
 
-- `GET /api/search` — Parallel TMDB + AniList unified search with deduplication.
-- `GET|POST /api/auth/[...all]` — Better Auth handlers (email/password sign-up with `username`, sign-in, sign-out, session).
+- `GET /api/health` — Database connectivity probe (`SELECT 1`) returning `{ status: 'ok', database: 'connected', latencyMs, timestamp }` (`200`) or sanitized `503 degraded` with `Cache-Control: no-store`.
+- `GET /api/search` — Parallel TMDB + AniList unified search with deduplication and `search` sliding-window rate limiting (`45/min` per IP).
+- `GET|POST /api/auth/[...all]` — Better Auth handlers (sign-up, sign-in, sign-out, session, `request-password-reset`, `reset-password`, `change-password`, `delete-user`) wrapped with `auth` rate limiting (`15/15m` per IP on sensitive actions) and optional Cloudflare Turnstile verification (`x-turnstile-token`).
 - `GET /api/entries` — Authenticated library listing with status/type filters, sorting, and deterministic cursor pagination.
-- `POST /api/entries` — Authenticated entry creation with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.
-- `PATCH /api/entries/[id]` — Authenticated anti-IDOR entry update (`status`, `progress`, `score`, `review`) with progress bounds enforcement and automatic `completed` transition.
-- `DELETE /api/entries/[id]` — Authenticated anti-IDOR entry deletion preserving shared `media_items` cache (`204 No Content`).
-- `PATCH /api/profile` — Authenticated user profile update (`name`, `avatarUrl`) with strict `http:`/`https:` Zod v4 validation, `Cache-Control: no-store`, and strict `{ id, name, username, avatarUrl }` projection (never exposes `email`).
-- `GET /api/users/[username]` — Public profile endpoint returning `PublicProfileResponse` (`profile`, SQL `stats`, cursor-paginated `entries`) with `Cache-Control: public, s-maxage=30, stale-while-revalidate=60` and strict PII omission.
+- `GET /api/entries/export` — Authenticated data portability export (`?format=json|csv`, `10/5m` rate limit) omitting PII (`email`, `userId`) and neutralizing CSV Formula Injection (`=`, `+`, `-`, `@`, `\t`, `\r`) with UTF-8 BOM.
+- `POST /api/entries` — Authenticated entry creation (`60/min` `mutations` rate limit) with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.
+- `PATCH /api/entries/[id]` — Authenticated anti-IDOR entry update (`60/min` `mutations` rate limit) with progress bounds enforcement and automatic `completed` transition.
+- `DELETE /api/entries/[id]` — Authenticated anti-IDOR entry deletion (`60/min` `mutations` rate limit) preserving shared `media_items` cache (`204 No Content`).
+- `PATCH /api/profile` — Authenticated user profile update (`name`, `avatarUrl`, `bio` up to 160 chars, `60/min` `mutations` rate limit) with `Cache-Control: no-store` and strict `{ id, name, username, avatarUrl, bio }` projection (never exposes `email`).
+- `GET /api/users/[username]` — Public profile endpoint returning `PublicProfileResponse` (`profile` with `bio`, SQL `stats` with `scoreSum`, top 4 `highlights`, cursor-paginated `entries`) with `Cache-Control: public, s-maxage=30, stale-while-revalidate=60` and strict PII omission.
+- `/forgot-password` & `/reset-password` — Editorial split-screen password recovery flow (generic enumeration-safe confirmation + `<Suspense>`-wrapped token reset).
+- `/privacy` & `/terms` — Bilingual (`PT | EN`) Privacy Policy and Terms of Use pages including TMDB & AniList attributions.
+- `/robots.txt` & `/sitemap.xml` (`src/app/robots.ts`, `src/app/sitemap.ts`) — Static crawler rules disallowing `/api/` and `/library`, plus cached static sitemap.
 - `/icon` & `/opengraph-image` (`src/app/icon.tsx`, `src/app/opengraph-image.tsx`) — Dynamic `32x32` editorial favicon and `1200x630` root OpenGraph PNG generated via `next/og`.
-- `/u/[username]` — Shareable read-only public profile page with dynamic metadata, SQL KPIs, segmented format/status bars, 1–10 score histogram, interactive filters, gallery/compact views, review modal, and virtualized grid.
+- `/u/[username]` — Shareable read-only public profile page with bio, Top 4 Highlights strip (`score >= 8`), SQL KPIs, segmented format/status bars, 1–10 score histogram, abort-safe pagination, review modal, and virtualized grid.
 - `/u/[username]/opengraph-image` — Dynamic `1200x630` PNG OpenGraph card generated via `next/og` (`ImageResponse`) with real user metrics and graceful brand fallback.
 
 ### Shared Contracts (`src/types/media.ts`)
@@ -134,10 +139,10 @@
 - `MediaSource`, `MediaType`, `EntryStatus`
 - `UnifiedMediaItem`: canonical normalized media payload returned by search adapters.
 - `UserEntryDTO`: serialized entry with nested `media` summary and ISO-8601 `updatedAt`.
-- `PublicUserProfileDTO`: sanitized public user identity (`id`, `name`, `username`, `avatarUrl`, `createdAt`).
-- `UserProfileStatsDTO`: PostgreSQL-aggregated user metrics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `byStatus`, `byType`, `scoreDistribution`).
-- `PublicProfileResponse`: composite payload returned by `GET /api/users/[username]`.
-- `ApiErrorResponse`: standardized structured error envelope with machine-readable `code`, `message`, and optional field `details`.
+- `PublicUserProfileDTO`: sanitized public user identity (`id`, `name`, `username`, `avatarUrl`, `bio`, `createdAt`).
+- `UserProfileStatsDTO`: PostgreSQL-aggregated user metrics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `scoreSum`, `byStatus`, `byType`, `scoreDistribution`).
+- `PublicProfileResponse`: composite payload returned by `GET /api/users/[username]` (`profile`, `stats`, `highlights`, `entries`).
+- `ApiErrorResponse`: standardized structured error envelope with machine-readable `code` (`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `UPSTREAM_ERROR`, `INTERNAL_ERROR`), `message`, and optional field `details`.
 
 ## 6. Roadmap (Git Branches)
 
@@ -148,3 +153,4 @@
 | **Milestone 3** | `feat/entries-crud` | Better Auth integration, Zod-validated `/api/entries` CRUD, TMDB TV episode hydration, optimistic tracking | Completed |
 | **Milestone 4** | `feat/public-profile` | Final UI/UX, virtual scrolling, `/u/[username]`, SQL stats & dynamic OG images | Completed |
 | **Milestone 5 (v1.0)** | `feat/v1-redesign-polish` | Neo-Editorial widescreen redesign, Dark/Light themes, PT/EN i18n, server-side `/library` filtering, `PATCH /api/profile`, favicon & root OG | Completed |
+| **Milestone 6 (v2.0)** | `feat/v2-production-launch` | Production rate limiting, optional Turnstile & Resend, password reset/change, account deletion, JSON/CSV export, bio & Top 4 Highlights, `Ctrl+K`, live average score, `/api/health`, `/privacy`, `/terms`, SEO & global error/404 | Completed |
