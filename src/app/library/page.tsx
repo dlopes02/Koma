@@ -3,26 +3,31 @@ import { Suspense } from 'react';
 import { LibraryWorkspace } from '@/components/library/library-workspace';
 import { getSessionFromHeaders } from '@/lib/auth';
 import { listUserEntries } from '@/lib/entries/entries.service';
+import { getUserProfileStats } from '@/lib/users/profile.service';
+import type { EntryStatus, MediaType } from '@/types/media';
 
 function LibraryLoadingFallback() {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-950 text-zinc-100">
-      <div className="border-b border-zinc-800/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="h-6 w-24 animate-pulse rounded-lg bg-zinc-900" />
-          <div className="h-8 w-36 animate-pulse rounded-xl bg-zinc-900" />
-        </div>
-      </div>
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="h-20 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50" />
-        <div className="h-14 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-44 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50"
-            />
-          ))}
+    <div className="flex min-h-screen flex-1 flex-col bg-canvas text-ink">
+      <div className="mx-auto grid w-full max-w-[1920px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8 lg:px-10">
+        <aside className="hidden space-y-5 lg:block">
+          <div className="h-12 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="h-36 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="h-64 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="h-44 animate-pulse rounded-2xl border border-line bg-surface" />
+        </aside>
+
+        <div className="space-y-6">
+          <div className="h-20 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="h-14 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="aspect-[2/3] animate-pulse rounded-2xl border border-line bg-surface"
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -35,20 +40,44 @@ async function AuthenticatedLibrary() {
     redirect('/login');
   }
 
-  const initialData = await listUserEntries(session.user.id, {
-    sort: 'updated_at',
-    order: 'desc',
-    limit: 60,
-  });
+  const [initialData, stats] = await Promise.all([
+    listUserEntries(session.user.id, {
+      sort: 'updated_at',
+      order: 'desc',
+      limit: 60,
+    }),
+    getUserProfileStats(session.user.id),
+  ]);
+
+  const initialStatusCounts: Record<'all' | EntryStatus, number> = {
+    all: stats.totalEntries,
+    watching: stats.byStatus.watching,
+    completed: stats.byStatus.completed,
+    planned: stats.byStatus.planned,
+    dropped: stats.byStatus.dropped,
+  };
+
+  const initialTypeCounts: Record<MediaType, number> = {
+    movie: stats.byType.movie,
+    tv: stats.byType.tv,
+    anime: stats.byType.anime,
+  };
 
   return (
     <LibraryWorkspace
       user={{
         name: session.user.name,
         username: session.user.username,
+        avatarUrl: session.user.avatarUrl,
       }}
       initialEntries={initialData.items}
       initialNextCursor={initialData.nextCursor}
+      initialStatusCounts={initialStatusCounts}
+      initialTypeCounts={initialTypeCounts}
+      initialStatsSummary={{
+        totalEpisodesWatched: stats.totalEpisodesWatched,
+        averageScore: stats.averageScore,
+      }}
     />
   );
 }
