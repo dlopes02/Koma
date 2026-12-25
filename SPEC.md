@@ -2,30 +2,34 @@
 
 ## 1. Product Overview
 
-**Koma** is a full-stack web application for unified visual tracking of **movies**, **TV series**, and **anime** in a single library, featuring normalized backend media caching, responsive optimistic tracking, and shareable public profiles.
+**Koma** is a full-stack web application for unified visual tracking of **movies**, **TV series**, and **anime** in a single library, featuring normalized backend media caching, responsive optimistic tracking with virtual scrolling, and shareable public profiles with SQL-aggregated statistics and dynamic OpenGraph cards.
 
 ## 2. Core Stack
 
-- **Framework:** Next.js (App Router) + React + TypeScript (`strict: true`)
-- **Styling:** Tailwind CSS
+- **Framework:** Next.js 16 (App Router, `cacheComponents: true`, `partialPrefetching: true`) + React 19 + TypeScript (`strict: true`)
+- **Styling:** Tailwind CSS 4 (Editorial Dark Studio art direction)
+- **Virtualization:** `@tanstack/react-virtual` (`useWindowVirtualizer`)
 - **Database:** PostgreSQL (Neon or Supabase compatible, pooled connections)
 - **ORM & Migrations:** Drizzle ORM + `drizzle-kit` + `postgres` (`postgres.js`)
-- **Validation:** Zod
+- **Validation:** Zod v4
 - **Authentication:** Better Auth (email/password + `username`, Drizzle PostgreSQL adapter, UUID keys)
+- **Testing:** Vitest
 
 ## 3. Architectural Principles
 
 1. **Backend-Only External API Aggregation (Adapter Pattern):**
    - The frontend never calls external media APIs directly.
-   - Server routes query **TMDB (REST)** and **AniList (GraphQL)** in parallel through typed adapters that normalize responses into a single `UnifiedMediaItem` contract with deduplication.
+   - Server routes query **TMDB (REST)** and **AniList (GraphQL)** in parallel through typed adapters that normalize responses into a single `UnifiedMediaItem` contract with cross-provider deduplication.
 2. **Normalized Database Cache (`media_items`):**
    - `media_items` only persists titles that users actually add to their library, avoiding unbounded catalog ingestion while keeping user entries fast and relational.
    - Composite uniqueness on `(source, external_id, type)` prevents numeric ID collisions between TMDB movies and TV shows.
 3. **Public Profiles & SQL-Aggregated Stats:**
-   - Public routes at `/u/[username]` resolve usernames case-insensitively via a functional `lower(username)` unique index.
-   - Profile statistics are aggregated directly in PostgreSQL and exposed in dynamic OpenGraph images.
-4. **Responsive UX:**
-   - Optimistic UI updates on library mutations and virtualized lists for large media libraries.
+   - Public routes at `/u/[username]` and `GET /api/users/[username]` resolve usernames case-insensitively via a functional `lower(username)` unique index (`users_username_lower_unique_idx`).
+   - Strict column projection guarantees `email`, `emailVerified`, passwords, tokens, and session metadata are never exposed publicly.
+   - Profile statistics (totals, episodes watched, average score, counts by status/type, and 1–10 score distribution) are aggregated directly in PostgreSQL via 4 parallel Drizzle SQL queries and rendered in `/u/[username]` as well as `/u/[username]/opengraph-image`.
+4. **Responsive UX & Sequential Optimistic Mutations:**
+   - Optimistic UI updates in `/library` serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
+   - Responsive window-virtualized media grids (`VirtualizedMediaGrid`) pair with deterministic cursor pagination for large libraries.
 
 ## 4. Directory Structure
 
@@ -34,26 +38,32 @@
 ├── .env.example
 ├── drizzle.config.ts
 ├── SPEC.md
+├── README.md
 └── src/
-    ├── app/                  # Next.js App Router pages, layouts & API routes
-    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id])
-    │   ├── library/          # Authenticated library workspace with optimistic updates
-    │   ├── login/            # Sign-in page
-    │   └── register/         # Sign-up page
+    ├── app/                  # Next.js 16 App Router pages, layouts & API routes
+    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id], /users/[username])
+    │   ├── library/          # Authenticated library workspace (Suspense + SSR initial page)
+    │   ├── login/            # Guest-guarded sign-in page
+    │   ├── register/         # Guest-guarded sign-up page
+    │   └── u/[username]/     # Shareable public profile page, custom not-found & dynamic opengraph-image
     ├── components/
-    │   └── library/          # Search bar, entry cards & optimistic workspace state
+    │   ├── auth/             # Client sign-in and sign-up forms
+    │   ├── library/          # MediaSearchBar, EntryCard, EntryDetailModal & LibraryWorkspace
+    │   ├── profile/          # PublicProfileHeader, ProfileStatsPanel & PublicLibrarySection
+    │   └── shared/           # VirtualizedMediaGrid (@tanstack/react-virtual + ResizeObserver)
     ├── db/
     │   ├── index.ts          # Pooled postgres.js client (HMR-safe singleton) & Drizzle db
     │   ├── schema.ts         # PostgreSQL enums, tables, indexes, constraints & relations
     │   └── migrations/       # SQL migrations generated by drizzle-kit
-    ├── lib/                  # Domain adapters, auth, entries service & validation
+    ├── lib/                  # Domain adapters, auth, services & Zod validation
     │   ├── adapters/         # TMDB (search + TV episode hydration) & AniList adapters
-    │   ├── entries/          # Domain service, cursor pagination & anti-IDOR guards
+    │   ├── entries/          # Domain CRUD service, cursor pagination & anti-IDOR guards
+    │   ├── users/            # Public profile service & PostgreSQL aggregation queries
     │   ├── auth.ts           # Better Auth server config & getSessionFromHeaders helper
     │   ├── auth-client.ts    # Better Auth React client with inferred username field
-    │   └── validation/       # Zod v4 schemas (search & entries)
+    │   └── validation/       # Zod v4 schemas (search, entries & users)
     └── types/
-        └── media.ts          # Shared contracts (UnifiedMediaItem, UserEntryDTO, ApiErrorResponse)
+        └── media.ts          # Shared contracts (UnifiedMediaItem, UserEntryDTO, PublicProfileResponse, ApiErrorResponse)
 ```
 
 ## 5. Data Model
@@ -96,20 +106,26 @@
      - `CHECK user_entries_progress_non_negative`: `progress >= 0`
      - `CHECK user_entries_score_range`: `score IS NULL OR (score >= 1 AND score <= 10)`
 
-### API Routes
+### Routes & Endpoints
 
 - `GET /api/search` — Parallel TMDB + AniList unified search with deduplication.
 - `GET|POST /api/auth/[...all]` — Better Auth handlers (email/password sign-up with `username`, sign-in, sign-out, session).
 - `GET /api/entries` — Authenticated library listing with status/type filters, sorting, and deterministic cursor pagination.
 - `POST /api/entries` — Authenticated entry creation with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.
-- `PATCH /api/entries/[id]` — Authenticated anti-IDOR entry update with progress bounds enforcement and automatic `completed` transition.
+- `PATCH /api/entries/[id]` — Authenticated anti-IDOR entry update (`status`, `progress`, `score`, `review`) with progress bounds enforcement and automatic `completed` transition.
 - `DELETE /api/entries/[id]` — Authenticated anti-IDOR entry deletion preserving shared `media_items` cache (`204 No Content`).
+- `GET /api/users/[username]` — Public profile endpoint returning `PublicProfileResponse` (`profile`, SQL `stats`, cursor-paginated `entries`) with `Cache-Control: public, s-maxage=30, stale-while-revalidate=60` and strict PII omission.
+- `/u/[username]` — Shareable read-only public profile page with dynamic metadata, SQL KPIs, segmented format/status bars, 1–10 score histogram, interactive filters, review modal, and virtualized grid.
+- `/u/[username]/opengraph-image` — Dynamic `1200x630` PNG OpenGraph card generated via `next/og` (`ImageResponse`) with real user metrics and graceful brand fallback.
 
 ### Shared Contracts (`src/types/media.ts`)
 
 - `MediaSource`, `MediaType`, `EntryStatus`
 - `UnifiedMediaItem`: canonical normalized media payload returned by search adapters.
 - `UserEntryDTO`: serialized entry with nested `media` summary and ISO-8601 `updatedAt`.
+- `PublicUserProfileDTO`: sanitized public user identity (`id`, `name`, `username`, `avatarUrl`, `createdAt`).
+- `UserProfileStatsDTO`: PostgreSQL-aggregated user metrics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `byStatus`, `byType`, `scoreDistribution`).
+- `PublicProfileResponse`: composite payload returned by `GET /api/users/[username]`.
 - `ApiErrorResponse`: standardized structured error envelope with machine-readable `code`, `message`, and optional field `details`.
 
 ## 6. Roadmap (Git Branches)
@@ -119,4 +135,4 @@
 | **Milestone 1** | `feat/db-schema` | Next.js + Drizzle + PostgreSQL setup, core schema, shared contracts, initial SQL migration | Completed |
 | **Milestone 2** | `feat/api-adapters` | TMDB & AniList adapters, parallel search with deduplication, `GET /api/search` | Completed |
 | **Milestone 3** | `feat/entries-crud` | Better Auth integration, Zod-validated `/api/entries` CRUD, TMDB TV episode hydration, optimistic tracking | Completed |
-| **Milestone 4** | `feat/public-profile` | Final UI/UX, virtual scrolling, `/u/[username]`, SQL stats & dynamic OG images | Planned |
+| **Milestone 4** | `feat/public-profile` | Final UI/UX, virtual scrolling, `/u/[username]`, SQL stats & dynamic OG images | Completed |
