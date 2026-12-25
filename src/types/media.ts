@@ -43,6 +43,7 @@ export interface PublicUserProfileDTO {
   name: string;
   username: string;
   avatarUrl: string | null;
+  bio: string | null;
   /** ISO-8601 timestamp string */
   createdAt: string;
 }
@@ -57,6 +58,7 @@ export interface UserProfileStatsDTO {
   totalEpisodesWatched: number;
   averageScore: number | null;
   ratedCount: number;
+  scoreSum: number;
   byStatus: Record<EntryStatus, number>;
   byType: Record<MediaType, number>;
   scoreDistribution: ScoreDistributionItem[];
@@ -65,6 +67,7 @@ export interface UserProfileStatsDTO {
 export interface PublicProfileResponse {
   profile: PublicUserProfileDTO;
   stats: UserProfileStatsDTO;
+  highlights: UserEntryDTO[];
   entries: {
     items: UserEntryDTO[];
     nextCursor: string | null;
@@ -74,8 +77,10 @@ export interface PublicProfileResponse {
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'TOO_MANY_REQUESTS'
   | 'UPSTREAM_ERROR'
   | 'INTERNAL_ERROR';
 

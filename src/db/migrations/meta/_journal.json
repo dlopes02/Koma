@@ -15,6 +15,13 @@
       "when": 1798160235630,
       "tag": "0001_outgoing_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798206355174,
+      "tag": "0002_flowery_katie_power",
+      "breakpoints": true
     }
   ]
 }
