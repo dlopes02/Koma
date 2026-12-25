@@ -12,16 +12,16 @@
 - **Cache Relacional Seletiva (`media_items`):** Persistência em PostgreSQL apenas das obras adicionadas pelos utilizadores, com hidratação automática de `totalEpisodes` em séries TMDB e chave composta `(source, external_id, type)`.
 - **Tracking Instantâneo e Sem Race Conditions:** Fila sequencial de mutações otimistas por entrada (`PATCH /api/entries/[id]`) apoiada no último estado confirmado pelo servidor, com transição automática para `completed` ao atingir o último episódio e rollback seguro em caso de falha.
 - **Modal de Detalhe, Notas e Reviews:** Edição acessível de estado, progresso por episódio, classificação `1–10` e críticas/apontamentos até 2000 caracteres.
-- **Identidade Visual "KOMA · Neo-Editorial Cinema" (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Obsidian Ink* (`#09090D` + Vermilion `#FF4632`) e tema claro *Editorial Ivory Magazine* (`#F6F2EA` + Vermilion `#DF3624`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
+- **Identidade Visual "Velvet Cinema" & Marca Koma (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com paleta *Velvet Cinema* — tema escuro (`#080705`, `#40434E`, carmesim/vinho `#912F40` / `#702632`, `#FFFFFA` e dourado `#EAB34B`) e tema claro (`#F6F4EE` / `#FFFFFA` com os mesmos acentos), logótipo SVG personalizado e wordmark estilizado (`KomaLogo`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
 - **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
-- **Estúdio Widescreen Poster-First + Virtual Scrolling:** Layouts até `1920px` com alternador de vista **Galeria (pósteres 2:3 até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
+- **Estúdio Widescreen Poster-First, Navegação Responsiva & Virtual Scrolling:** Workspace `/library` redesenhado com barra lateral (*rail*) em desktop, barra de navegação inferior (*mobile bottom nav*) em ecrãs pequenos, cartões *poster-first* limpos (2:3) e alternador de vista **Galeria (até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
 - **Filtragem, Atalhos (`⌘K` / `Ctrl+K` e `/`) & Nota Média em Tempo Real na `/library`:** Contadores reais por estado, formato e nota média (`scoreSum` / `ratedCount`) calculados em PostgreSQL com atualização otimista instantânea e rollback seguro, atalhos de produtividade (`Ctrl+K` para pesquisa global e `/` para filtro local), pedidos canceláveis (`AbortController`) em `GET /api/entries` e paginação determinística por cursor.
 - **Centro de Definições em 3 Abas (Perfil, Segurança & Portabilidade de Dados):**
   - **Perfil (`PATCH /api/profile`):** Edição de nome, URL de avatar (`http:`/`https:`) e biografia curta (`bio` até 160 caracteres) com pré-visualização ao vivo e zero exposição de `email`.
   - **Segurança:** Alteração de palavra-passe (com revogação automática de outras sessões) e **Eliminação Definitiva de Conta** protegida por confirmação de palavra-passe.
   - **Dados & Exportação (`GET /api/entries/export`):** Download direto em **JSON** e **CSV RFC 4180 (UTF-8 BOM)** com neutralização de *CSV Formula Injection* (`=`, `+`, `-`, `@`, `\t`, `\r`).
 - **Ciclo Completo de Autenticação & Proteção de Produção:** Recuperação de palavra-passe (`/forgot-password` e `/reset-password`) com envio transacional HTML/plain-text via **Resend** (`fetch` nativo, opcional com fallback em dev), input com botão Mostrar/Ocultar e medidor de força de 4 segmentos, **Cloudflare Turnstile CAPTCHA** opcional (adaptativo Dark/Light e PT/EN), *sliding-window rate limiting* por rota/IP/utilizador (`429 TOO_MANY_REQUESTS`), *security headers* HTTP globais e *health check* (`GET /api/health`).
-- **Perfis Públicos (`/u/[username]`) com Bio & Destaques Top 4:** Cabeçalho editorial com biografia, faixa curada **Destaques / Top Highlights** (top 4 obras com `score >= 8`), KPIs SQL, histograma `1–10`, guarda de concorrência em paginação (`AbortController`), favicon (`src/app/icon.tsx`), cartões OpenGraph `1200x630`, `robots.txt`, `sitemap.xml` e páginas legais bilingues (`/privacy` e `/terms`).
+- **Perfis Públicos (`/u/[username]`) com Bio & Destaques Top 4:** Cabeçalho editorial com biografia, faixa curada **Destaques / Top Highlights** (top 4 obras com `score >= 8`), KPIs SQL, histograma `1–10`, guarda de concorrência em paginação (`AbortController`), favicon (`src/app/icon.tsx`), Apple Touch Icon (`src/app/apple-icon.tsx`), cartões OpenGraph `1200x630`, `robots.txt`, `sitemap.xml` e páginas legais bilingues (`/privacy` e `/terms`).
 
 ---
 
@@ -44,7 +44,7 @@
 1. **Adapter Pattern Backend-Only (`src/lib/adapters/`):** As chaves do TMDB nunca saem do servidor. `unifiedSearch` executa `Promise.allSettled` com degradação graciosa se um dos fornecedores externos falhar.
 2. **Next.js 16 Cache Components & Partial Prerendering:** Nenhuma rota usa `dynamic = 'force-dynamic'`. Todo o acesso a dados de *request* (`headers()`, sessão e parâmetros dinâmicos) é isolado dentro de limites `<Suspense>`, permitindo pré-renderizar *shells* estáticos imediatos.
 3. **Agregações 100% em PostgreSQL (`src/lib/users/profile.service.ts`):** Os indicadores do perfil público (`COUNT`, `SUM(progress)`, `ROUND(AVG(score), 2)`, distribuições por `status`, `type` e `score`) são calculados em 4 queries SQL paralelas via Drizzle, sem carregar coleções inteiras em memória Node.js.
-4. **Segurança Anti-IDOR & Privacidade:** Todas as mutações de `/api/entries/[id]` filtram simultaneamente por `and(eq(id, entryId), eq(userId, session.user.id))`, e o perfil público projeta estritamente `{ id, name, username, avatarUrl, createdAt }` sobre o índice funcional `lower(username)`.
+4. **Segurança Anti-IDOR & Privacidade:** Todas as mutações de `/api/entries/[id]` filtram simultaneamente por `and(eq(id, entryId), eq(userId, session.user.id))`, e o perfil público projeta estritamente `{ id, name, username, avatarUrl, bio, createdAt }` sobre o índice funcional `lower(username)`.
 
 ```text
 src/
@@ -61,19 +61,19 @@ src/
 │   ├── reset-password/         # Redefinição de palavra-passe com Suspense + validação de token
 │   ├── privacy/ & terms/       # Páginas legais bilingues PT/EN e atribuição oficial TMDB/AniList
 │   ├── robots.ts & sitemap.ts  # Metadados SEO estáticos para crawlers
-│   ├── icon.tsx                # Favicon editorial 32x32 gerado via next/og
+│   ├── icon.tsx & apple-icon.tsx # Favicon 64x64 e Apple Touch Icon 180x180 da marca Koma via next/og
 │   ├── opengraph-image.tsx     # Cartão OpenGraph 1200x630 da página inicial
-│   ├── library/                # Estúdio autenticado widescreen (Ctrl+K, nota média live, 3 abas de definições)
+│   ├── library/                # Estúdio autenticado widescreen (rail desktop, bottom nav mobile, Ctrl+K, 3 abas)
 │   ├── login/ & register/      # Autenticação split-screen com toggle de password, força e Turnstile
 │   └── u/[username]/           # Perfil público com bio, Destaques Top 4, not-found.tsx & opengraph-image.tsx
 ├── components/
 │   ├── auth/                   # AuthVisualPanel, PasswordInput, TurnstileWidget e formulários split-screen
-│   ├── home/                   # LandingView cinematográfica widescreen (vitrine Bento + 4 pilares + rodapé legal)
+│   ├── home/                   # LandingView cinematográfica (hero, showcase grid, ranked highlights e rodapé legal)
 │   ├── legal/                  # LegalDocumentView bilingue para Privacidade e Termos
-│   ├── library/                # Workspace, pesquisa (Ctrl+K), cartões e modais de detalhe e definições (3 abas)
-│   ├── profile/                # Header com bio, ProfileHighlightsStrip (Top 4), Stats Bento e biblioteca pública
+│   ├── library/                # Workspace (rail + mobile bottom nav), pesquisa (Ctrl+K), cartões e modais
+│   ├── profile/                # Header com bio, ProfileHighlightsStrip (Top 4), Stats e biblioteca pública
 │   ├── providers/              # PreferencesProvider (tema Dark/Light + idioma PT/EN hydration-safe)
-│   └── shared/                 # VirtualizedMediaGrid (até 6 colunas) & ThemeLocaleControls
+│   └── shared/                 # KomaLogo (SVG + wordmark), VirtualizedMediaGrid (até 6 cols) & ThemeLocaleControls
 ├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL incrementais
 ├── lib/                        # Adaptadores, segurança (rate-limit/turnstile), email (resend), serviços, auth e Zod v4
 └── types/                      # Contratos TypeScript partilhados (DTOs e erros de API)
