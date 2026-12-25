@@ -60,6 +60,7 @@ export function PublicProfileHeader({
   const joinedLabel = new Intl.DateTimeFormat('pt-PT', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(profile.createdAt));
 
   const isOwnProfile =

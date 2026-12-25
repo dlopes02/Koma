@@ -4,6 +4,7 @@ import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
+import { cache } from 'react';
 import { db } from '@/db';
 import { accounts, sessions, users, verifications } from '@/db/schema';
 
@@ -102,13 +103,12 @@ export const auth = betterAuth({
   plugins: [nextCookies()],
 });
 
-export async function getSessionFromHeaders(
-  headersList?: Headers,
+async function resolveSessionFromHeaders(
+  headersList: Headers,
 ): Promise<AuthSession | null> {
   try {
-    const resolvedHeaders = headersList ?? (await headers());
     const result = await auth.api.getSession({
-      headers: resolvedHeaders,
+      headers: headersList,
     });
 
     if (!result?.session || !result.user) {
@@ -138,4 +138,23 @@ export async function getSessionFromHeaders(
   } catch {
     return null;
   }
+}
+
+const getCachedRequestSession = cache(async (): Promise<AuthSession | null> => {
+  try {
+    const requestHeaders = await headers();
+    return await resolveSessionFromHeaders(requestHeaders);
+  } catch {
+    return null;
+  }
+});
+
+export async function getSessionFromHeaders(
+  headersList?: Headers,
+): Promise<AuthSession | null> {
+  if (headersList !== undefined) {
+    return resolveSessionFromHeaders(headersList);
+  }
+
+  return getCachedRequestSession();
 }

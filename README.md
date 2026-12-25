@@ -30,7 +30,7 @@
 
 ## Arquitetura e Decisões Técnicas
 
-1. **Adapter Pattern Backend-Only (`src/lib/adapters/`):** As chaves do TMDB nunca saem do servidor. `searchUnifiedMedia` executa `Promise.allSettled` com degradação graciosa se um dos fornecedores externos falhar.
+1. **Adapter Pattern Backend-Only (`src/lib/adapters/`):** As chaves do TMDB nunca saem do servidor. `unifiedSearch` executa `Promise.allSettled` com degradação graciosa se um dos fornecedores externos falhar.
 2. **Next.js 16 Cache Components & Partial Prerendering:** Nenhuma rota usa `dynamic = 'force-dynamic'`. Todo o acesso a dados de *request* (`headers()`, sessão e parâmetros dinâmicos) é isolado dentro de limites `<Suspense>`, permitindo pré-renderizar *shells* estáticos imediatos.
 3. **Agregações 100% em PostgreSQL (`src/lib/users/profile.service.ts`):** Os indicadores do perfil público (`COUNT`, `SUM(progress)`, `ROUND(AVG(score), 2)`, distribuições por `status`, `type` e `score`) são calculados em 4 queries SQL paralelas via Drizzle, sem carregar coleções inteiras em memória Node.js.
 4. **Segurança Anti-IDOR & Privacidade:** Todas as mutações de `/api/entries/[id]` filtram simultaneamente por `and(eq(id, entryId), eq(userId, session.user.id))`, e o perfil público projeta estritamente `{ id, name, username, avatarUrl, createdAt }` sobre o índice funcional `lower(username)`.

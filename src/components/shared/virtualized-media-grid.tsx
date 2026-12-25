@@ -50,8 +50,12 @@ export function VirtualizedMediaGrid<T>({
 
     const measure = () => {
       const rect = element.getBoundingClientRect();
-      setColumns(resolveColumnsForWidth(rect.width || window.innerWidth));
-      setScrollMargin(rect.top + window.scrollY);
+      const nextColumns = resolveColumnsForWidth(rect.width || window.innerWidth);
+      const nextScrollMargin = Math.round(rect.top + window.scrollY);
+      setColumns((prev) => (prev === nextColumns ? prev : nextColumns));
+      setScrollMargin((prev) =>
+        prev === nextScrollMargin ? prev : nextScrollMargin,
+      );
     };
 
     measure();
@@ -59,7 +63,20 @@ export function VirtualizedMediaGrid<T>({
     const observer = new ResizeObserver(() => {
       measure();
     });
-    observer.observe(element);
+
+    const observedElements = new Set<Element>([element]);
+    if (element.parentElement) {
+      observedElements.add(element.parentElement);
+    }
+    const mainElement = element.closest('main');
+    if (mainElement) {
+      observedElements.add(mainElement);
+    }
+
+    for (const target of observedElements) {
+      observer.observe(target);
+    }
+
     window.addEventListener('resize', measure, { passive: true });
 
     return () => {
