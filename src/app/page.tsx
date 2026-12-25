@@ -6,6 +6,7 @@ import {
   LandingView,
 } from '@/components/home/landing-view';
 import { getSessionFromHeaders } from '@/lib/auth';
+import { getShowcaseMedia } from '@/lib/showcase/showcase-media';
 
 async function ResolvedHeaderNav() {
   const session = await getSessionFromHeaders();
@@ -22,9 +23,12 @@ async function ResolvedFinalActions() {
   return <LandingFinalActions username={session?.user.username ?? null} />;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const showcaseMedia = await getShowcaseMedia();
+
   return (
     <LandingView
+      showcaseMedia={showcaseMedia}
       headerNavSlot={
         <Suspense fallback={<LandingHeaderNav username={null} />}>
           <ResolvedHeaderNav />

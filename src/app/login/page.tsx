@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { LoginForm } from '@/components/auth/login-form';
 import { getSessionFromHeaders } from '@/lib/auth';
+import {
+  getShowcaseMedia,
+  type ShowcaseMediaMap,
+} from '@/lib/showcase/showcase-media';
 
 function AuthSplitSkeleton() {
   return (
@@ -16,18 +20,24 @@ function AuthSplitSkeleton() {
   );
 }
 
-async function GuestOnlyLogin() {
+async function GuestOnlyLogin({
+  showcaseMedia,
+}: {
+  showcaseMedia: ShowcaseMediaMap;
+}) {
   const session = await getSessionFromHeaders();
   if (session) {
     redirect('/library');
   }
-  return <LoginForm />;
+  return <LoginForm showcaseMedia={showcaseMedia} />;
 }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const showcaseMedia = await getShowcaseMedia();
+
   return (
     <Suspense fallback={<AuthSplitSkeleton />}>
-      <GuestOnlyLogin />
+      <GuestOnlyLogin showcaseMedia={showcaseMedia} />
     </Suspense>
   );
 }

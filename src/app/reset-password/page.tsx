@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { ResetPasswordForm } from '@/components/auth/reset-password-form';
+import { getShowcaseMedia } from '@/lib/showcase/showcase-media';
 
 function AuthSplitSkeleton() {
   return (
@@ -14,10 +15,12 @@ function AuthSplitSkeleton() {
   );
 }
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const showcaseMedia = await getShowcaseMedia();
+
   return (
     <Suspense fallback={<AuthSplitSkeleton />}>
-      <ResetPasswordForm />
+      <ResetPasswordForm showcaseMedia={showcaseMedia} />
     </Suspense>
   );
 }

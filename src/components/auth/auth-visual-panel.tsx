@@ -1,16 +1,76 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import type {
+  ShowcaseMediaId,
+  ShowcaseMediaMap,
+} from '@/lib/showcase/showcase-media';
 
 interface AuthVisualPanelProps {
   previewHandle?: string;
+  showcaseMedia?: ShowcaseMediaMap;
 }
 
-export function AuthVisualPanel({ previewHandle }: AuthVisualPanelProps) {
+export function AuthVisualPanel({
+  previewHandle,
+  showcaseMedia,
+}: AuthVisualPanelProps) {
   const { t } = useI18n();
   const normalizedHandle = previewHandle?.trim() || 'editorial';
+  const [failedImages, setFailedImages] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const markImageFailed = (imageKey: ShowcaseMediaId) => {
+    setFailedImages((prev) => {
+      if (prev.has(imageKey)) {
+        return prev;
+      }
+      const next = new Set(prev);
+      next.add(imageKey);
+      return next;
+    });
+  };
+
+  const posterCards: {
+    id: ShowcaseMediaId;
+    title: string;
+    tag: string;
+    tagClasses: string;
+    gradientClasses: string;
+    offsetClasses?: string;
+    progressBar: 'completed' | 'watching';
+  }[] = [
+    {
+      id: 'dune-2',
+      title: 'Dune: Part Two',
+      tag: t.auth.posters.firstTag,
+      tagClasses: 'border-[#DF5B72]/40 text-[#FFFFFA]',
+      gradientClasses: 'from-[#1A0A0B] via-[#702632] to-[#B57C14]',
+      progressBar: 'completed',
+    },
+    {
+      id: 'severance',
+      title: 'Severance',
+      tag: t.auth.posters.secondTag,
+      tagClasses: 'border-[#63B3ED]/40 text-[#FFFFFA]',
+      gradientClasses: 'from-[#0A131E] via-[#1B3A57] to-[#40434E]',
+      offsetClasses: '-translate-y-3',
+      progressBar: 'watching',
+    },
+    {
+      id: 'frieren',
+      title: 'Frieren',
+      tag: t.auth.posters.thirdTag,
+      tagClasses: 'border-[#EAB34B]/45 text-[#EAB34B]',
+      gradientClasses: 'from-[#180E25] via-[#3F1F5C] to-[#702632]',
+      progressBar: 'completed',
+    },
+  ];
 
   return (
     <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-[#080705] p-10 text-[#FFFFFA] lg:col-span-6 lg:flex xl:col-span-7 xl:p-14">
@@ -59,43 +119,53 @@ export function AuthVisualPanel({ previewHandle }: AuthVisualPanelProps) {
         </div>
 
         <div className="grid max-w-xl grid-cols-3 gap-4">
-          <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-[#40434E]/60 bg-gradient-to-br from-[#1A0A0B] via-[#702632] to-[#B57C14] p-3 shadow-2xl">
-            <span className="inline-flex h-6 items-center rounded-md border border-[#DF5B72]/40 bg-black/75 px-2 font-mono text-[10px] font-semibold leading-none text-[#FFFFFA] backdrop-blur-md">
-              {t.auth.posters.firstTag}
-            </span>
-            <div className="absolute inset-x-3 bottom-3">
-              <p className="font-display text-sm font-bold text-[#FFFFFA]">
-                Dune: Part Two
-              </p>
-              <div className="mt-1.5 h-1 w-full rounded-full bg-[#34D399]" />
-            </div>
-          </div>
+          {posterCards.map((card) => {
+            const posterUrl = showcaseMedia?.[card.id]?.posterUrl ?? null;
+            const showRealPoster =
+              Boolean(posterUrl) && !failedImages.has(card.id);
 
-          <div className="relative -translate-y-3 aspect-[2/3] overflow-hidden rounded-2xl border border-[#40434E]/60 bg-gradient-to-br from-[#0A131E] via-[#1B3A57] to-[#40434E] p-3 shadow-2xl">
-            <span className="inline-flex h-6 items-center rounded-md border border-[#63B3ED]/40 bg-black/75 px-2 font-mono text-[10px] font-semibold leading-none text-[#FFFFFA] backdrop-blur-md">
-              {t.auth.posters.secondTag}
-            </span>
-            <div className="absolute inset-x-3 bottom-3">
-              <p className="font-display text-sm font-bold text-[#FFFFFA]">
-                Severance
-              </p>
-              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/25">
-                <div className="h-full w-4/5 rounded-full bg-[#60A5FA]" />
+            return (
+              <div
+                key={card.id}
+                className={`relative aspect-[2/3] overflow-hidden rounded-2xl border border-[#40434E]/60 bg-gradient-to-br p-3 shadow-2xl ${card.gradientClasses} ${card.offsetClasses ?? ''}`}
+              >
+                {showRealPoster && posterUrl ? (
+                  <Image
+                    src={posterUrl}
+                    alt={card.title}
+                    fill
+                    sizes="180px"
+                    className="object-cover"
+                    onError={() => markImageFailed(card.id)}
+                  />
+                ) : null}
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 via-black/45 to-transparent"
+                />
+
+                <span
+                  className={`relative z-10 inline-flex h-6 items-center rounded-md border bg-black/75 px-2 font-mono text-[10px] font-semibold leading-none backdrop-blur-md ${card.tagClasses}`}
+                >
+                  {card.tag}
+                </span>
+
+                <div className="absolute inset-x-3 bottom-3 z-10">
+                  <p className="truncate font-display text-sm font-bold text-[#FFFFFA] drop-shadow-xs">
+                    {card.title}
+                  </p>
+                  {card.progressBar === 'completed' ? (
+                    <div className="mt-1.5 h-1 w-full rounded-full bg-[#34D399]" />
+                  ) : (
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/25">
+                      <div className="h-full w-4/5 rounded-full bg-[#60A5FA]" />
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-
-          <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-[#40434E]/60 bg-gradient-to-br from-[#180E25] via-[#3F1F5C] to-[#702632] p-3 shadow-2xl">
-            <span className="inline-flex h-6 items-center rounded-md border border-[#EAB34B]/45 bg-black/75 px-2 font-mono text-[10px] font-semibold leading-none text-[#EAB34B] backdrop-blur-md">
-              {t.auth.posters.thirdTag}
-            </span>
-            <div className="absolute inset-x-3 bottom-3">
-              <p className="font-display text-sm font-bold text-[#FFFFFA]">
-                Frieren
-              </p>
-              <div className="mt-1.5 h-1 w-full rounded-full bg-[#34D399]" />
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 

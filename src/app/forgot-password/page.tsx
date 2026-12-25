@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
 import { getSessionFromHeaders } from '@/lib/auth';
+import {
+  getShowcaseMedia,
+  type ShowcaseMediaMap,
+} from '@/lib/showcase/showcase-media';
 
 function AuthSplitSkeleton() {
   return (
@@ -16,18 +20,24 @@ function AuthSplitSkeleton() {
   );
 }
 
-async function GuestOnlyForgotPassword() {
+async function GuestOnlyForgotPassword({
+  showcaseMedia,
+}: {
+  showcaseMedia: ShowcaseMediaMap;
+}) {
   const session = await getSessionFromHeaders();
   if (session) {
     redirect('/library');
   }
-  return <ForgotPasswordForm />;
+  return <ForgotPasswordForm showcaseMedia={showcaseMedia} />;
 }
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const showcaseMedia = await getShowcaseMedia();
+
   return (
     <Suspense fallback={<AuthSplitSkeleton />}>
-      <GuestOnlyForgotPassword />
+      <GuestOnlyForgotPassword showcaseMedia={showcaseMedia} />
     </Suspense>
   );
 }

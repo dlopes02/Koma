@@ -7,6 +7,7 @@ import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
+import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
 import { AuthVisualPanel } from './auth-visual-panel';
 import { PasswordInput } from './password-input';
 import {
@@ -36,7 +37,11 @@ function extractAuthClientErrorMessage(
   return fallback;
 }
 
-export function LoginForm() {
+interface LoginFormProps {
+  showcaseMedia?: ShowcaseMediaMap;
+}
+
+export function LoginForm({ showcaseMedia }: LoginFormProps) {
   const router = useRouter();
   const { t } = useI18n();
   const [email, setEmail] = useState('');
@@ -93,7 +98,7 @@ export function LoginForm() {
 
   return (
     <div className="grid min-h-screen w-full flex-1 bg-canvas text-ink lg:grid-cols-12">
-      <AuthVisualPanel />
+      <AuthVisualPanel showcaseMedia={showcaseMedia} />
 
       <div className="flex flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
         <div className="flex h-14 items-center justify-between gap-3">

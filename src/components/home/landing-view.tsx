@@ -1,10 +1,15 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import type {
+  ShowcaseMediaId,
+  ShowcaseMediaMap,
+} from '@/lib/showcase/showcase-media';
 
 interface SessionUsernameProps {
   username: string | null;
@@ -518,13 +523,41 @@ function HeroStageBackdrop({
   );
 }
 
+const HERO_SLIDE_MEDIA_IDS: Record<
+  'dune' | 'severance' | 'frieren',
+  ShowcaseMediaId
+> = {
+  dune: 'dune-2',
+  severance: 'severance',
+  frieren: 'frieren',
+};
+
+const CATALOG_CARD_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
+  frieren: 'frieren',
+  'dune-2': 'dune-2',
+  severance: 'severance',
+  'past-lives': 'past-lives',
+  shogun: 'shogun',
+  apothecary: 'apothecary',
+};
+
+const RANKING_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
+  '1': 'frieren',
+  '2': 'dune-2',
+  '3': 'severance',
+  '4': 'shogun',
+  '5': 'past-lives',
+};
+
 interface LandingViewProps {
+  showcaseMedia?: ShowcaseMediaMap;
   headerNavSlot: ReactNode;
   heroCtaSlot: ReactNode;
   finalCtaSlot: ReactNode;
 }
 
 export function LandingView({
+  showcaseMedia,
   headerNavSlot,
   heroCtaSlot,
   finalCtaSlot,
@@ -532,9 +565,51 @@ export function LandingView({
   const { t } = useI18n();
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [catalogFormat, setCatalogFormat] = useState<FormatFilterKey>('all');
+  const [failedImages, setFailedImages] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const markImageFailed = (imageKey: string) => {
+    setFailedImages((prev) => {
+      if (prev.has(imageKey)) {
+        return prev;
+      }
+      const next = new Set(prev);
+      next.add(imageKey);
+      return next;
+    });
+  };
 
   const slides = t.landing.heroShowcase.slides;
   const activeSlide = slides[activeSlideIndex] ?? slides[0];
+  const activeHeroMediaId = HERO_SLIDE_MEDIA_IDS[activeSlide.id];
+  const activeHeroArtwork = showcaseMedia?.[activeHeroMediaId];
+  const activeHeroVisual =
+    CATALOG_CARD_VISUALS[activeHeroMediaId] ?? CATALOG_CARD_VISUALS.frieren;
+
+  const heroBackdropKey = `hero-backdrop:${activeHeroMediaId}`;
+  const heroBackdropPosterKey = `hero-backdrop-poster:${activeHeroMediaId}`;
+  const useHeroBackdrop =
+    Boolean(activeHeroArtwork?.backdropUrl) &&
+    !failedImages.has(heroBackdropKey);
+  const useHeroPosterBackdrop =
+    !useHeroBackdrop &&
+    Boolean(activeHeroArtwork?.posterUrl) &&
+    !failedImages.has(heroBackdropPosterKey);
+  const heroStageImageUrl = useHeroBackdrop
+    ? (activeHeroArtwork?.backdropUrl ?? null)
+    : useHeroPosterBackdrop
+      ? (activeHeroArtwork?.posterUrl ?? null)
+      : null;
+  const heroStageImageErrorKey = useHeroBackdrop
+    ? heroBackdropKey
+    : heroBackdropPosterKey;
+
+  const heroThumbKey = `hero-thumb:${activeHeroMediaId}`;
+  const heroThumbUrl =
+    activeHeroArtwork?.posterUrl && !failedImages.has(heroThumbKey)
+      ? activeHeroArtwork.posterUrl
+      : null;
 
   const handlePrevSlide = () => {
     setActiveSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
@@ -598,9 +673,22 @@ export function LandingView({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-75 lg:w-[64%] lg:opacity-95"
           >
-            <HeroStageBackdrop slideId={activeSlide.id} />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#080705] via-[#080705]/70 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-transparent to-[#080705]/50" />
+            {heroStageImageUrl ? (
+              <Image
+                key={heroStageImageUrl}
+                src={heroStageImageUrl}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 64vw, 100vw"
+                className="object-cover object-center opacity-60 transition-opacity duration-500"
+                onError={() => markImageFailed(heroStageImageErrorKey)}
+              />
+            ) : (
+              <HeroStageBackdrop slideId={activeSlide.id} />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#080705] via-[#080705]/75 to-[#080705]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-transparent to-[#080705]/55" />
           </div>
 
           <div className="relative mx-auto flex w-full max-w-[1920px] flex-col justify-between gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[540px] lg:px-10 lg:py-20">
@@ -669,28 +757,49 @@ export function LandingView({
               {/* Right-side Cinema Stage Showcase Spotlight & Carousel Controls */}
               <div className="flex flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6">
                 <div className="w-full max-w-md rounded-2xl border border-[#40434E]/60 bg-[#101014]/80 p-5 shadow-2xl backdrop-blur-xl">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[activeSlide.formatKey]}`}
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className={`relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-[#40434E]/70 bg-gradient-to-br ${activeHeroVisual.gradient}`}
+                    >
+                      {heroThumbUrl ? (
+                        <Image
+                          src={heroThumbUrl}
+                          alt={activeSlide.title}
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                          onError={() => markImageFailed(heroThumbKey)}
                         />
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B4B6C2]">
-                          {activeSlide.statusLabel} · {activeSlide.progress}
+                      ) : (
+                        <PosterArtworkSvg motif={activeHeroVisual.motif} />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[activeSlide.formatKey]}`}
+                            />
+                            <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B4B6C2]">
+                              {activeSlide.statusLabel} · {activeSlide.progress}
+                            </span>
+                          </div>
+                          <h2 className="truncate font-display text-xl font-extrabold tracking-tight text-[#FFFFFA] sm:text-2xl">
+                            {activeSlide.title}
+                          </h2>
+                        </div>
+                        <span className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#EAB34B]/40 bg-[#EAB34B]/15 px-2.5 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
+                          ★ {activeSlide.score}
                         </span>
                       </div>
-                      <h2 className="truncate font-display text-2xl font-extrabold tracking-tight text-[#FFFFFA]">
-                        {activeSlide.title}
-                      </h2>
-                    </div>
-                    <span className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#EAB34B]/40 bg-[#EAB34B]/15 px-2.5 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
-                      ★ {activeSlide.score}
-                    </span>
-                  </div>
 
-                  <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#B4B6C2] sm:text-sm">
-                    {activeSlide.synopsis}
-                  </p>
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#B4B6C2] sm:text-sm">
+                        {activeSlide.synopsis}
+                      </p>
+                    </div>
+                  </div>
 
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#40434E]/45 pt-4">
                     <div className="flex items-center gap-1.5">
@@ -812,6 +921,14 @@ export function LandingView({
                   const visual =
                     CATALOG_CARD_VISUALS[card.id] ??
                     CATALOG_CARD_VISUALS.frieren;
+                  const mediaId = CATALOG_CARD_MEDIA_IDS[card.id];
+                  const posterKey = `catalog:${card.id}`;
+                  const posterUrl = mediaId
+                    ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
+                    : null;
+                  const showRealPoster =
+                    Boolean(posterUrl) && !failedImages.has(posterKey);
+
                   return (
                     <article
                       key={card.id}
@@ -820,9 +937,20 @@ export function LandingView({
                       <div
                         className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br transition duration-300 group-hover:-translate-y-0.5 group-hover:border-accent-bright/60 group-hover:shadow-lg ${visual.gradient}`}
                       >
-                        <PosterArtworkSvg motif={visual.motif} />
+                        {showRealPoster && posterUrl ? (
+                          <Image
+                            src={posterUrl}
+                            alt={card.title}
+                            fill
+                            sizes="(min-width: 1280px) 14vw, (min-width: 640px) 30vw, 48vw"
+                            className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                            onError={() => markImageFailed(posterKey)}
+                          />
+                        ) : (
+                          <PosterArtworkSvg motif={visual.motif} />
+                        )}
 
-                        <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
+                        <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-between gap-1">
                           <span className="inline-flex h-6 items-center gap-1 rounded-lg border border-[#EAB34B]/40 bg-black/75 px-2 font-mono text-[11px] font-bold tabular-nums text-[#EAB34B] backdrop-blur-md">
                             ★ {card.score}
                           </span>
@@ -833,14 +961,14 @@ export function LandingView({
                           </span>
                         </div>
 
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-2.5 pb-2.5 pt-8">
+                        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2.5 pt-8">
                           <div className="flex items-center justify-between font-mono text-[10px] font-medium tabular-nums text-[#FFFFFA]/85">
                             <span>{card.statusLabel}</span>
                             <span>{card.progress}</span>
                           </div>
                         </div>
 
-                        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
+                        <div className="absolute inset-x-0 bottom-0 z-10 h-1 bg-white/15">
                           <div
                             className={`h-full ${
                               card.statusKey === 'completed'
@@ -894,42 +1022,73 @@ export function LandingView({
               </div>
 
               <ol className="mt-3 divide-y divide-line">
-                {t.landing.catalogSection.ranking.map((item) => (
-                  <li
-                    key={item.rank}
-                    className="flex items-center gap-3.5 py-3 first:pt-2 last:pb-0"
-                  >
-                    <span
-                      className={`w-7 shrink-0 text-center font-display text-2xl font-extrabold leading-none tabular-nums ${
-                        item.rank === '1'
-                          ? 'text-accent-bright'
-                          : 'text-ink-muted/60'
-                      }`}
+                {t.landing.catalogSection.ranking.map((item) => {
+                  const mediaId = RANKING_MEDIA_IDS[item.rank];
+                  const visual = mediaId
+                    ? (CATALOG_CARD_VISUALS[mediaId] ??
+                      CATALOG_CARD_VISUALS.frieren)
+                    : CATALOG_CARD_VISUALS.frieren;
+                  const thumbKey = `ranking:${item.rank}`;
+                  const posterUrl = mediaId
+                    ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
+                    : null;
+                  const showThumb =
+                    Boolean(posterUrl) && !failedImages.has(thumbKey);
+
+                  return (
+                    <li
+                      key={item.rank}
+                      className="flex items-center gap-3 py-3 first:pt-2 last:pb-0"
                     >
-                      {item.rank}
-                    </span>
+                      <span
+                        className={`w-6 shrink-0 text-center font-display text-2xl font-extrabold leading-none tabular-nums ${
+                          item.rank === '1'
+                            ? 'text-accent-bright'
+                            : 'text-ink-muted/60'
+                        }`}
+                      >
+                        {item.rank}
+                      </span>
 
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="truncate font-display text-sm font-bold text-ink">
-                        {item.title}
-                      </p>
-                      <div className="flex items-center gap-2 text-[11px] text-ink-secondary">
-                        <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
-                        />
-                        <span>{item.formatLabel}</span>
-                        <span className="text-ink-muted">·</span>
-                        <span className="font-mono tabular-nums text-ink-muted">
-                          {item.progress}
-                        </span>
+                      <div
+                        className={`relative aspect-[2/3] w-9 shrink-0 overflow-hidden rounded-md border border-line bg-elevated bg-gradient-to-br ${visual.gradient}`}
+                      >
+                        {showThumb && posterUrl ? (
+                          <Image
+                            src={posterUrl}
+                            alt={item.title}
+                            fill
+                            sizes="36px"
+                            className="object-cover"
+                            onError={() => markImageFailed(thumbKey)}
+                          />
+                        ) : (
+                          <PosterArtworkSvg motif={visual.motif} />
+                        )}
                       </div>
-                    </div>
 
-                    <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-gold/30 bg-gold-soft px-2 font-mono text-xs font-bold tabular-nums text-gold">
-                      ★ {item.score}
-                    </span>
-                  </li>
-                ))}
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="truncate font-display text-sm font-bold text-ink">
+                          {item.title}
+                        </p>
+                        <div className="flex items-center gap-2 text-[11px] text-ink-secondary">
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
+                          />
+                          <span>{item.formatLabel}</span>
+                          <span className="text-ink-muted">·</span>
+                          <span className="font-mono tabular-nums text-ink-muted">
+                            {item.progress}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-gold/30 bg-gold-soft px-2 font-mono text-xs font-bold tabular-nums text-gold">
+                        ★ {item.score}
+                      </span>
+                    </li>
+                  );
+                })}
               </ol>
             </aside>
           </div>

@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { RegisterForm } from '@/components/auth/register-form';
 import { getSessionFromHeaders } from '@/lib/auth';
+import {
+  getShowcaseMedia,
+  type ShowcaseMediaMap,
+} from '@/lib/showcase/showcase-media';
 
 function AuthSplitSkeleton() {
   return (
@@ -16,18 +20,24 @@ function AuthSplitSkeleton() {
   );
 }
 
-async function GuestOnlyRegister() {
+async function GuestOnlyRegister({
+  showcaseMedia,
+}: {
+  showcaseMedia: ShowcaseMediaMap;
+}) {
   const session = await getSessionFromHeaders();
   if (session) {
     redirect('/library');
   }
-  return <RegisterForm />;
+  return <RegisterForm showcaseMedia={showcaseMedia} />;
 }
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const showcaseMedia = await getShowcaseMedia();
+
   return (
     <Suspense fallback={<AuthSplitSkeleton />}>
-      <GuestOnlyRegister />
+      <GuestOnlyRegister showcaseMedia={showcaseMedia} />
     </Suspense>
   );
 }
