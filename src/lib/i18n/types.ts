@@ -19,6 +19,11 @@ export interface LandingPillarCopy {
   footnote: string;
 }
 
+export interface LegalSectionCopy {
+  title: string;
+  body: string;
+}
+
 export interface Dictionary {
   common: {
     brandTagline: string;
@@ -125,6 +130,8 @@ export interface Dictionary {
     footer: {
       tagline: string;
       stack: string;
+      privacyLink: string;
+      termsLink: string;
     };
   };
   auth: {
@@ -141,6 +148,26 @@ export interface Dictionary {
       secondTag: string;
       thirdTag: string;
     };
+    password: {
+      showPasswordAria: string;
+      hidePasswordAria: string;
+      strengthLabel: string;
+      strengthWeak: string;
+      strengthFair: string;
+      strengthGood: string;
+      strengthStrong: string;
+    };
+    turnstile: {
+      requiredError: string;
+      loadError: string;
+    };
+    legal: {
+      agreementPrefix: string;
+      termsLink: string;
+      agreementConjunction: string;
+      privacyLink: string;
+      agreementSuffix: string;
+    };
     login: {
       eyebrow: string;
       title: string;
@@ -149,6 +176,7 @@ export interface Dictionary {
       emailPlaceholder: string;
       passwordLabel: string;
       passwordPlaceholder: string;
+      forgotPasswordLink: string;
       submit: string;
       submitting: string;
       noAccount: string;
@@ -179,6 +207,42 @@ export interface Dictionary {
       createFailed: string;
       genericError: string;
     };
+    forgotPassword: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      submit: string;
+      submitting: string;
+      successTitle: string;
+      successDescription: string;
+      backToLogin: string;
+      sendAnother: string;
+      genericError: string;
+    };
+    resetPassword: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      newPasswordLabel: string;
+      newPasswordPlaceholder: string;
+      confirmPasswordLabel: string;
+      confirmPasswordPlaceholder: string;
+      submit: string;
+      submitting: string;
+      shortPasswordError: string;
+      mismatchError: string;
+      invalidLinkBadge: string;
+      invalidLinkTitle: string;
+      invalidLinkDescription: string;
+      requestNewLink: string;
+      successBadge: string;
+      successTitle: string;
+      successDescription: string;
+      goToLogin: string;
+      genericError: string;
+    };
   };
   library: {
     workspaceBadge: string;
@@ -203,6 +267,7 @@ export interface Dictionary {
     search: {
       placeholder: string;
       inputAria: string;
+      shortcutHint: string;
       searching: string;
       typeGroupAria: string;
       noResultsPrefix: string;
@@ -309,6 +374,58 @@ export interface Dictionary {
     cancel: string;
     save: string;
     saving: string;
+    tabs: {
+      ariaLabel: string;
+      profile: string;
+      security: string;
+      data: string;
+    };
+    bio: {
+      label: string;
+      placeholder: string;
+      hint: string;
+      previewEmpty: string;
+      tooLongError: string;
+    };
+    security: {
+      changePasswordTitle: string;
+      changePasswordSubtitle: string;
+      currentPasswordLabel: string;
+      currentPasswordPlaceholder: string;
+      newPasswordLabel: string;
+      newPasswordPlaceholder: string;
+      confirmPasswordLabel: string;
+      confirmPasswordPlaceholder: string;
+      updatePasswordButton: string;
+      updatingPassword: string;
+      passwordUpdatedSuccess: string;
+      passwordShortError: string;
+      passwordMismatchError: string;
+      passwordSameError: string;
+      passwordUpdateFailed: string;
+      dangerZoneTitle: string;
+      dangerZoneDescription: string;
+      deletePasswordLabel: string;
+      deletePasswordPlaceholder: string;
+      deleteAccountButton: string;
+      deletingAccount: string;
+      deletePasswordRequired: string;
+      deleteAccountFailed: string;
+    };
+    dataTab: {
+      title: string;
+      description: string;
+      jsonTitle: string;
+      jsonDescription: string;
+      exportJsonButton: string;
+      csvTitle: string;
+      csvDescription: string;
+      exportCsvButton: string;
+      downloading: string;
+      exportSuccess: string;
+      exportFailed: string;
+      privacyFootnote: string;
+    };
   };
   publicProfile: {
     badge: string;
@@ -320,6 +437,13 @@ export interface Dictionary {
     memberSince: string;
     copyLink: string;
     copied: string;
+    highlights: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      openAriaPrefix: string;
+      noPoster: string;
+    };
     stats: {
       sectionAria: string;
       totalTitles: string;
@@ -363,6 +487,51 @@ export interface Dictionary {
       descriptionAfter: string;
       backHome: string;
       createAccount: string;
+    };
+  };
+  systemPages: {
+    notFound: {
+      badge: string;
+      title: string;
+      description: string;
+      backHome: string;
+      openLibrary: string;
+    };
+    error: {
+      badge: string;
+      title: string;
+      description: string;
+      retryButton: string;
+      backHome: string;
+    };
+  };
+  legal: {
+    backHome: string;
+    openLibrary: string;
+    lastUpdatedLabel: string;
+    privacy: {
+      badge: string;
+      title: string;
+      intro: string;
+      sections: readonly [
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+      ];
+    };
+    terms: {
+      badge: string;
+      title: string;
+      intro: string;
+      sections: readonly [
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+        LegalSectionCopy,
+      ];
     };
   };
 }

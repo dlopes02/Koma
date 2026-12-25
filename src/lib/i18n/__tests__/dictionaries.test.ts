@@ -50,4 +50,29 @@ describe('i18n dictionaries', () => {
     expect(getIntlLocale('pt')).toBe('pt-PT');
     expect(getIntlLocale('en')).toBe('en-US');
   });
+
+  it('includes v2.0 authentication, settings tabs, highlights, and TMDB legal attribution in both locales', () => {
+    expect(dictionaries.pt.auth.forgotPassword.title.length).toBeGreaterThan(0);
+    expect(dictionaries.en.auth.resetPassword.title.length).toBeGreaterThan(0);
+    expect(dictionaries.pt.profileModal.tabs.security).toBe('Segurança');
+    expect(dictionaries.en.profileModal.tabs.data).toBe('Data & Export');
+    expect(dictionaries.pt.publicProfile.highlights.title).toBe('Destaques');
+    expect(dictionaries.en.publicProfile.highlights.title).toBe(
+      'Top Highlights',
+    );
+    expect(
+      dictionaries.pt.legal.terms.sections.some((section) =>
+        section.body.includes(
+          'This product uses the TMDB API but is not endorsed or certified by TMDB',
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      dictionaries.en.legal.terms.sections.some((section) =>
+        section.body.includes(
+          'This product uses the TMDB API but is not endorsed or certified by TMDB',
+        ),
+      ),
+    ).toBe(true);
+  });
 });

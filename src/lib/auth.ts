@@ -7,6 +7,7 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { db } from '@/db';
 import { accounts, sessions, users, verifications } from '@/db/schema';
+import { sendPasswordResetEmail } from '@/lib/email/resend';
 
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 30;
@@ -58,6 +59,7 @@ export interface AuthSessionUser {
   name: string;
   email: string;
   avatarUrl: string | null;
+  bio: string | null;
 }
 
 export interface AuthSession {
@@ -81,10 +83,28 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    revokeSessionsOnPasswordReset: true,
+    async sendResetPassword({ user, url }) {
+      try {
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          resetUrl: url,
+        });
+      } catch (error) {
+        console.error(
+          '[BetterAuth sendResetPassword] Unexpected error:',
+          error instanceof Error ? error.name : 'UnknownError',
+        );
+      }
+    },
   },
   user: {
     fields: {
       image: 'avatarUrl',
+    },
+    deleteUser: {
+      enabled: true,
     },
     additionalFields: {
       username: {
@@ -92,6 +112,11 @@ export const auth = betterAuth({
         required: true,
         unique: true,
         input: true,
+      },
+      bio: {
+        type: 'string',
+        required: false,
+        input: false,
       },
     },
   },
@@ -158,6 +183,7 @@ async function resolveSessionFromHeaders(
 
     const { user, session } = result;
     const username = typeof user.username === 'string' ? user.username : '';
+    const bio = typeof user.bio === 'string' ? user.bio : null;
 
     if (!user.id || !username) {
       return null;
@@ -170,6 +196,7 @@ async function resolveSessionFromHeaders(
         name: user.name,
         email: user.email,
         avatarUrl: user.image ?? null,
+        bio,
       },
       session: {
         id: session.id,

@@ -182,6 +182,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       footer: {
         tagline: 'Koma — Neo-Editorial Visual Tracking Studio',
         stack: 'Next.js 16 · React 19 · Drizzle ORM · PostgreSQL · TMDB & AniList',
+        privacyLink: 'Privacidade',
+        termsLink: 'Termos',
       },
     },
     auth: {
@@ -199,6 +201,28 @@ export const dictionaries: Record<Locale, Dictionary> = {
         secondTag: 'SÉRIE · A VER',
         thirdTag: 'ANIME · ★ 10',
       },
+      password: {
+        showPasswordAria: 'Mostrar palavra-passe',
+        hidePasswordAria: 'Ocultar palavra-passe',
+        strengthLabel: 'Força da palavra-passe',
+        strengthWeak: 'Fraca',
+        strengthFair: 'Média',
+        strengthGood: 'Boa',
+        strengthStrong: 'Forte',
+      },
+      turnstile: {
+        requiredError:
+          'Conclui a verificação de segurança antes de submeter.',
+        loadError:
+          'Não foi possível carregar o widget de verificação anti-bot.',
+      },
+      legal: {
+        agreementPrefix: 'Ao continuar, aceitas os',
+        termsLink: 'Termos de Utilização',
+        agreementConjunction: 'e a',
+        privacyLink: 'Política de Privacidade',
+        agreementSuffix: 'do Koma.',
+      },
       login: {
         eyebrow: 'Bem-vindo de volta',
         title: 'Iniciar sessão',
@@ -208,6 +232,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         emailPlaceholder: 'nome@exemplo.pt',
         passwordLabel: 'Palavra-passe',
         passwordPlaceholder: '••••••••',
+        forgotPasswordLink: 'Esqueceste-te da palavra-passe?',
         submit: 'Entrar no estúdio',
         submitting: 'A entrar…',
         noAccount: 'Ainda não tens conta?',
@@ -240,6 +265,50 @@ export const dictionaries: Record<Locale, Dictionary> = {
         createFailed: 'Não foi possível criar a conta.',
         genericError: 'Não foi possível criar a conta. Tenta novamente.',
       },
+      forgotPassword: {
+        eyebrow: 'Recuperação de acesso',
+        title: 'Recuperar palavra-passe',
+        subtitle:
+          'Introduz o email associado à tua conta para receberes um link seguro de redefinição.',
+        emailLabel: 'Email da conta',
+        emailPlaceholder: 'nome@exemplo.pt',
+        submit: 'Enviar link de recuperação',
+        submitting: 'A enviar link…',
+        successTitle: 'Verifica a tua caixa de correio',
+        successDescription:
+          'Se existir uma conta associada a este email, enviámos um link de recuperação válido durante 1 hora.',
+        backToLogin: 'Voltar ao início de sessão',
+        sendAnother: 'Usar outro endereço de email',
+        genericError:
+          'Não foi possível processar o pedido de recuperação. Tenta novamente.',
+      },
+      resetPassword: {
+        eyebrow: 'Nova credencial',
+        title: 'Definir nova palavra-passe',
+        subtitle:
+          'Escolhe uma nova palavra-passe forte com pelo menos 8 caracteres para proteger a tua conta.',
+        newPasswordLabel: 'Nova palavra-passe',
+        newPasswordPlaceholder: 'Mínimo 8 caracteres',
+        confirmPasswordLabel: 'Confirmar nova palavra-passe',
+        confirmPasswordPlaceholder: 'Repete a nova palavra-passe',
+        submit: 'Guardar nova palavra-passe',
+        submitting: 'A guardar…',
+        shortPasswordError:
+          'A nova palavra-passe deve ter pelo menos 8 caracteres.',
+        mismatchError: 'As palavras-passe introduzidas não coincidem.',
+        invalidLinkBadge: 'Link inválido ou expirado',
+        invalidLinkTitle: 'Este link de recuperação já não é válido.',
+        invalidLinkDescription:
+          'Os links de recuperação expiram ao fim de 1 hora ou após a primeira utilização. Solicita um novo link para continuares.',
+        requestNewLink: 'Pedir novo link de recuperação',
+        successBadge: 'Palavra-passe atualizada',
+        successTitle: 'A tua palavra-passe foi redefinida.',
+        successDescription:
+          'Tudo pronto — já podes entrar no estúdio Koma com a tua nova palavra-passe.',
+        goToLogin: 'Iniciar sessão agora',
+        genericError:
+          'Não foi possível redefinir a palavra-passe. O link pode ter expirado.',
+      },
     },
     library: {
       workspaceBadge: 'Estúdio',
@@ -265,6 +334,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         placeholder:
           'Adicionar ao catálogo — pesquisar filmes, séries ou anime (TMDB + AniList)…',
         inputAria: 'Pesquisar obras no catálogo global',
+        shortcutHint: 'Atalho rápido de pesquisa',
         searching: 'A pesquisar…',
         typeGroupAria: 'Filtrar formato na pesquisa',
         noResultsPrefix: 'Nenhum resultado encontrado para',
@@ -381,6 +451,73 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cancel: 'Cancelar',
       save: 'Guardar perfil',
       saving: 'A guardar…',
+      tabs: {
+        ariaLabel: 'Secções das definições de conta',
+        profile: 'Perfil',
+        security: 'Segurança',
+        data: 'Dados & Exportação',
+      },
+      bio: {
+        label: 'Biografia pública (opcional)',
+        placeholder:
+          'Ex: Cinema asiático, séries sci-fi e temporadas de anime em curso…',
+        hint: 'Até 160 caracteres. Visível no cabeçalho do teu perfil público /u/username.',
+        previewEmpty: 'Sem biografia definida.',
+        tooLongError: 'A biografia não pode exceder 160 caracteres.',
+      },
+      security: {
+        changePasswordTitle: 'Alterar palavra-passe',
+        changePasswordSubtitle:
+          'Define uma nova palavra-passe e revoga automaticamente outras sessões ativas.',
+        currentPasswordLabel: 'Palavra-passe atual',
+        currentPasswordPlaceholder: 'A tua palavra-passe atual',
+        newPasswordLabel: 'Nova palavra-passe',
+        newPasswordPlaceholder: 'Mínimo 8 caracteres',
+        confirmPasswordLabel: 'Confirmar nova palavra-passe',
+        confirmPasswordPlaceholder: 'Repete a nova palavra-passe',
+        updatePasswordButton: 'Atualizar palavra-passe',
+        updatingPassword: 'A atualizar…',
+        passwordUpdatedSuccess:
+          'Palavra-passe atualizada com sucesso. Outras sessões ativas foram encerradas.',
+        passwordShortError:
+          'A nova palavra-passe deve ter pelo menos 8 caracteres.',
+        passwordMismatchError:
+          'A confirmação não coincide com a nova palavra-passe.',
+        passwordSameError:
+          'A nova palavra-passe deve ser diferente da palavra-passe atual.',
+        passwordUpdateFailed:
+          'Não foi possível alterar a palavra-passe. Verifica a palavra-passe atual.',
+        dangerZoneTitle: 'Zona de Perigo — Eliminar conta',
+        dangerZoneDescription:
+          'Elimina permanentemente a tua conta, sessões ativas e todas as obras, notas e críticas guardadas. Esta operação não pode ser desfeita.',
+        deletePasswordLabel: 'Confirma a tua palavra-passe atual',
+        deletePasswordPlaceholder: 'Introduz a tua palavra-passe atual',
+        deleteAccountButton: 'Eliminar conta permanentemente',
+        deletingAccount: 'A eliminar conta…',
+        deletePasswordRequired:
+          'Introduz a tua palavra-passe atual para confirmar a eliminação da conta.',
+        deleteAccountFailed:
+          'Não foi possível eliminar a conta. Confirma se a palavra-passe está correta.',
+      },
+      dataTab: {
+        title: 'Propriedade & Portabilidade de Dados',
+        description:
+          'A tua biblioteca pertence-te por inteiro. Exporta todas as tuas obras, estados, progresso por episódio, classificações e críticas num formato aberto — sem qualquer exposição do teu email ou identificadores internos.',
+        jsonTitle: 'Arquivo Estruturado JSON',
+        jsonDescription:
+          'Estrutura completa com metadados da obra, progresso, nota e crítica com carimbo temporal ISO-8601.',
+        exportJsonButton: 'Exportar JSON',
+        csvTitle: 'Tabela CSV (UTF-8 BOM)',
+        csvDescription:
+          'Pronto para abrir diretamente em Excel, Google Sheets ou LibreOffice, protegido contra injeção de fórmulas.',
+        exportCsvButton: 'Exportar CSV',
+        downloading: 'A transferir…',
+        exportSuccess: 'Ficheiro de exportação transferido com sucesso.',
+        exportFailed:
+          'Não foi possível exportar os dados da biblioteca. Tenta novamente.',
+        privacyFootnote:
+          'Consulta todos os detalhes sobre tratamento de dados e direitos de conta na Política de Privacidade e nos Termos de Utilização.',
+      },
     },
     publicProfile: {
       badge: 'Perfil Público',
@@ -392,6 +529,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       memberSince: 'Membro desde',
       copyLink: 'Copiar link',
       copied: '✓ Copiado!',
+      highlights: {
+        eyebrow: 'Curadoria em Destaque',
+        title: 'Destaques',
+        subtitle: 'Top 4 obras melhor classificadas neste arquivo',
+        openAriaPrefix: 'Abrir detalhes de destaque de',
+        noPoster: 'Sem capa',
+      },
       stats: {
         sectionAria: 'Estatísticas da biblioteca',
         totalTitles: 'Total de Obras',
@@ -439,6 +583,85 @@ export const dictionaries: Record<Locale, Dictionary> = {
           'foi escrito corretamente ou regressa à página inicial para explorares o teu próprio arquivo.',
         backHome: 'Voltar ao início',
         createAccount: 'Criar conta Koma',
+      },
+    },
+    systemPages: {
+      notFound: {
+        badge: '404 · Página não encontrada',
+        title: 'Este fotograma não consta no arquivo.',
+        description:
+          'O endereço que procuras não existe ou foi movido. Podes regressar à página inicial ou abrir diretamente a tua biblioteca.',
+        backHome: 'Voltar ao início',
+        openLibrary: 'Abrir biblioteca',
+      },
+      error: {
+        badge: 'Erro inesperado',
+        title: 'Não foi possível apresentar esta vista.',
+        description:
+          'Ocorreu uma falha temporária ao processar o pedido. Os dados do teu arquivo permanecem intactos.',
+        retryButton: 'Tentar novamente',
+        backHome: 'Voltar ao início',
+      },
+    },
+    legal: {
+      backHome: 'Voltar ao início',
+      openLibrary: 'Abrir biblioteca',
+      lastUpdatedLabel: 'Última atualização · Lançamento v2.0 (2026)',
+      privacy: {
+        badge: 'Privacidade & Segurança',
+        title: 'Política de Privacidade',
+        intro:
+          'O Koma foi desenhado com privacidade por defeito: recolhemos apenas o estritamente necessário para autenticar a tua conta e disponibilizar a tua biblioteca visual.',
+        sections: [
+          {
+            title: '1. Palavras-passe & Autenticação Segura',
+            body: 'As palavras-passe nunca são guardadas em texto limpo. O Koma utiliza o Better Auth com hashing criptográfico irreversível (scrypt), cookies de sessão HTTP-only assinados e proteção contra força bruta via rate limiting e verificação anti-bot opcional (Cloudflare Turnstile).',
+          },
+          {
+            title: '2. Privacidade Estrita do Email',
+            body: 'O teu endereço de email é utilizado exclusivamente para iniciar sessão e recuperar o acesso à conta (através de links temporários válidos por 1 hora enviados via Resend). O email nunca é incluído em /u/[username], cartões OpenGraph, APIs públicas nem ficheiros de exportação.',
+          },
+          {
+            title: '3. Perfil Público Voluntário',
+            body: 'Os dados associados à tua identidade pública — nome de exibição, @username, URL de avatar opcional, biografia curta e entradas da biblioteca (estados, progresso, notas e críticas) — são visíveis no teu endereço /u/[username] para permitir partilha editorial.',
+          },
+          {
+            title: '4. Catálogos Externos & Infraestrutura',
+            body: 'As pesquisas de catálogo são efetuadas pelo servidor do Koma junto das APIs do TMDB e do AniList sem transmitir o teu email ou credenciais a terceiros. Não utilizamos trackers publicitários nem vendemos dados pessoais.',
+          },
+          {
+            title: '5. Portabilidade & Eliminação Definitiva',
+            body: 'Podes exportar toda a tua biblioteca em JSON ou CSV a qualquer momento nas Definições da Biblioteca. Também podes eliminar definitivamente a tua conta na aba Segurança: o registo de utilizador, sessões, credenciais e entradas são apagados em cascata na base de dados PostgreSQL.',
+          },
+        ],
+      },
+      terms: {
+        badge: 'Termos & Atribuições',
+        title: 'Termos de Utilização',
+        intro:
+          'Ao criar uma conta ou utilizar o Koma, concordas com estes princípios claros de utilização responsável, propriedade de conteúdo e atribuição de metadados.',
+        sections: [
+          {
+            title: '1. Conta & Utilização Aceitável',
+            body: 'És responsável por manter a confidencialidade da tua palavra-passe. Não é permitido automatizar abusivamente pedidos contra a API, tentar contornar mecanismos de rate limiting ou publicar conteúdos ilegais, difamatórios ou maliciosos no nome, biografia ou críticas.',
+          },
+          {
+            title: '2. Propriedade das Tuas Listas e Críticas',
+            body: 'Manténs total propriedade intelectual sobre as críticas e apontamentos pessoais que escreves no Koma. Ao guardá-los na tua biblioteca, concedes ao Koma permissão para os apresentar na tua vista pessoal e no teu perfil público /u/[username].',
+          },
+          {
+            title: '3. Atribuição de Metadados (TMDB & AniList)',
+            body: 'Os títulos, anos de estreia, pósteres e contagens de episódios provêm do TMDB e do AniList. This product uses the TMDB API but is not endorsed or certified by TMDB. Os dados de anime são consultados através da API GraphQL pública do AniList.',
+          },
+          {
+            title: '4. Disponibilidade & Evolução do Serviço',
+            body: 'O Koma é fornecido "tal como está" (as-is), procurando máxima disponibilidade, integridade relacional e rapidez, mas sem garantia contra indisponibilidades pontuais de fornecedores externos (TMDB, AniList ou infraestrutura cloud).',
+          },
+          {
+            title: '5. Exportação & Encerramento de Conta',
+            body: 'Podes descarregar os teus dados em JSON/CSV e encerrar a tua conta a qualquer momento através do painel de definições. Reservamo-nos o direito de suspender contas que comprometam a segurança ou estabilidade da plataforma.',
+          },
+        ],
       },
     },
   },
@@ -619,6 +842,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       footer: {
         tagline: 'Koma — Neo-Editorial Visual Tracking Studio',
         stack: 'Next.js 16 · React 19 · Drizzle ORM · PostgreSQL · TMDB & AniList',
+        privacyLink: 'Privacy',
+        termsLink: 'Terms',
       },
     },
     auth: {
@@ -636,6 +861,27 @@ export const dictionaries: Record<Locale, Dictionary> = {
         secondTag: 'SERIES · WATCHING',
         thirdTag: 'ANIME · ★ 10',
       },
+      password: {
+        showPasswordAria: 'Show password',
+        hidePasswordAria: 'Hide password',
+        strengthLabel: 'Password strength',
+        strengthWeak: 'Weak',
+        strengthFair: 'Fair',
+        strengthGood: 'Good',
+        strengthStrong: 'Strong',
+      },
+      turnstile: {
+        requiredError:
+          'Please complete the security check before submitting.',
+        loadError: 'Could not load the anti-bot verification widget.',
+      },
+      legal: {
+        agreementPrefix: 'By continuing, you agree to the',
+        termsLink: 'Terms of Use',
+        agreementConjunction: 'and',
+        privacyLink: 'Privacy Policy',
+        agreementSuffix: 'of Koma.',
+      },
       login: {
         eyebrow: 'Welcome back',
         title: 'Sign in',
@@ -645,6 +891,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         emailPlaceholder: 'name@example.com',
         passwordLabel: 'Password',
         passwordPlaceholder: '••••••••',
+        forgotPasswordLink: 'Forgot password?',
         submit: 'Enter studio',
         submitting: 'Signing in…',
         noAccount: "Don't have an account yet?",
@@ -677,6 +924,50 @@ export const dictionaries: Record<Locale, Dictionary> = {
         createFailed: 'Could not create your account.',
         genericError: 'Unable to create account. Please try again.',
       },
+      forgotPassword: {
+        eyebrow: 'Account recovery',
+        title: 'Reset your password',
+        subtitle:
+          'Enter the email address associated with your account to receive a secure password reset link.',
+        emailLabel: 'Account email',
+        emailPlaceholder: 'name@example.com',
+        submit: 'Send recovery link',
+        submitting: 'Sending link…',
+        successTitle: 'Check your inbox',
+        successDescription:
+          'If an account is associated with this email, we sent a password reset link valid for 1 hour.',
+        backToLogin: 'Back to sign in',
+        sendAnother: 'Try a different email address',
+        genericError:
+          'Unable to process recovery request. Please try again.',
+      },
+      resetPassword: {
+        eyebrow: 'New credential',
+        title: 'Set a new password',
+        subtitle:
+          'Choose a strong password with at least 8 characters to protect your Koma account.',
+        newPasswordLabel: 'New password',
+        newPasswordPlaceholder: 'Minimum 8 characters',
+        confirmPasswordLabel: 'Confirm new password',
+        confirmPasswordPlaceholder: 'Repeat new password',
+        submit: 'Save new password',
+        submitting: 'Saving…',
+        shortPasswordError:
+          'New password must be at least 8 characters long.',
+        mismatchError: 'The passwords you entered do not match.',
+        invalidLinkBadge: 'Invalid or expired link',
+        invalidLinkTitle: 'This recovery link is no longer valid.',
+        invalidLinkDescription:
+          'Password reset links expire after 1 hour or once used. Request a fresh recovery link to continue.',
+        requestNewLink: 'Request a new recovery link',
+        successBadge: 'Password updated',
+        successTitle: 'Your password has been reset.',
+        successDescription:
+          'All set — you can now sign in to your Koma studio with your new password.',
+        goToLogin: 'Sign in now',
+        genericError:
+          'Could not reset your password. The link may have expired.',
+      },
     },
     library: {
       workspaceBadge: 'Studio',
@@ -702,6 +993,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         placeholder:
           'Add to catalog — search movies, TV series, or anime (TMDB + AniList)…',
         inputAria: 'Search titles in global catalog',
+        shortcutHint: 'Quick search shortcut',
         searching: 'Searching…',
         typeGroupAria: 'Filter search format',
         noResultsPrefix: 'No results found for',
@@ -817,6 +1109,72 @@ export const dictionaries: Record<Locale, Dictionary> = {
       cancel: 'Cancel',
       save: 'Save profile',
       saving: 'Saving…',
+      tabs: {
+        ariaLabel: 'Account settings sections',
+        profile: 'Profile',
+        security: 'Security',
+        data: 'Data & Export',
+      },
+      bio: {
+        label: 'Public bio (optional)',
+        placeholder:
+          'e.g. World cinema, prestige sci-fi series, and seasonal anime…',
+        hint: 'Up to 160 characters. Displayed in the header of your public /u/username profile.',
+        previewEmpty: 'No bio set yet.',
+        tooLongError: 'Bio cannot exceed 160 characters.',
+      },
+      security: {
+        changePasswordTitle: 'Change password',
+        changePasswordSubtitle:
+          'Set a new password and automatically sign out other active sessions.',
+        currentPasswordLabel: 'Current password',
+        currentPasswordPlaceholder: 'Your current password',
+        newPasswordLabel: 'New password',
+        newPasswordPlaceholder: 'Minimum 8 characters',
+        confirmPasswordLabel: 'Confirm new password',
+        confirmPasswordPlaceholder: 'Repeat new password',
+        updatePasswordButton: 'Update password',
+        updatingPassword: 'Updating…',
+        passwordUpdatedSuccess:
+          'Password updated successfully. Other active sessions have been revoked.',
+        passwordShortError:
+          'New password must be at least 8 characters long.',
+        passwordMismatchError:
+          'Confirmation does not match your new password.',
+        passwordSameError:
+          'New password must be different from your current password.',
+        passwordUpdateFailed:
+          'Could not change password. Please verify your current password.',
+        dangerZoneTitle: 'Danger Zone — Delete account',
+        dangerZoneDescription:
+          'Permanently delete your account, active sessions, and every saved entry, rating, and review. This action is irreversible.',
+        deletePasswordLabel: 'Confirm your current password',
+        deletePasswordPlaceholder: 'Enter your current password',
+        deleteAccountButton: 'Permanently delete account',
+        deletingAccount: 'Deleting account…',
+        deletePasswordRequired:
+          'Enter your current password to confirm account deletion.',
+        deleteAccountFailed:
+          'Could not delete account. Verify that your password is correct.',
+      },
+      dataTab: {
+        title: 'Data Ownership & Portability',
+        description:
+          'Your library is yours. Export every title, status, episode count, score, and review in an open format — with zero exposure of your private email or internal identifiers.',
+        jsonTitle: 'Structured JSON Archive',
+        jsonDescription:
+          'Full structured snapshot with media metadata, progress, rating, review, and ISO-8601 timestamps.',
+        exportJsonButton: 'Export JSON',
+        csvTitle: 'CSV Spreadsheet (UTF-8 BOM)',
+        csvDescription:
+          'Ready for Excel, Google Sheets, or LibreOffice, protected against CSV formula injection.',
+        exportCsvButton: 'Export CSV',
+        downloading: 'Downloading…',
+        exportSuccess: 'Library export downloaded successfully.',
+        exportFailed: 'Could not export library data. Please try again.',
+        privacyFootnote:
+          'Read full details on data handling and account rights in our Privacy Policy and Terms of Use.',
+      },
     },
     publicProfile: {
       badge: 'Public Profile',
@@ -828,6 +1186,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       memberSince: 'Member since',
       copyLink: 'Copy link',
       copied: '✓ Copied!',
+      highlights: {
+        eyebrow: 'Curated Showcase',
+        title: 'Top Highlights',
+        subtitle: 'Top 4 highest-rated works in this archive',
+        openAriaPrefix: 'Open highlight details for',
+        noPoster: 'No cover',
+      },
       stats: {
         sectionAria: 'Library statistics',
         totalTitles: 'Total Titles',
@@ -873,6 +1238,85 @@ export const dictionaries: Record<Locale, Dictionary> = {
           'was typed correctly, or head back home to curate your own archive.',
         backHome: 'Back to home',
         createAccount: 'Create Koma account',
+      },
+    },
+    systemPages: {
+      notFound: {
+        badge: '404 · Page not found',
+        title: 'This frame is not in the archive.',
+        description:
+          'The address you requested does not exist or has been moved. Head back home or open your visual studio directly.',
+        backHome: 'Back to home',
+        openLibrary: 'Open library',
+      },
+      error: {
+        badge: 'Unexpected error',
+        title: 'Unable to render this view.',
+        description:
+          'A temporary failure occurred while processing the request. Your library data remains safe and intact.',
+        retryButton: 'Try again',
+        backHome: 'Back to home',
+      },
+    },
+    legal: {
+      backHome: 'Back to home',
+      openLibrary: 'Open library',
+      lastUpdatedLabel: 'Last updated · v2.0 Release (2026)',
+      privacy: {
+        badge: 'Privacy & Security',
+        title: 'Privacy Policy',
+        intro:
+          'Koma is engineered with privacy by default: we collect only what is strictly required to authenticate your account and serve your visual library.',
+        sections: [
+          {
+            title: '1. Passwords & Secure Authentication',
+            body: 'Passwords are never stored in plain text. Koma uses Better Auth with irreversible cryptographic hashing (scrypt), signed HTTP-only session cookies, brute-force rate limiting, and optional Cloudflare Turnstile anti-bot verification.',
+          },
+          {
+            title: '2. Strict Email Privacy',
+            body: 'Your email address is used solely for signing in and recovering account access (via 1-hour single-use links sent through Resend). Your email is never exposed on /u/[username], OpenGraph cards, public APIs, or exported files.',
+          },
+          {
+            title: '3. Voluntary Public Profile Data',
+            body: 'Information attached to your public handle — display name, @username, optional avatar URL, short bio, and library entries (statuses, progress, scores, and reviews) — is publicly visible at /u/[username] so you can share your archive.',
+          },
+          {
+            title: '4. External Catalogs & Infrastructure',
+            body: 'Catalog searches are proxied server-side by Koma to the TMDB and AniList APIs without sharing your email or credentials with third parties. We run zero advertising trackers and never sell personal data.',
+          },
+          {
+            title: '5. Data Portability & Permanent Deletion',
+            body: 'You can export your entire library in JSON or CSV anytime from Library Settings. You can also permanently delete your account under the Security tab: your user record, sessions, credentials, and entries are deleted in cascade from PostgreSQL.',
+          },
+        ],
+      },
+      terms: {
+        badge: 'Terms & Attributions',
+        title: 'Terms of Use',
+        intro:
+          'By creating an account or using Koma, you agree to these straightforward terms covering responsible use, content ownership, and metadata attribution.',
+        sections: [
+          {
+            title: '1. Account & Acceptable Use',
+            body: 'You are responsible for safeguarding your password. Abusive automated scraping, bypassing rate limits, or publishing unlawful, defamatory, or malicious content in display names, bios, or reviews is prohibited.',
+          },
+          {
+            title: '2. Ownership of Your Lists & Reviews',
+            body: 'You retain full ownership of the personal reviews and notes you write on Koma. By saving them to your library, you grant Koma permission to display them in your workspace and on your public /u/[username] profile.',
+          },
+          {
+            title: '3. Metadata Attribution (TMDB & AniList)',
+            body: 'Titles, release years, poster artwork, and episode counts are sourced from TMDB and AniList. This product uses the TMDB API but is not endorsed or certified by TMDB. Anime metadata is retrieved via the public AniList GraphQL API.',
+          },
+          {
+            title: '4. Service Availability',
+            body: 'Koma is provided on an "as-is" basis with a focus on reliability, relational integrity, and speed, without warranties against occasional upstream outages from TMDB, AniList, or cloud providers.',
+          },
+          {
+            title: '5. Data Export & Account Termination',
+            body: 'You may export your data in JSON/CSV and delete your account at any time from your settings panel. We reserve the right to suspend accounts that threaten platform security or stability.',
+          },
+        ],
       },
     },
   },

@@ -7,30 +7,76 @@ import { useI18n } from '@/components/providers/preferences-provider';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import { AuthVisualPanel } from './auth-visual-panel';
+import { PasswordInput } from './password-input';
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from './turnstile-widget';
+
+function extractAuthClientErrorMessage(
+  error: { message?: string | undefined } & Record<string, unknown>,
+  fallback: string,
+): string {
+  if (typeof error.message === 'string' && error.message.trim().length > 0) {
+    return error.message;
+  }
+
+  const nestedError = error.error;
+  if (
+    nestedError &&
+    typeof nestedError === 'object' &&
+    'message' in nestedError &&
+    typeof nestedError.message === 'string' &&
+    nestedError.message.trim().length > 0
+  ) {
+    return nestedError.message;
+  }
+
+  return fallback;
+}
 
 export function LoginForm() {
   const router = useRouter();
   const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setErrorMessage(t.auth.turnstile.requiredError);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       const result = await authClient.signIn.email({
         email: email.trim(),
         password,
+        fetchOptions: turnstileToken
+          ? {
+              headers: {
+                'x-turnstile-token': turnstileToken,
+              },
+            }
+          : undefined,
       });
 
       if (result.error) {
         setErrorMessage(
-          result.error.message || t.auth.login.invalidCredentials,
+          extractAuthClientErrorMessage(
+            result.error,
+            t.auth.login.invalidCredentials,
+          ),
         );
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -38,6 +84,7 @@ export function LoginForm() {
       router.refresh();
     } catch {
       setErrorMessage(t.auth.login.genericError);
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setIsSubmitting(false);
     }
@@ -103,24 +150,35 @@ export function LoginForm() {
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="password"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-              >
-                {t.auth.login.passwordLabel}
-              </label>
-              <input
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.login.passwordLabel}
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-accent transition hover:text-accent-hover"
+                >
+                  {t.auth.login.forgotPasswordLink}
+                </Link>
+              </div>
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={setPassword}
                 placeholder={t.auth.login.passwordPlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
               />
             </div>
+
+            <TurnstileWidget
+              onTokenChange={setTurnstileToken}
+              resetKey={turnstileResetKey}
+            />
 
             {errorMessage ? (
               <div
@@ -151,9 +209,17 @@ export function LoginForm() {
           </p>
         </div>
 
-        <p className="text-center font-mono text-[11px] text-ink-muted">
-          koma-list.vercel.app
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-ink-muted">
+          <span className="font-mono">koma-list.vercel.app</span>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy" className="transition hover:text-ink">
+            {t.landing.footer.privacyLink}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/terms" className="transition hover:text-ink">
+            {t.landing.footer.termsLink}
+          </Link>
+        </div>
       </div>
     </div>
   );

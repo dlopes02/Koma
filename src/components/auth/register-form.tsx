@@ -7,8 +7,35 @@ import { useI18n } from '@/components/providers/preferences-provider';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import { AuthVisualPanel } from './auth-visual-panel';
+import { PasswordInput } from './password-input';
+import {
+  isTurnstileClientEnabled,
+  TurnstileWidget,
+} from './turnstile-widget';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{3,30}$/;
+
+function extractAuthClientErrorMessage(
+  error: { message?: string | undefined } & Record<string, unknown>,
+  fallback: string,
+): string {
+  if (typeof error.message === 'string' && error.message.trim().length > 0) {
+    return error.message;
+  }
+
+  const nestedError = error.error;
+  if (
+    nestedError &&
+    typeof nestedError === 'object' &&
+    'message' in nestedError &&
+    typeof nestedError.message === 'string' &&
+    nestedError.message.trim().length > 0
+  ) {
+    return nestedError.message;
+  }
+
+  return fallback;
+}
 
 export function RegisterForm() {
   const router = useRouter();
@@ -17,6 +44,8 @@ export function RegisterForm() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -38,6 +67,11 @@ export function RegisterForm() {
       return;
     }
 
+    if (isTurnstileClientEnabled() && !turnstileToken) {
+      setErrorMessage(t.auth.turnstile.requiredError);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -46,12 +80,23 @@ export function RegisterForm() {
         username: trimmedUsername,
         email: trimmedEmail,
         password,
+        fetchOptions: turnstileToken
+          ? {
+              headers: {
+                'x-turnstile-token': turnstileToken,
+              },
+            }
+          : undefined,
       });
 
       if (result.error) {
         setErrorMessage(
-          result.error.message || t.auth.register.createFailed,
+          extractAuthClientErrorMessage(
+            result.error,
+            t.auth.register.createFailed,
+          ),
         );
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -59,6 +104,7 @@ export function RegisterForm() {
       router.refresh();
     } catch {
       setErrorMessage(t.auth.register.genericError);
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setIsSubmitting(false);
     }
@@ -179,19 +225,23 @@ export function RegisterForm() {
               >
                 {t.auth.register.passwordLabel}
               </label>
-              <input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
+                showStrength
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={setPassword}
                 placeholder={t.auth.register.passwordPlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
               />
             </div>
+
+            <TurnstileWidget
+              onTokenChange={setTurnstileToken}
+              resetKey={turnstileResetKey}
+            />
 
             {errorMessage ? (
               <div
@@ -211,6 +261,24 @@ export function RegisterForm() {
                 ? t.auth.register.submitting
                 : t.auth.register.submit}
             </button>
+
+            <p className="text-center text-[11px] leading-relaxed text-ink-muted">
+              {t.auth.legal.agreementPrefix}{' '}
+              <Link
+                href="/terms"
+                className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+              >
+                {t.auth.legal.termsLink}
+              </Link>{' '}
+              {t.auth.legal.agreementConjunction}{' '}
+              <Link
+                href="/privacy"
+                className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+              >
+                {t.auth.legal.privacyLink}
+              </Link>{' '}
+              {t.auth.legal.agreementSuffix}
+            </p>
           </form>
 
           <p className="text-center text-xs text-ink-secondary">
@@ -224,9 +292,17 @@ export function RegisterForm() {
           </p>
         </div>
 
-        <p className="text-center font-mono text-[11px] text-ink-muted">
-          koma-list.vercel.app
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-ink-muted">
+          <span className="font-mono">koma-list.vercel.app</span>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy" className="transition hover:text-ink">
+            {t.landing.footer.privacyLink}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/terms" className="transition hover:text-ink">
+            {t.landing.footer.termsLink}
+          </Link>
+        </div>
       </div>
     </div>
   );

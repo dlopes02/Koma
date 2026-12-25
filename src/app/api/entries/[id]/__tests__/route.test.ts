@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthSession } from '@/lib/auth';
+import { resetRateLimitStore } from '@/lib/security/rate-limit';
 import {
   EntryNotFoundError,
   EntryValidationError,
@@ -45,6 +46,7 @@ const mockSession: AuthSession = {
     name: 'Koma User',
     email: 'user@koma.app',
     avatarUrl: null,
+    bio: null,
   },
   session: {
     id: '22222222-2222-4222-8222-222222222222',
@@ -76,6 +78,10 @@ function makeContext(id: string) {
 }
 
 describe('/api/entries/[id] route handlers', () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
