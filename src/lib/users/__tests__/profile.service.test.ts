@@ -11,14 +11,20 @@ vi.mock('@/db', () => ({
   },
 }));
 
-vi.mock('@/lib/entries/entries.service', () => ({
-  listUserEntries: listUserEntriesMock,
-}));
+vi.mock('@/lib/entries/entries.service', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/lib/entries/entries.service')>();
+  return {
+    ...actual,
+    listUserEntries: listUserEntriesMock,
+  };
+});
 
 import {
   buildUserProfileStatsDTO,
   findPublicUserByUsername,
   getPublicUserProfile,
+  getUserProfileHighlights,
   getUserProfileStats,
   normalizeAverageScore,
   UserNotFoundError,
@@ -43,28 +49,31 @@ describe('profile.service', () => {
   });
 
   describe('findPublicUserByUsername', () => {
-    it('resolves user case-insensitively and never exposes email or sensitive columns', async () => {
+    it('resolves user case-insensitively with bio and never exposes email or sensitive columns', async () => {
       const createdAt = new Date('2026-01-10T15:00:00.000Z');
       let capturedProjection: Record<string, unknown> | undefined;
 
-      selectMock.mockImplementationOnce((projection: Record<string, unknown>) => {
-        capturedProjection = projection;
-        return {
-          from: () => ({
-            where: () => ({
-              limit: async () => [
-                {
-                  id: 'user-uuid-1',
-                  name: 'David Koma',
-                  username: 'David_Koma',
-                  avatarUrl: null,
-                  createdAt,
-                },
-              ],
+      selectMock.mockImplementationOnce(
+        (projection: Record<string, unknown>) => {
+          capturedProjection = projection;
+          return {
+            from: () => ({
+              where: () => ({
+                limit: async () => [
+                  {
+                    id: 'user-uuid-1',
+                    name: 'David Koma',
+                    username: 'David_Koma',
+                    avatarUrl: null,
+                    bio: 'Cinema de autor e anime.',
+                    createdAt,
+                  },
+                ],
+              }),
             }),
-          }),
-        };
-      });
+          };
+        },
+      );
 
       const result = await findPublicUserByUsername('  david_koma  ');
 
@@ -74,6 +83,7 @@ describe('profile.service', () => {
         'name',
         'username',
         'avatarUrl',
+        'bio',
         'createdAt',
       ]);
       expect(capturedProjection).not.toHaveProperty('email');
@@ -84,6 +94,7 @@ describe('profile.service', () => {
         name: 'David Koma',
         username: 'David_Koma',
         avatarUrl: null,
+        bio: 'Cinema de autor e anime.',
         createdAt: '2026-01-10T15:00:00.000Z',
       });
       expect(JSON.stringify(result)).not.toContain('email');
@@ -106,7 +117,7 @@ describe('profile.service', () => {
   });
 
   describe('getUserProfileStats & buildUserProfileStatsDTO', () => {
-    it('executes the 4 SQL aggregations and normalizes missing buckets to zero', async () => {
+    it('executes the 4 SQL aggregations including scoreSum and normalizes missing buckets to zero', async () => {
       let queryCall = 0;
       selectMock.mockImplementation(() => {
         queryCall += 1;
@@ -118,6 +129,7 @@ describe('profile.service', () => {
                   totalEntries: 12,
                   totalEpisodesWatched: 148,
                   ratedCount: 5,
+                  scoreSum: 42,
                   averageScore: '8.40',
                 },
               ],
@@ -175,6 +187,7 @@ describe('profile.service', () => {
         totalEpisodesWatched: 148,
         averageScore: 8.4,
         ratedCount: 5,
+        scoreSum: 42,
         byStatus: {
           watching: 5,
           completed: 7,
@@ -201,12 +214,13 @@ describe('profile.service', () => {
       });
     });
 
-    it('handles an empty library with null averageScore and 10 zeroed score buckets', () => {
+    it('handles an empty library with null averageScore, zero scoreSum and 10 zeroed score buckets', () => {
       const emptyStats = buildUserProfileStatsDTO({
         totalsRow: {
           totalEntries: 0,
           totalEpisodesWatched: 0,
           ratedCount: 0,
+          scoreSum: 0,
           averageScore: null,
         },
         statusRows: [],
@@ -218,6 +232,7 @@ describe('profile.service', () => {
       expect(emptyStats.totalEpisodesWatched).toBe(0);
       expect(emptyStats.averageScore).toBeNull();
       expect(emptyStats.ratedCount).toBe(0);
+      expect(emptyStats.scoreSum).toBe(0);
       expect(emptyStats.byStatus).toEqual({
         watching: 0,
         completed: 0,
@@ -233,6 +248,49 @@ describe('profile.service', () => {
       expect(emptyStats.scoreDistribution.every((b) => b.count === 0)).toBe(
         true,
       );
+    });
+  });
+
+  describe('getUserProfileHighlights', () => {
+    it('returns top rated serialized entries up to limit', async () => {
+      const updatedAt = new Date('2026-04-01T12:00:00.000Z');
+      selectMock.mockImplementationOnce(() => ({
+        from: () => ({
+          innerJoin: () => ({
+            where: () => ({
+              orderBy: () => ({
+                limit: async () => [
+                  {
+                    entry: {
+                      id: 'entry-1',
+                      status: 'completed',
+                      progress: 28,
+                      score: 10,
+                      review: 'Obra luminosa.',
+                      updatedAt,
+                    },
+                    media: {
+                      id: 'media-1',
+                      externalId: '154587',
+                      source: 'anilist',
+                      type: 'anime',
+                      title: 'Sousou no Frieren',
+                      posterUrl: 'https://s4.anilist.co/frieren.jpg',
+                      releaseYear: 2023,
+                      totalEpisodes: 28,
+                    },
+                  },
+                ],
+              }),
+            }),
+          }),
+        }),
+      }));
+
+      const highlights = await getUserProfileHighlights('user-uuid-1', 4);
+      expect(highlights).toHaveLength(1);
+      expect(highlights[0]?.score).toBe(10);
+      expect(highlights[0]?.media.title).toBe('Sousou no Frieren');
     });
   });
 
@@ -257,8 +315,9 @@ describe('profile.service', () => {
       expect(listUserEntriesMock).not.toHaveBeenCalled();
     });
 
-    it('combines public profile, SQL stats, and paginated entries', async () => {
+    it('combines public profile, SQL stats, top highlights, and paginated entries', async () => {
       const createdAt = new Date('2026-02-01T10:00:00.000Z');
+      const updatedAt = new Date('2026-03-10T10:00:00.000Z');
       let callIndex = 0;
 
       selectMock.mockImplementation(() => {
@@ -273,6 +332,7 @@ describe('profile.service', () => {
                     name: 'Ana Silva',
                     username: 'anasilva',
                     avatarUrl: 'https://example.com/avatar.png',
+                    bio: 'Sci-fi e animação japonesa.',
                     createdAt,
                   },
                 ],
@@ -288,6 +348,7 @@ describe('profile.service', () => {
                   totalEntries: 1,
                   totalEpisodesWatched: 28,
                   ratedCount: 1,
+                  scoreSum: 10,
                   averageScore: '10.00',
                 },
               ],
@@ -314,11 +375,45 @@ describe('profile.service', () => {
             }),
           };
         }
+        if (callIndex === 5) {
+          return {
+            from: () => ({
+              where: () => ({
+                groupBy: () => ({
+                  orderBy: async () => [{ score: 10, count: 1 }],
+                }),
+              }),
+            }),
+          };
+        }
         return {
           from: () => ({
-            where: () => ({
-              groupBy: () => ({
-                orderBy: async () => [{ score: 10, count: 1 }],
+            innerJoin: () => ({
+              where: () => ({
+                orderBy: () => ({
+                  limit: async () => [
+                    {
+                      entry: {
+                        id: 'entry-42',
+                        status: 'completed',
+                        progress: 28,
+                        score: 10,
+                        review: 'Inesquecível.',
+                        updatedAt,
+                      },
+                      media: {
+                        id: 'media-42',
+                        externalId: '154587',
+                        source: 'anilist',
+                        type: 'anime',
+                        title: 'Sousou no Frieren',
+                        posterUrl: null,
+                        releaseYear: 2023,
+                        totalEpisodes: 28,
+                      },
+                    },
+                  ],
+                }),
               }),
             }),
           }),
@@ -337,7 +432,11 @@ describe('profile.service', () => {
       });
 
       expect(response.profile.username).toBe('anasilva');
+      expect(response.profile.bio).toBe('Sci-fi e animação japonesa.');
       expect(response.stats.averageScore).toBe(10);
+      expect(response.stats.scoreSum).toBe(10);
+      expect(response.highlights).toHaveLength(1);
+      expect(response.highlights[0]?.media.title).toBe('Sousou no Frieren');
       expect(response.entries).toEqual({ items: [], nextCursor: null });
       expect(listUserEntriesMock).toHaveBeenCalledWith('user-uuid-42', {
         sort: 'updated_at',

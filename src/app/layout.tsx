@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import { PreferencesProvider } from '@/components/providers/preferences-provider';
+import { resolveSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const bricolageDisplay = Bricolage_Grotesque({
@@ -19,39 +20,12 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-function resolveMetadataBase(): URL {
-  const candidates = [
-    process.env.NEXT_PUBLIC_APP_URL,
-    process.env.VERCEL_PROJECT_PRODUCTION_URL,
-    process.env.VERCEL_URL,
-  ];
-
-  for (const candidate of candidates) {
-    const trimmed = candidate?.trim();
-    if (!trimmed) {
-      continue;
-    }
-
-    const withProtocol = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`;
-
-    try {
-      return new URL(withProtocol);
-    } catch {
-      // Try next candidate when env var is malformed
-    }
-  }
-
-  return new URL('http://localhost:3000');
-}
-
 const SITE_TITLE = 'Koma — Biblioteca Unificada de Filmes, Séries e Anime';
 const SITE_DESCRIPTION =
   'Acompanha filmes, séries e anime numa única biblioteca rápida, minimalista e partilhável.';
 
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
+  metadataBase: resolveSiteUrl(),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   openGraph: {

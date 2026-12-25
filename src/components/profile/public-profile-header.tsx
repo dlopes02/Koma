@@ -154,6 +154,12 @@ export function PublicProfileHeader({
                     {t.publicProfile.memberSince} {joinedLabel}
                   </span>
                 </div>
+
+                {profile.bio && profile.bio.trim().length > 0 ? (
+                  <p className="max-w-2xl pt-1 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                    {profile.bio}
+                  </p>
+                ) : null}
               </div>
             </div>
 

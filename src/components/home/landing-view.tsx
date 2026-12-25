@@ -628,11 +628,28 @@ export function LandingView({
       </main>
 
       <footer className="border-t border-line bg-surface/50 py-6">
-        <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:px-6 lg:px-10">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-3 px-4 text-xs text-ink-muted sm:flex-row sm:px-6 lg:px-10">
           <span className="font-medium text-ink-secondary">
             {t.landing.footer.tagline}
           </span>
-          <span className="font-mono text-[11px]">{t.landing.footer.stack}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link
+              href="/privacy"
+              className="font-medium text-ink-secondary transition hover:text-ink"
+            >
+              {t.landing.footer.privacyLink}
+            </Link>
+            <Link
+              href="/terms"
+              className="font-medium text-ink-secondary transition hover:text-ink"
+            >
+              {t.landing.footer.termsLink}
+            </Link>
+            <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+              |
+            </span>
+            <span className="font-mono text-[11px]">{t.landing.footer.stack}</span>
+          </div>
         </div>
       </footer>
     </div>

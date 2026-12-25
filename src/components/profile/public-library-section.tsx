@@ -63,7 +63,15 @@ export function PublicLibrarySection({
     useState<UserEntryDTO | null>(null);
 
   const isInitialMountRef = useRef(true);
+  const filterGenerationRef = useRef(0);
+  const loadMoreAbortRef = useRef<AbortController | null>(null);
   const loadingCursorRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      loadMoreAbortRef.current?.abort();
+    };
+  }, []);
 
   const statusTabs: { value: StatusFilter; label: string }[] = [
     { value: 'all', label: t.common.statuses.all },
@@ -116,10 +124,15 @@ export function PublicLibrarySection({
       return;
     }
 
+    filterGenerationRef.current += 1;
+    loadMoreAbortRef.current?.abort();
+    loadMoreAbortRef.current = null;
+    loadingCursorRef.current = null;
+    setIsLoadingMore(false);
+
     const controller = new AbortController();
     setIsLoadingFilter(true);
     setFetchError(null);
-    loadingCursorRef.current = null;
 
     void (async () => {
       try {
@@ -169,6 +182,10 @@ export function PublicLibrarySection({
     }
 
     const cursorToLoad = nextCursor;
+    const generationAtStart = filterGenerationRef.current;
+    const controller = new AbortController();
+    loadMoreAbortRef.current?.abort();
+    loadMoreAbortRef.current = controller;
     loadingCursorRef.current = cursorToLoad;
     setIsLoadingMore(true);
 
@@ -176,7 +193,15 @@ export function PublicLibrarySection({
       try {
         const response = await fetch(
           `/api/users/${encodeURIComponent(username)}?${buildQueryString(cursorToLoad)}`,
+          { signal: controller.signal },
         );
+
+        if (
+          controller.signal.aborted ||
+          generationAtStart !== filterGenerationRef.current
+        ) {
+          return;
+        }
 
         if (!response.ok) {
           setFetchError(t.publicProfile.section.loadMoreError);
@@ -184,6 +209,10 @@ export function PublicLibrarySection({
         }
 
         const data = (await response.json()) as PublicProfileResponse;
+        if (generationAtStart !== filterGenerationRef.current) {
+          return;
+        }
+
         setEntries((prev) => {
           const seen = new Set(prev.map((item) => item.id));
           const merged = [...prev];
@@ -195,11 +224,18 @@ export function PublicLibrarySection({
           return merged;
         });
         setNextCursor(data.entries.nextCursor);
-      } catch {
-        setFetchError(t.publicProfile.section.loadMoreError);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        if (generationAtStart === filterGenerationRef.current) {
+          setFetchError(t.publicProfile.section.loadMoreError);
+        }
       } finally {
-        loadingCursorRef.current = null;
-        setIsLoadingMore(false);
+        if (generationAtStart === filterGenerationRef.current) {
+          loadingCursorRef.current = null;
+          setIsLoadingMore(false);
+        }
       }
     })();
   }, [

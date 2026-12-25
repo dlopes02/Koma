@@ -28,6 +28,7 @@ const samplePublicProfile: PublicProfileResponse = {
     name: 'Koma Curator',
     username: 'koma_curator',
     avatarUrl: null,
+    bio: 'Curador de filmes, séries e anime.',
     createdAt: '2026-01-15T10:00:00.000Z',
   },
   stats: {
@@ -35,6 +36,7 @@ const samplePublicProfile: PublicProfileResponse = {
     totalEpisodesWatched: 91,
     averageScore: 9,
     ratedCount: 2,
+    scoreSum: 18,
     byStatus: {
       watching: 1,
       completed: 2,
@@ -59,6 +61,27 @@ const samplePublicProfile: PublicProfileResponse = {
       { score: 10, count: 1 },
     ],
   },
+  highlights: [
+    {
+      id: '33333333-3333-4333-8333-333333333333',
+      status: 'completed',
+      progress: 28,
+      score: 10,
+      review: 'Obra-prima.',
+      updatedAt: '2026-03-01T12:00:00.000Z',
+      media: {
+        id: '44444444-4444-4444-8444-444444444444',
+        externalId: '154587',
+        source: 'anilist',
+        type: 'anime',
+        title: 'Sousou no Frieren',
+        posterUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/frieren.jpg',
+        releaseYear: 2023,
+        totalEpisodes: 28,
+      },
+    },
+  ],
   entries: {
     items: [
       {

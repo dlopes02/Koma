@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { ProfileHighlightsStrip } from '@/components/profile/profile-highlights-strip';
 import { ProfileStatsPanel } from '@/components/profile/profile-stats-panel';
 import { PublicLibrarySection } from '@/components/profile/public-library-section';
 import { PublicProfileHeader } from '@/components/profile/public-profile-header';
@@ -162,6 +163,7 @@ async function PublicProfileContent({
 
       <main className="mx-auto mt-6 flex w-full max-w-[1920px] flex-1 flex-col gap-6 px-4 sm:px-6 lg:px-10">
         <ProfileStatsPanel stats={data.stats} />
+        <ProfileHighlightsStrip highlights={data.highlights} />
         <PublicLibrarySection
           username={data.profile.username}
           stats={data.stats}

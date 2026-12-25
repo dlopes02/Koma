@@ -1,7 +1,11 @@
-import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { mediaItems, userEntries, users } from '@/db/schema';
-import { listUserEntries } from '@/lib/entries/entries.service';
+import {
+  listUserEntries,
+  serializeUserEntry,
+  type EntryWithMediaRow,
+} from '@/lib/entries/entries.service';
 import type { ListEntriesQueryInput } from '@/lib/validation/entries';
 import type {
   EntryStatus,
@@ -9,6 +13,7 @@ import type {
   PublicProfileResponse,
   PublicUserProfileDTO,
   ScoreDistributionItem,
+  UserEntryDTO,
   UserProfileStatsDTO,
 } from '@/types/media';
 
@@ -23,6 +28,7 @@ interface GlobalTotalsRow {
   totalEntries: number;
   totalEpisodesWatched: number;
   ratedCount: number;
+  scoreSum?: number;
   averageScore: string | number | null;
 }
 
@@ -81,6 +87,7 @@ export function buildUserProfileStatsDTO(params: {
     params.totalsRow?.totalEpisodesWatched ?? 0,
   );
   const ratedCount = Number(params.totalsRow?.ratedCount ?? 0);
+  const scoreSum = Number(params.totalsRow?.scoreSum ?? 0);
   const averageScore = normalizeAverageScore(
     params.totalsRow?.averageScore,
     ratedCount,
@@ -130,6 +137,7 @@ export function buildUserProfileStatsDTO(params: {
     totalEpisodesWatched,
     averageScore,
     ratedCount,
+    scoreSum,
     byStatus,
     byType,
     scoreDistribution,
@@ -150,6 +158,7 @@ export async function findPublicUserByUsername(
       name: users.name,
       username: users.username,
       avatarUrl: users.avatarUrl,
+      bio: users.bio,
       createdAt: users.createdAt,
     })
     .from(users)
@@ -165,6 +174,7 @@ export async function findPublicUserByUsername(
     name: record.name,
     username: record.username,
     avatarUrl: record.avatarUrl,
+    bio: record.bio,
     createdAt: record.createdAt.toISOString(),
   };
 }
@@ -178,6 +188,7 @@ export async function getUserProfileStats(
         totalEntries: sql<number>`COUNT(*)::int`,
         totalEpisodesWatched: sql<number>`COALESCE(SUM(${userEntries.progress}), 0)::int`,
         ratedCount: sql<number>`COUNT(${userEntries.score})::int`,
+        scoreSum: sql<number>`COALESCE(SUM(${userEntries.score}), 0)::int`,
         averageScore: sql<string | null>`ROUND(AVG(${userEntries.score})::numeric, 2)`,
       })
       .from(userEntries)
@@ -223,6 +234,44 @@ export async function getUserProfileStats(
   });
 }
 
+export async function getUserProfileHighlights(
+  userId: string,
+  limit = 4,
+): Promise<UserEntryDTO[]> {
+  const rows: EntryWithMediaRow[] = await db
+    .select({
+      entry: {
+        id: userEntries.id,
+        status: userEntries.status,
+        progress: userEntries.progress,
+        score: userEntries.score,
+        review: userEntries.review,
+        updatedAt: userEntries.updatedAt,
+      },
+      media: {
+        id: mediaItems.id,
+        externalId: mediaItems.externalId,
+        source: mediaItems.source,
+        type: mediaItems.type,
+        title: mediaItems.title,
+        posterUrl: mediaItems.posterUrl,
+        releaseYear: mediaItems.releaseYear,
+        totalEpisodes: mediaItems.totalEpisodes,
+      },
+    })
+    .from(userEntries)
+    .innerJoin(mediaItems, eq(userEntries.mediaItemId, mediaItems.id))
+    .where(and(eq(userEntries.userId, userId), gte(userEntries.score, 8)))
+    .orderBy(
+      desc(userEntries.score),
+      desc(userEntries.updatedAt),
+      desc(userEntries.id),
+    )
+    .limit(limit);
+
+  return rows.map(serializeUserEntry);
+}
+
 export async function getPublicUserProfile(
   username: string,
   query: ListEntriesQueryInput,
@@ -232,14 +281,16 @@ export async function getPublicUserProfile(
     throw new UserNotFoundError();
   }
 
-  const [stats, entries] = await Promise.all([
+  const [stats, highlights, entries] = await Promise.all([
     getUserProfileStats(profile.id),
+    getUserProfileHighlights(profile.id, 4),
     listUserEntries(profile.id, query),
   ]);
 
   return {
     profile,
     stats,
+    highlights,
     entries,
   };
 }
