@@ -43,8 +43,8 @@ function renderFallbackOgImage(): ImageResponse {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#09090b',
-          color: '#f4f4f5',
+          backgroundColor: '#09090D',
+          color: '#F5F0E6',
           padding: '56px 64px',
           fontFamily: 'sans-serif',
         }}
@@ -59,26 +59,26 @@ function renderFallbackOgImage(): ImageResponse {
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div
               style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(251, 191, 36, 0.14)',
-                border: '1px solid rgba(251, 191, 36, 0.35)',
-                color: '#fcd34d',
+                width: '42px',
+                height: '42px',
+                borderRadius: '11px',
+                backgroundColor: '#FF4632',
+                color: '#FFF8F5',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '20px',
-                fontWeight: 700,
+                fontSize: '21px',
+                fontWeight: 800,
               }}
             >
               K
             </div>
             <span
               style={{
-                fontSize: '28px',
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
+                fontSize: '30px',
+                fontWeight: 800,
+                letterSpacing: '-0.03em',
+                color: '#F5F0E6',
               }}
             >
               Koma
@@ -89,12 +89,12 @@ function renderFallbackOgImage(): ImageResponse {
             style={{
               padding: '8px 16px',
               borderRadius: '999px',
-              border: '1px solid #27272a',
-              backgroundColor: '#18181b',
-              color: '#a1a1aa',
+              border: '1px solid rgba(245, 240, 230, 0.16)',
+              backgroundColor: '#111118',
+              color: '#A7A1B2',
               fontSize: '14px',
-              letterSpacing: '0.08em',
-              fontWeight: 600,
+              letterSpacing: '0.1em',
+              fontWeight: 700,
             }}
           >
             FILMES · SÉRIES · ANIME
@@ -104,11 +104,11 @@ function renderFallbackOgImage(): ImageResponse {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div
             style={{
-              fontSize: '56px',
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-              color: '#fafafa',
-              lineHeight: 1.1,
+              fontSize: '58px',
+              fontWeight: 800,
+              letterSpacing: '-0.035em',
+              color: '#F5F0E6',
+              lineHeight: 1.08,
             }}
           >
             Biblioteca visual unificada.
@@ -116,26 +116,26 @@ function renderFallbackOgImage(): ImageResponse {
           <div
             style={{
               fontSize: '24px',
-              color: '#a1a1aa',
+              color: '#A7A1B2',
             }}
           >
-            Acompanha filmes, séries e anime num único espaço editorial.
+            Acompanha filmes, séries e anime num único estúdio editorial.
           </div>
         </div>
 
         <div
           style={{
             display: 'flex',
-            height: '8px',
+            height: '10px',
             width: '100%',
             borderRadius: '999px',
             overflow: 'hidden',
-            backgroundColor: '#18181b',
+            backgroundColor: '#181823',
           }}
         >
-          <div style={{ flex: 1, backgroundColor: '#fbbf24' }} />
-          <div style={{ flex: 1, backgroundColor: '#38bdf8' }} />
-          <div style={{ flex: 1, backgroundColor: '#a78bfa' }} />
+          <div style={{ flex: 1, backgroundColor: '#FF5A45' }} />
+          <div style={{ flex: 1, backgroundColor: '#22D3EE' }} />
+          <div style={{ flex: 1, backgroundColor: '#D946EF' }} />
         </div>
       </div>
     ),
@@ -197,8 +197,8 @@ export default async function OpenGraphImage({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#09090b',
-          color: '#f4f4f5',
+          backgroundColor: '#09090D',
+          color: '#F5F0E6',
           padding: '52px 60px',
           fontFamily: 'sans-serif',
         }}
@@ -213,27 +213,26 @@ export default async function OpenGraphImage({
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div
               style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(251, 191, 36, 0.14)',
-                border: '1px solid rgba(251, 191, 36, 0.35)',
-                color: '#fcd34d',
+                width: '42px',
+                height: '42px',
+                borderRadius: '11px',
+                backgroundColor: '#FF4632',
+                color: '#FFF8F5',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '20px',
-                fontWeight: 700,
+                fontSize: '21px',
+                fontWeight: 800,
               }}
             >
               K
             </div>
             <span
               style={{
-                fontSize: '28px',
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: '#fafafa',
+                fontSize: '30px',
+                fontWeight: 800,
+                letterSpacing: '-0.03em',
+                color: '#F5F0E6',
               }}
             >
               Koma
@@ -244,11 +243,11 @@ export default async function OpenGraphImage({
             style={{
               padding: '8px 18px',
               borderRadius: '999px',
-              border: '1px solid rgba(251, 191, 36, 0.3)',
-              backgroundColor: 'rgba(24, 24, 27, 0.9)',
-              color: '#fcd34d',
+              border: '1px solid rgba(255, 70, 50, 0.45)',
+              backgroundColor: '#111118',
+              color: '#FF5A45',
               fontSize: '13px',
-              letterSpacing: '0.12em',
+              letterSpacing: '0.14em',
               fontWeight: 700,
             }}
           >
@@ -268,14 +267,14 @@ export default async function OpenGraphImage({
               width: '96px',
               height: '96px',
               borderRadius: '24px',
-              border: '1px solid rgba(251, 191, 36, 0.35)',
-              backgroundColor: '#18181b',
-              color: '#fde68a',
+              border: '2px solid rgba(255, 70, 50, 0.45)',
+              backgroundColor: 'rgba(255, 70, 50, 0.14)',
+              color: '#F5F0E6',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '36px',
-              fontWeight: 700,
+              fontWeight: 800,
             }}
           >
             {initials}
@@ -290,11 +289,11 @@ export default async function OpenGraphImage({
           >
             <div
               style={{
-                fontSize: '48px',
-                fontWeight: 700,
-                letterSpacing: '-0.03em',
-                color: '#fafafa',
-                lineHeight: 1.1,
+                fontSize: '50px',
+                fontWeight: 800,
+                letterSpacing: '-0.035em',
+                color: '#F5F0E6',
+                lineHeight: 1.08,
               }}
             >
               {profile.name.length > 28
@@ -304,7 +303,7 @@ export default async function OpenGraphImage({
             <div
               style={{
                 fontSize: '24px',
-                color: '#a1a1aa',
+                color: '#A7A1B2',
               }}
             >
               @{profile.username}
@@ -326,16 +325,16 @@ export default async function OpenGraphImage({
               flexDirection: 'column',
               padding: '20px 24px',
               borderRadius: '20px',
-              backgroundColor: '#121215',
-              border: '1px solid #27272a',
+              backgroundColor: '#111118',
+              border: '1px solid rgba(245, 240, 230, 0.12)',
             }}
           >
             <span
               style={{
                 fontSize: '13px',
-                color: '#71717a',
-                letterSpacing: '0.08em',
-                fontWeight: 600,
+                color: '#6E687A',
+                letterSpacing: '0.1em',
+                fontWeight: 700,
               }}
             >
               OBRAS
@@ -344,8 +343,8 @@ export default async function OpenGraphImage({
               style={{
                 marginTop: '8px',
                 fontSize: '38px',
-                fontWeight: 700,
-                color: '#fafafa',
+                fontWeight: 800,
+                color: '#F5F0E6',
               }}
             >
               {stats.totalEntries}
@@ -359,16 +358,16 @@ export default async function OpenGraphImage({
               flexDirection: 'column',
               padding: '20px 24px',
               borderRadius: '20px',
-              backgroundColor: '#121215',
-              border: '1px solid #27272a',
+              backgroundColor: '#111118',
+              border: '1px solid rgba(245, 240, 230, 0.12)',
             }}
           >
             <span
               style={{
                 fontSize: '13px',
-                color: '#71717a',
-                letterSpacing: '0.08em',
-                fontWeight: 600,
+                color: '#6E687A',
+                letterSpacing: '0.1em',
+                fontWeight: 700,
               }}
             >
               CONCLUÍDAS
@@ -377,8 +376,8 @@ export default async function OpenGraphImage({
               style={{
                 marginTop: '8px',
                 fontSize: '38px',
-                fontWeight: 700,
-                color: '#6ee7b7',
+                fontWeight: 800,
+                color: '#34D399',
               }}
             >
               {stats.byStatus.completed}
@@ -392,16 +391,16 @@ export default async function OpenGraphImage({
               flexDirection: 'column',
               padding: '20px 24px',
               borderRadius: '20px',
-              backgroundColor: '#121215',
-              border: '1px solid #27272a',
+              backgroundColor: '#111118',
+              border: '1px solid rgba(245, 240, 230, 0.12)',
             }}
           >
             <span
               style={{
                 fontSize: '13px',
-                color: '#71717a',
-                letterSpacing: '0.08em',
-                fontWeight: 600,
+                color: '#6E687A',
+                letterSpacing: '0.1em',
+                fontWeight: 700,
               }}
             >
               EPISÓDIOS
@@ -410,8 +409,8 @@ export default async function OpenGraphImage({
               style={{
                 marginTop: '8px',
                 fontSize: '38px',
-                fontWeight: 700,
-                color: '#fafafa',
+                fontWeight: 800,
+                color: '#F5F0E6',
               }}
             >
               {stats.totalEpisodesWatched}
@@ -425,16 +424,16 @@ export default async function OpenGraphImage({
               flexDirection: 'column',
               padding: '20px 24px',
               borderRadius: '20px',
-              backgroundColor: 'rgba(251, 191, 36, 0.08)',
-              border: '1px solid rgba(251, 191, 36, 0.3)',
+              backgroundColor: 'rgba(246, 183, 60, 0.12)',
+              border: '1px solid rgba(246, 183, 60, 0.35)',
             }}
           >
             <span
               style={{
                 fontSize: '13px',
-                color: '#fcd34d',
-                letterSpacing: '0.08em',
-                fontWeight: 600,
+                color: '#F6B73C',
+                letterSpacing: '0.1em',
+                fontWeight: 700,
               }}
             >
               NOTA MÉDIA
@@ -443,12 +442,12 @@ export default async function OpenGraphImage({
               style={{
                 marginTop: '8px',
                 fontSize: '38px',
-                fontWeight: 700,
-                color: '#fcd34d',
+                fontWeight: 800,
+                color: '#F6B73C',
               }}
             >
               {stats.averageScore !== null
-                ? `${stats.averageScore.toFixed(2)}/10`
+                ? `★ ${stats.averageScore.toFixed(2)}`
                 : '—'}
             </span>
           </div>
@@ -468,27 +467,27 @@ export default async function OpenGraphImage({
               width: '100%',
               borderRadius: '999px',
               overflow: 'hidden',
-              backgroundColor: '#18181b',
+              backgroundColor: '#181823',
             }}
           >
             {hasAnyType ? (
               <>
                 {movieFlex > 0 ? (
                   <div
-                    style={{ flex: movieFlex, backgroundColor: '#fbbf24' }}
+                    style={{ flex: movieFlex, backgroundColor: '#FF5A45' }}
                   />
                 ) : null}
                 {tvFlex > 0 ? (
-                  <div style={{ flex: tvFlex, backgroundColor: '#38bdf8' }} />
+                  <div style={{ flex: tvFlex, backgroundColor: '#22D3EE' }} />
                 ) : null}
                 {animeFlex > 0 ? (
                   <div
-                    style={{ flex: animeFlex, backgroundColor: '#a78bfa' }}
+                    style={{ flex: animeFlex, backgroundColor: '#D946EF' }}
                   />
                 ) : null}
               </>
             ) : (
-              <div style={{ flex: 1, backgroundColor: '#27272a' }} />
+              <div style={{ flex: 1, backgroundColor: '#1F1F2E' }} />
             )}
           </div>
 
@@ -498,7 +497,7 @@ export default async function OpenGraphImage({
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '15px',
-              color: '#a1a1aa',
+              color: '#A7A1B2',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
@@ -508,7 +507,7 @@ export default async function OpenGraphImage({
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#fbbf24',
+                    backgroundColor: '#FF5A45',
                   }}
                 />
                 <span>Filmes: {moviesCount}</span>
@@ -519,7 +518,7 @@ export default async function OpenGraphImage({
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#38bdf8',
+                    backgroundColor: '#22D3EE',
                   }}
                 />
                 <span>Séries: {tvCount}</span>
@@ -530,14 +529,16 @@ export default async function OpenGraphImage({
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#a78bfa',
+                    backgroundColor: '#D946EF',
                   }}
                 />
                 <span>Anime: {animeCount}</span>
               </div>
             </div>
 
-            <span style={{ color: '#71717a' }}>koma · /u/{profile.username}</span>
+            <span style={{ color: '#F5F0E6', fontWeight: 700 }}>
+              koma-list.vercel.app/u/{profile.username}
+            </span>
           </div>
         </div>
       </div>
