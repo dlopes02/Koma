@@ -13,14 +13,29 @@ const geistMono = Geist_Mono({
 });
 
 function resolveMetadataBase(): URL {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured) {
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ];
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim();
+    if (!trimmed) {
+      continue;
+    }
+
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+
     try {
-      return new URL(configured);
+      return new URL(withProtocol);
     } catch {
-      // Fall back to localhost when env var is malformed
+      // Try next candidate when env var is malformed
     }
   }
+
   return new URL('http://localhost:3000');
 }
 

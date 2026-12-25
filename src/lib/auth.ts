@@ -12,6 +12,46 @@ const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 30;
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
 
+function normalizeOrigin(rawValue: string | undefined): string | null {
+  const trimmed = rawValue?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  try {
+    return new URL(withProtocol).origin;
+  } catch {
+    return null;
+  }
+}
+
+function resolveTrustedOrigins(): string[] {
+  const origins = new Set<string>();
+  const candidates = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ];
+
+  for (const candidate of candidates) {
+    const origin = normalizeOrigin(candidate);
+    if (origin) {
+      origins.add(origin);
+    }
+  }
+
+  if (process.env.NODE_ENV !== 'production' || origins.size === 0) {
+    origins.add('http://localhost:3000');
+  }
+
+  return Array.from(origins);
+}
+
 export interface AuthSessionUser {
   id: string;
   username: string;
@@ -29,6 +69,7 @@ export interface AuthSession {
 }
 
 export const auth = betterAuth({
+  trustedOrigins: resolveTrustedOrigins(),
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: {
