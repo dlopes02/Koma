@@ -1,6 +1,8 @@
 # Koma
 
-**Koma** é uma aplicação web *full-stack* para acompanhamento visual unificado de **filmes**, **séries de TV** e **anime** numa única biblioteca editorial — combinando pesquisa paralela em **TMDB** e **AniList**, atualizações otimistas serializadas, *virtual scrolling* e perfis públicos partilháveis com estatísticas agregadas em SQL e imagens OpenGraph dinâmicas.
+**Live Demo:** [https://koma-list.vercel.app/](https://koma-list.vercel.app/)
+
+**Koma** é um estúdio web *full-stack* widescreen para acompanhamento visual unificado de **filmes**, **séries de TV** e **anime** numa única biblioteca editorial — combinando pesquisa paralela em **TMDB** e **AniList**, atualizações otimistas serializadas, *virtual scrolling* poster-first (2:3), temas **Dark & Light**, idioma instantâneo **PT / EN** e perfis públicos partilháveis com estatísticas agregadas em SQL e cartões OpenGraph dinâmicos.
 
 ---
 
@@ -10,8 +12,12 @@
 - **Cache Relacional Seletiva (`media_items`):** Persistência em PostgreSQL apenas das obras adicionadas pelos utilizadores, com hidratação automática de `totalEpisodes` em séries TMDB e chave composta `(source, external_id, type)`.
 - **Tracking Instantâneo e Sem Race Conditions:** Fila sequencial de mutações otimistas por entrada (`PATCH /api/entries/[id]`) apoiada no último estado confirmado pelo servidor, com transição automática para `completed` ao atingir o último episódio e rollback seguro em caso de falha.
 - **Modal de Detalhe, Notas e Reviews:** Edição acessível de estado, progresso por episódio, classificação `1–10` e críticas/apontamentos até 2000 caracteres.
-- **Virtual Scrolling + Paginação Determinística por Cursor:** Grelha responsiva virtualizada (`@tanstack/react-virtual` + `ResizeObserver`) acoplada a cursores compostos estáveis em PostgreSQL.
-- **Perfis Públicos (`/u/[username]`) & OpenGraph Dinâmico:** Página pública *read-only* com KPIs calculados diretamente em SQL, barras de distribuição por formato e estado, histograma de notas `1–10` e cartão `1200x630` gerado via `next/og` (`/u/[username]/opengraph-image`), com privacidade estrita (zero exposição de email ou dados de sessão).
+- **Identidade Visual "KOMA · Neo-Editorial Cinema" (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Obsidian Ink* (`#09090D` + Vermilion `#FF4632`) e tema claro *Editorial Ivory Magazine* (`#F6F2EA` + Vermilion `#DF3624`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
+- **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
+- **Estúdio Widescreen Poster-First + Virtual Scrolling:** Layouts até `1920px` com alternador de vista **Galeria (pósteres 2:3 até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
+- **Filtragem e Ordenação Server-Side na `/library`:** Contadores reais por estado e formato calculados em PostgreSQL (com atualização otimista e rollback), pedidos canceláveis (`AbortController`) em `GET /api/entries` e paginação determinística por cursor acima de dezenas ou centenas de obras.
+- **Edição de Perfil (`PATCH /api/profile`):** Modal acessível (`ProfileSettingsModal`) para editar nome de exibição e URL de avatar com validação Zod v4 estrita (`http:`/`https:`), pré-visualização ao vivo com fallback para iniciais e resposta `Cache-Control: no-store` sem exposição de `email`.
+- **Perfis Públicos (`/u/[username]`), Favicon & OpenGraph Dinâmico:** Página pública panorâmica com KPIs em SQL, distribuição por formato/estado, histograma de notas `1–10`, favicon editorial (`src/app/icon.tsx`) e cartões `1200x630` via `next/og` na home (`/opengraph-image`) e nos perfis (`/u/[username]/opengraph-image`).
 
 ---
 
@@ -21,7 +27,8 @@
 | --- | --- |
 | **Framework** | Next.js `16.5` (App Router, `cacheComponents: true`, `partialPrefetching: true`), React `19.3` |
 | **Linguagem & Validação** | TypeScript (`strict: true`), Zod `v4` |
-| **Estilização & UI** | Tailwind CSS `4`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
+| **Estilização & UI** | Tailwind CSS `4` (tokens semânticos Dark/Light), `Bricolage Grotesque` + `Geist`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
+| **Internacionalização** | Sistema `PT / EN` tipado estrito (`PreferencesProvider` + `useI18n` hydration-safe) |
 | **Base de Dados & ORM** | PostgreSQL (compatível com Neon / Supabase), Drizzle ORM + `drizzle-kit`, `postgres.js` |
 | **Autenticação** | Better Auth (email/password + `username` único *case-insensitive*) |
 | **Testes** | Vitest (testes unitários determinísticos de adaptadores, validações, serviços e rotas) |
@@ -41,18 +48,23 @@ src/
 │   ├── api/
 │   │   ├── auth/[...all]/      # Better Auth handlers
 │   │   ├── entries/            # GET/POST /api/entries & PATCH/DELETE /api/entries/[id]
+│   │   ├── profile/            # PATCH /api/profile (edição autenticada de nome e avatar)
 │   │   ├── search/             # GET /api/search (TMDB + AniList)
 │   │   └── users/[username]/   # GET /api/users/[username] (perfil público + cache HTTP)
-│   ├── library/                # Workspace autenticado
-│   ├── login/ & register/      # Autenticação com redirect automático se autenticado
-│   └── u/[username]/           # Página pública, not-found.tsx & opengraph-image.tsx
+│   ├── icon.tsx                # Favicon editorial 32x32 gerado via next/og
+│   ├── opengraph-image.tsx     # Cartão OpenGraph 1200x630 da página inicial
+│   ├── library/                # Estúdio autenticado widescreen (sidebar + filtragem server-side)
+│   ├── login/ & register/      # Autenticação split-screen full-bleed
+│   └── u/[username]/           # Perfil público panorâmico, not-found.tsx & opengraph-image.tsx
 ├── components/
-│   ├── auth/                   # Formulários de login e registo
-│   ├── library/                # Workspace, pesquisa, cartões e modal de detalhe/review
-│   ├── profile/                # Header público, painel de estatísticas SQL e biblioteca pública
-│   └── shared/                 # VirtualizedMediaGrid (@tanstack/react-virtual)
+│   ├── auth/                   # Painel visual editorial e formulários split-screen de login/registo
+│   ├── home/                   # LandingView cinematográfica widescreen (vitrine Bento + 4 pilares)
+│   ├── library/                # Workspace, pesquisa, cartões Galeria/Compacto e modais de detalhe/perfil
+│   ├── profile/                # Header panorâmico, painel Bento de estatísticas SQL e biblioteca pública
+│   ├── providers/              # PreferencesProvider (tema Dark/Light + idioma PT/EN hydration-safe)
+│   └── shared/                 # VirtualizedMediaGrid (até 6 colunas) & ThemeLocaleControls
 ├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL
-├── lib/                        # Adaptadores, serviços de domínio, autenticação e schemas Zod v4
+├── lib/                        # Adaptadores, serviços de domínio, autenticação, i18n e schemas Zod v4
 └── types/                      # Contratos TypeScript partilhados (DTOs e erros de API)
 ```
 

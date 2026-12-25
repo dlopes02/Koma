@@ -7,8 +7,9 @@
 ## 2. Core Stack
 
 - **Framework:** Next.js 16 (App Router, `cacheComponents: true`, `partialPrefetching: true`) + React 19 + TypeScript (`strict: true`)
-- **Styling:** Tailwind CSS 4 (Editorial Dark Studio art direction)
-- **Virtualization:** `@tanstack/react-virtual` (`useWindowVirtualizer`)
+- **Styling & Design System:** Tailwind CSS 4 ("KOMA · Neo-Editorial Cinema" semantic dual theme: Dark *Obsidian Ink* & Light *Editorial Ivory Magazine*, `Bricolage Grotesque` + `Geist` + `Geist Mono`)
+- **Internationalization:** Instant client-side `PT | EN` typed dictionary system (`PreferencesProvider` + `useI18n`, hydration-safe via `useSyncExternalStore`)
+- **Virtualization:** `@tanstack/react-virtual` (`useWindowVirtualizer`, adaptive `gallery` 2–6 columns & `compact` 1–4 columns up to `1920px`)
 - **Database:** PostgreSQL (Neon or Supabase compatible, pooled connections)
 - **ORM & Migrations:** Drizzle ORM + `drizzle-kit` + `postgres` (`postgres.js`)
 - **Validation:** Zod v4
@@ -27,9 +28,12 @@
    - Public routes at `/u/[username]` and `GET /api/users/[username]` resolve usernames case-insensitively via a functional `lower(username)` unique index (`users_username_lower_unique_idx`).
    - Strict column projection guarantees `email`, `emailVerified`, passwords, tokens, and session metadata are never exposed publicly.
    - Profile statistics (totals, episodes watched, average score, counts by status/type, and 1–10 score distribution) are aggregated directly in PostgreSQL via 4 parallel Drizzle SQL queries and rendered in `/u/[username]` as well as `/u/[username]/opengraph-image`.
-4. **Responsive UX & Sequential Optimistic Mutations:**
-   - Optimistic UI updates in `/library` serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
-   - Responsive window-virtualized media grids (`VirtualizedMediaGrid`) pair with deterministic cursor pagination for large libraries.
+4. **Responsive UX, Server-Side Filtering & Sequential Optimistic Mutations:**
+   - `/library` loads initial entries and SQL status/format counts in parallel on the server, fetches filtered/sorted pages via `GET /api/entries` with `AbortController`, and updates SQL badges optimistically with rollback on error.
+   - Optimistic UI updates serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
+   - Widescreen window-virtualized media grids (`VirtualizedMediaGrid`) support `gallery` (2:3 vertical posters) and `compact` modes paired with deterministic cursor pagination.
+5. **Dual Theme & Bilingual Preferences (Zero FOUC, Hydration-Safe):**
+   - Semantic CSS custom properties in `src/app/globals.css` power Dark (`Obsidian Ink`) and Light (`Editorial Ivory Magazine`) modes, initialized before first paint via an inline `<head>` script and managed alongside `pt` / `en` dictionaries in `PreferencesProvider`.
 
 ## 4. Directory Structure
 
@@ -41,27 +45,32 @@
 ├── README.md
 └── src/
     ├── app/                  # Next.js 16 App Router pages, layouts & API routes
-    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id], /users/[username])
-    │   ├── library/          # Authenticated library workspace (Suspense + SSR initial page)
-    │   ├── login/            # Guest-guarded sign-in page
-    │   ├── register/         # Guest-guarded sign-up page
-    │   └── u/[username]/     # Shareable public profile page, custom not-found & dynamic opengraph-image
+    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id], /profile, /users/[username])
+    │   ├── icon.tsx          # Dynamic 32x32 PNG editorial favicon (next/og)
+    │   ├── opengraph-image.tsx # Root landing page 1200x630 OpenGraph card (next/og)
+    │   ├── library/          # Authenticated widescreen studio workspace (Suspense + SSR entries & SQL counts)
+    │   ├── login/            # Guest-guarded split-screen sign-in page
+    │   ├── register/         # Guest-guarded split-screen sign-up page
+    │   └── u/[username]/     # Panoramic shareable public profile, custom not-found & dynamic opengraph-image
     ├── components/
-    │   ├── auth/             # Client sign-in and sign-up forms
-    │   ├── library/          # MediaSearchBar, EntryCard, EntryDetailModal & LibraryWorkspace
+    │   ├── auth/             # AuthVisualPanel & split-screen LoginForm / RegisterForm
+    │   ├── home/             # Widescreen cinematic LandingView & Suspense-streamed session CTAs
+    │   ├── library/          # MediaSearchBar, EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace
     │   ├── profile/          # PublicProfileHeader, ProfileStatsPanel & PublicLibrarySection
-    │   └── shared/           # VirtualizedMediaGrid (@tanstack/react-virtual + ResizeObserver)
+    │   ├── providers/        # PreferencesProvider (Dark/Light theme & PT/EN locale hooks)
+    │   └── shared/           # VirtualizedMediaGrid (up to 6 cols) & ThemeLocaleControls
     ├── db/
     │   ├── index.ts          # Pooled postgres.js client (HMR-safe singleton) & Drizzle db
     │   ├── schema.ts         # PostgreSQL enums, tables, indexes, constraints & relations
     │   └── migrations/       # SQL migrations generated by drizzle-kit
-    ├── lib/                  # Domain adapters, auth, services & Zod validation
+    ├── lib/                  # Domain adapters, auth, i18n, services & Zod validation
     │   ├── adapters/         # TMDB (search + TV episode hydration) & AniList adapters
     │   ├── entries/          # Domain CRUD service, cursor pagination & anti-IDOR guards
+    │   ├── i18n/             # Strictly typed PT & EN dictionaries + key-parity unit tests
     │   ├── users/            # Public profile service & PostgreSQL aggregation queries
     │   ├── auth.ts           # Better Auth server config & getSessionFromHeaders helper
     │   ├── auth-client.ts    # Better Auth React client with inferred username field
-    │   └── validation/       # Zod v4 schemas (search, entries & users)
+    │   └── validation/       # Zod v4 schemas (search, entries, profile & users)
     └── types/
         └── media.ts          # Shared contracts (UnifiedMediaItem, UserEntryDTO, PublicProfileResponse, ApiErrorResponse)
 ```
@@ -114,8 +123,10 @@
 - `POST /api/entries` — Authenticated entry creation with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.
 - `PATCH /api/entries/[id]` — Authenticated anti-IDOR entry update (`status`, `progress`, `score`, `review`) with progress bounds enforcement and automatic `completed` transition.
 - `DELETE /api/entries/[id]` — Authenticated anti-IDOR entry deletion preserving shared `media_items` cache (`204 No Content`).
+- `PATCH /api/profile` — Authenticated user profile update (`name`, `avatarUrl`) with strict `http:`/`https:` Zod v4 validation, `Cache-Control: no-store`, and strict `{ id, name, username, avatarUrl }` projection (never exposes `email`).
 - `GET /api/users/[username]` — Public profile endpoint returning `PublicProfileResponse` (`profile`, SQL `stats`, cursor-paginated `entries`) with `Cache-Control: public, s-maxage=30, stale-while-revalidate=60` and strict PII omission.
-- `/u/[username]` — Shareable read-only public profile page with dynamic metadata, SQL KPIs, segmented format/status bars, 1–10 score histogram, interactive filters, review modal, and virtualized grid.
+- `/icon` & `/opengraph-image` (`src/app/icon.tsx`, `src/app/opengraph-image.tsx`) — Dynamic `32x32` editorial favicon and `1200x630` root OpenGraph PNG generated via `next/og`.
+- `/u/[username]` — Shareable read-only public profile page with dynamic metadata, SQL KPIs, segmented format/status bars, 1–10 score histogram, interactive filters, gallery/compact views, review modal, and virtualized grid.
 - `/u/[username]/opengraph-image` — Dynamic `1200x630` PNG OpenGraph card generated via `next/og` (`ImageResponse`) with real user metrics and graceful brand fallback.
 
 ### Shared Contracts (`src/types/media.ts`)
@@ -136,3 +147,4 @@
 | **Milestone 2** | `feat/api-adapters` | TMDB & AniList adapters, parallel search with deduplication, `GET /api/search` | Completed |
 | **Milestone 3** | `feat/entries-crud` | Better Auth integration, Zod-validated `/api/entries` CRUD, TMDB TV episode hydration, optimistic tracking | Completed |
 | **Milestone 4** | `feat/public-profile` | Final UI/UX, virtual scrolling, `/u/[username]`, SQL stats & dynamic OG images | Completed |
+| **Milestone 5 (v1.0)** | `feat/v1-redesign-polish` | Neo-Editorial widescreen redesign, Dark/Light themes, PT/EN i18n, server-side `/library` filtering, `PATCH /api/profile`, favicon & root OG | Completed |
