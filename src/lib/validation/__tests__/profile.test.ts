@@ -89,3 +89,4 @@ describe('updateProfileSchema', () => {
     expect(result.success).toBe(false);
   });
 });
+

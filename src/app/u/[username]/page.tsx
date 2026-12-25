@@ -87,33 +87,33 @@ export async function generateMetadata({
 
 function PublicProfileSkeleton() {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-950 text-zinc-100">
-      <div className="border-b border-zinc-800/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="h-6 w-24 animate-pulse rounded-lg bg-zinc-900" />
-          <div className="h-8 w-28 animate-pulse rounded-xl bg-zinc-900" />
+    <div className="flex min-h-screen flex-1 flex-col bg-canvas text-ink">
+      <div className="border-b border-line">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between px-4 sm:px-6 lg:px-10">
+          <div className="h-7 w-28 animate-pulse rounded-lg bg-surface" />
+          <div className="h-9 w-36 animate-pulse rounded-xl bg-surface" />
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="h-36 animate-pulse rounded-3xl border border-zinc-800/60 bg-zinc-900/50" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mx-auto w-full max-w-[1920px] space-y-6 px-4 py-6 sm:px-6 lg:px-10">
+        <div className="h-40 animate-pulse rounded-3xl border border-line bg-surface" />
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-28 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50"
+              className="h-28 animate-pulse rounded-2xl border border-line bg-surface"
             />
           ))}
         </div>
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-56 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50 lg:col-span-7" />
-          <div className="h-56 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50 lg:col-span-5" />
+          <div className="h-60 animate-pulse rounded-3xl border border-line bg-surface lg:col-span-7" />
+          <div className="h-60 animate-pulse rounded-3xl border border-line bg-surface lg:col-span-5" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          {Array.from({ length: 12 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-40 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50"
+              className="aspect-[2/3] animate-pulse rounded-2xl border border-line bg-surface"
             />
           ))}
         </div>
@@ -154,13 +154,13 @@ async function PublicProfileContent({
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-950 pb-16 text-zinc-100">
+    <div className="flex min-h-screen flex-1 flex-col bg-canvas pb-16 text-ink">
       <PublicProfileHeader
         profile={data.profile}
         viewerUsername={session?.user.username ?? null}
       />
 
-      <main className="mx-auto mt-6 flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 sm:px-6">
+      <main className="mx-auto mt-6 flex w-full max-w-[1920px] flex-1 flex-col gap-6 px-4 sm:px-6 lg:px-10">
         <ProfileStatsPanel stats={data.stats} />
         <PublicLibrarySection
           username={data.profile.username}

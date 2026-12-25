@@ -2,12 +2,11 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import type { EntryStatus, UserEntryDTO } from '@/types/media';
+import { useI18n } from '@/components/providers/preferences-provider';
+import type { EntryStatus, MediaType, UserEntryDTO } from '@/types/media';
 import {
-  ENTRY_STATUS_LABELS,
   ENTRY_STATUS_STYLES,
   MEDIA_TYPE_BADGE_STYLES,
-  MEDIA_TYPE_LABELS,
   type EntryOptimisticPatch,
 } from './entry-card';
 
@@ -18,13 +17,6 @@ interface EntryDetailModalProps {
   onSave?: (entryId: string, patch: EntryOptimisticPatch) => void;
   onDelete?: (entryId: string) => void;
 }
-
-const STATUS_CHOICES: { value: EntryStatus; label: string }[] = [
-  { value: 'watching', label: 'A ver' },
-  { value: 'completed', label: 'Concluído' },
-  { value: 'planned', label: 'Planeado' },
-  { value: 'dropped', label: 'Abandonado' },
-];
 
 const SCORE_SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const MAX_REVIEW_LENGTH = 2000;
@@ -44,6 +36,7 @@ function EntryDetailModalContent({
   onSave,
   onDelete,
 }: EntryDetailModalContentProps) {
+  const { t, intlLocale } = useI18n();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [status, setStatus] = useState<EntryStatus>(entry.status);
   const [progress, setProgress] = useState<number>(entry.progress);
@@ -54,6 +47,26 @@ function EntryDetailModalContent({
 
   const { media } = entry;
   const maxEpisodes = media.totalEpisodes;
+
+  const typeLabels: Record<MediaType, string> = {
+    movie: t.common.formats.movie,
+    tv: t.common.formats.tv,
+    anime: t.common.formats.anime,
+  };
+
+  const statusLabels: Record<EntryStatus, string> = {
+    watching: t.common.statuses.watching,
+    completed: t.common.statuses.completed,
+    planned: t.common.statuses.planned,
+    dropped: t.common.statuses.dropped,
+  };
+
+  const statusChoices: { value: EntryStatus; label: string }[] = [
+    { value: 'watching', label: statusLabels.watching },
+    { value: 'completed', label: statusLabels.completed },
+    { value: 'planned', label: statusLabels.planned },
+    { value: 'dropped', label: statusLabels.dropped },
+  ];
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -92,7 +105,11 @@ function EntryDetailModalContent({
     const clamped =
       maxEpisodes !== null ? Math.min(maxEpisodes, clampedMin) : clampedMin;
     setProgress(clamped);
-    if (maxEpisodes !== null && clamped === maxEpisodes && status !== 'completed') {
+    if (
+      maxEpisodes !== null &&
+      clamped === maxEpisodes &&
+      status !== 'completed'
+    ) {
       setStatus('completed');
     }
     setValidationError(null);
@@ -105,7 +122,7 @@ function EntryDetailModalContent({
 
     if (maxEpisodes !== null && progress > maxEpisodes) {
       setValidationError(
-        `O progresso máximo para esta obra é ${maxEpisodes} episódios.`,
+        `${t.detailModal.maxProgressErrorPrefix} ${maxEpisodes} ${t.detailModal.maxProgressErrorSuffix}`,
       );
       return;
     }
@@ -113,7 +130,7 @@ function EntryDetailModalContent({
     const trimmedReview = review.trim();
     if (trimmedReview.length > MAX_REVIEW_LENGTH) {
       setValidationError(
-        `A review não pode exceder ${MAX_REVIEW_LENGTH} caracteres.`,
+        `${t.detailModal.maxReviewErrorPrefix} ${MAX_REVIEW_LENGTH} ${t.detailModal.maxReviewErrorSuffix}`,
       );
       return;
     }
@@ -148,7 +165,7 @@ function EntryDetailModalContent({
     onClose();
   }
 
-  const formattedUpdated = new Intl.DateTimeFormat('pt-PT', {
+  const formattedUpdated = new Intl.DateTimeFormat(intlLocale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -167,133 +184,158 @@ function EntryDetailModalContent({
         }
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-zinc-800/90 bg-zinc-950 text-zinc-100 shadow-2xl shadow-black/80 sm:rounded-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-800/80 bg-zinc-900/40 p-5">
-          <div className="flex gap-4">
-            <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-              {media.posterUrl ? (
-                <Image
-                  src={media.posterUrl}
-                  alt={media.title}
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-wider text-zinc-600">
-                  Sem capa
-                </div>
-              )}
+      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
+        <div className="relative overflow-hidden border-b border-line bg-elevated/60 p-5 sm:p-6">
+          {media.posterUrl ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <Image
+                src={media.posterUrl}
+                alt=""
+                fill
+                sizes="640px"
+                className="scale-110 object-cover opacity-20 blur-2xl"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/70 to-surface/40" />
             </div>
+          ) : null}
 
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span
-                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
-                >
-                  {MEDIA_TYPE_LABELS[media.type]}
-                </span>
-                {media.releaseYear ? (
-                  <span className="font-mono text-xs tabular-nums text-zinc-400">
-                    {media.releaseYear}
-                  </span>
-                ) : null}
-                <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
-                  {media.source}
-                </span>
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="flex gap-4">
+              <div className="relative h-32 w-22 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-elevated shadow-lg">
+                {media.posterUrl ? (
+                  <Image
+                    src={media.posterUrl}
+                    alt={media.title}
+                    fill
+                    sizes="88px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    {t.library.card.noPoster}
+                  </div>
+                )}
               </div>
 
-              <h2
-                id="entry-detail-modal-title"
-                className="text-lg font-semibold leading-snug text-zinc-50"
-              >
-                {media.title}
-              </h2>
+              <div className="space-y-2 pt-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
+                  >
+                    {typeLabels[media.type]}
+                  </span>
+                  {media.releaseYear ? (
+                    <span className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                      {media.releaseYear}
+                    </span>
+                  ) : null}
+                  <span className="rounded border border-line bg-surface/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">
+                    {media.source}
+                  </span>
+                </div>
 
-              <p className="text-xs text-zinc-400">
-                {maxEpisodes !== null
-                  ? `${maxEpisodes} ${maxEpisodes === 1 ? 'episódio / unidade' : 'episódios totais'}`
-                  : 'Total de episódios em aberto'}{' '}
-                · Atualizado a {formattedUpdated}
-              </p>
+                <h2
+                  id="entry-detail-modal-title"
+                  className="font-display text-xl font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
+                >
+                  {media.title}
+                </h2>
+
+                <p className="text-xs text-ink-secondary">
+                  {maxEpisodes !== null
+                    ? `${maxEpisodes} ${
+                        maxEpisodes === 1
+                          ? t.detailModal.unitSingular
+                          : t.detailModal.episodesPlural
+                      }`
+                    : t.detailModal.openEndedEpisodes}{' '}
+                  · {t.detailModal.updatedOn} {formattedUpdated}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar detalhes"
-            className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
-          >
-            Esc
-          </button>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label={t.detailModal.closeAria}
+              className="shrink-0 rounded-lg border border-line bg-surface/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {t.common.escapeKey}
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
+        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
           {readOnly ? (
             <>
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                    Estado
+                <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    {t.detailModal.statusLabel}
                   </p>
                   <span
-                    className={`mt-1.5 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${ENTRY_STATUS_STYLES[entry.status]}`}
+                    className={`mt-2 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${ENTRY_STATUS_STYLES[entry.status]}`}
                   >
-                    {ENTRY_STATUS_LABELS[entry.status]}
+                    {statusLabels[entry.status]}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                    Progresso
+                <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    {t.library.card.progressLabel}
                   </p>
-                  <p className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-zinc-100">
+                  <p className="mt-2 font-mono text-sm font-bold tabular-nums text-ink">
                     {entry.progress}
-                    {maxEpisodes !== null ? ` / ${maxEpisodes}` : ' ep.'}
+                    {maxEpisodes !== null
+                      ? ` / ${maxEpisodes}`
+                      : ` ${t.library.card.episodesShort}`}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3">
-                  <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                    Nota
+                <div className="rounded-2xl border border-gold/30 bg-gold-soft p-3.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
+                    {t.detailModal.scoreLabel}
                   </p>
-                  <p className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-amber-300">
+                  <p className="mt-2 font-mono text-sm font-bold tabular-nums text-gold">
                     {entry.score !== null ? `★ ${entry.score} / 10` : '—'}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                  Nota & Review
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                  {t.detailModal.reviewReadOnlyTitle}
                 </h3>
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 text-sm leading-relaxed whitespace-pre-wrap text-zinc-200">
+                <div className="rounded-2xl border border-line bg-elevated/45 p-4 text-sm leading-relaxed whitespace-pre-wrap text-ink">
                   {entry.review && entry.review.trim().length > 0
                     ? entry.review
-                    : 'Sem review escrita para esta obra.'}
+                    : t.detailModal.emptyReviewReadOnly}
                 </div>
               </div>
             </>
           ) : (
             <>
               <div className="space-y-2">
-                <span className="block text-xs font-medium uppercase tracking-wider text-zinc-400">
-                  Estado na biblioteca
+                <span className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                  {t.detailModal.statusLabel}
                 </span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {STATUS_CHOICES.map((option) => {
+                  {statusChoices.map((option) => {
                     const active = status === option.value;
                     return (
                       <button
                         key={option.value}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => handleStatusSelect(option.value)}
-                        className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
                           active
-                            ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
-                            : 'border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+                            ? 'border-accent bg-accent text-accent-ink shadow-xs'
+                            : 'border-line bg-elevated/55 text-ink-secondary hover:border-line-strong hover:text-ink'
                         }`}
                       >
                         {option.label}
@@ -306,21 +348,21 @@ function EntryDetailModalContent({
               <div className="space-y-2">
                 <label
                   htmlFor="detail-progress-input"
-                  className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-zinc-400"
+                  className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                 >
-                  <span>Progresso de episódios</span>
+                  <span>{t.detailModal.progressLabel}</span>
                   {maxEpisodes !== null ? (
-                    <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                      Máx: {maxEpisodes}
+                    <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                      {t.detailModal.maxLabel}: {maxEpisodes}
                     </span>
                   ) : null}
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={progress <= 0}
                     onClick={() => handleProgressValue(progress - 1)}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 font-mono text-xs font-semibold text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-elevated font-mono text-xs font-bold text-ink transition hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     -1
                   </button>
@@ -336,13 +378,13 @@ function EntryDetailModalContent({
                         handleProgressValue(parsed);
                       }
                     }}
-                    className="h-10 w-28 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-center font-mono text-sm tabular-nums text-zinc-100 focus:border-amber-400/70 focus:outline-none"
+                    className="h-10 w-28 rounded-xl border border-line bg-canvas px-3 text-center font-mono text-sm font-bold tabular-nums text-ink focus:border-accent focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={maxEpisodes !== null && progress >= maxEpisodes}
                     onClick={() => handleProgressValue(progress + 1)}
-                    className="inline-flex h-10 px-3.5 items-center justify-center rounded-xl bg-zinc-100 font-mono text-xs font-semibold text-zinc-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 font-mono text-xs font-bold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     +1
                   </button>
@@ -350,9 +392,9 @@ function EntryDetailModalContent({
                     <button
                       type="button"
                       onClick={() => handleProgressValue(maxEpisodes)}
-                      className="ml-auto rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-zinc-100"
+                      className="ml-auto rounded-xl border border-line bg-elevated/70 px-3.5 py-2 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink"
                     >
-                      Concluir ({maxEpisodes})
+                      {t.detailModal.completeButton} ({maxEpisodes})
                     </button>
                   ) : null}
                 </div>
@@ -360,16 +402,16 @@ function EntryDetailModalContent({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                    Classificação (1–10)
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                    {t.detailModal.scoreLabel}
                   </span>
                   {score !== null ? (
                     <button
                       type="button"
                       onClick={() => setScore(null)}
-                      className="text-xs text-zinc-400 transition hover:text-zinc-200"
+                      className="text-xs font-medium text-accent transition hover:text-accent-hover"
                     >
-                      Limpar nota
+                      {t.detailModal.clearScore}
                     </button>
                   ) : null}
                 </div>
@@ -380,11 +422,12 @@ function EntryDetailModalContent({
                       <button
                         key={value}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => setScore(selected ? null : value)}
-                        className={`h-9 rounded-lg border font-mono text-xs font-semibold tabular-nums transition ${
+                        className={`h-9 rounded-xl border font-mono text-xs font-bold tabular-nums transition ${
                           selected
-                            ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                            : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-100'
+                            ? 'border-gold bg-gold-soft text-gold shadow-xs'
+                            : 'border-line bg-elevated/55 text-ink-secondary hover:border-line-strong hover:text-ink'
                         }`}
                       >
                         {value}
@@ -398,15 +441,15 @@ function EntryDetailModalContent({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="detail-review-textarea"
-                    className="text-xs font-medium uppercase tracking-wider text-zinc-400"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
                   >
-                    Review / Notas pessoais
+                    {t.detailModal.reviewLabel}
                   </label>
                   <span
                     className={`font-mono text-xs tabular-nums ${
                       review.length > MAX_REVIEW_LENGTH
-                        ? 'text-red-400'
-                        : 'text-zinc-500'
+                        ? 'text-status-dropped'
+                        : 'text-ink-muted'
                     }`}
                   >
                     {review.length} / {MAX_REVIEW_LENGTH}
@@ -421,15 +464,15 @@ function EntryDetailModalContent({
                     setReview(event.target.value);
                     setValidationError(null);
                   }}
-                  placeholder="Escreve a tua crítica, apontamentos ou episódio favorito (visível no teu perfil público)…"
-                  className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:border-amber-400/70 focus:outline-none"
+                  placeholder={t.detailModal.reviewPlaceholder}
+                  className="w-full resize-y rounded-2xl border border-line bg-canvas p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
                 />
               </div>
 
               {validationError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
                 >
                   {validationError}
                 </div>
@@ -438,44 +481,44 @@ function EntryDetailModalContent({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/80 bg-zinc-900/40 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-elevated/45 px-5 py-4 sm:px-6">
           {readOnly ? (
             <button
               type="button"
               onClick={onClose}
-              className="ml-auto rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+              className="ml-auto rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover"
             >
-              Fechar
+              {t.detailModal.close}
             </button>
           ) : (
             <>
               {confirmingDelete ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-rose-300">
-                    Confirmar remoção?
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-status-dropped">
+                    {t.detailModal.confirmDeleteQuestion}
                   </span>
                   <button
                     type="button"
                     onClick={handleConfirmDelete}
-                    className="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-400"
+                    className="rounded-lg bg-status-dropped px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
                   >
-                    Sim, remover
+                    {t.detailModal.confirmDeleteYes}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(false)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800"
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
                   >
-                    Cancelar
+                    {t.detailModal.cancel}
                   </button>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(true)}
-                  className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-500/40 hover:bg-rose-500/15"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2 text-xs font-semibold text-status-dropped transition hover:border-status-dropped/60"
                 >
-                  Remover da biblioteca
+                  {t.detailModal.deleteButton}
                 </button>
               )}
 
@@ -483,16 +526,16 @@ function EntryDetailModalContent({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-zinc-100"
+                  className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink"
                 >
-                  Cancelar
+                  {t.detailModal.cancel}
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveChanges}
-                  className="rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-200"
+                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover"
                 >
-                  Guardar nota/review
+                  {t.detailModal.save}
                 </button>
               </div>
             </>

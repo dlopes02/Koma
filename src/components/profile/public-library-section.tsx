@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EntryCard } from '@/components/library/entry-card';
 import { EntryDetailModal } from '@/components/library/entry-detail-modal';
-import { VirtualizedMediaGrid } from '@/components/shared/virtualized-media-grid';
+import { useI18n } from '@/components/providers/preferences-provider';
+import {
+  VirtualizedMediaGrid,
+  type MediaGridViewMode,
+} from '@/components/shared/virtualized-media-grid';
 import type {
   EntryStatus,
   MediaType,
@@ -22,27 +26,6 @@ interface PublicLibrarySectionProps {
 type StatusFilter = 'all' | EntryStatus;
 type TypeFilter = 'all' | MediaType;
 type SortOption = 'updated_desc' | 'score_desc' | 'title_asc';
-
-const STATUS_TABS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'watching', label: 'A ver' },
-  { value: 'completed', label: 'Concluídos' },
-  { value: 'planned', label: 'Planeados' },
-  { value: 'dropped', label: 'Abandonados' },
-];
-
-const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
-  { value: 'all', label: 'Todos os formatos' },
-  { value: 'movie', label: 'Filmes' },
-  { value: 'tv', label: 'Séries' },
-  { value: 'anime', label: 'Anime' },
-];
-
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'updated_desc', label: 'Atualizados recentemente' },
-  { value: 'score_desc', label: 'Melhor nota' },
-  { value: 'title_asc', label: 'Título (A–Z)' },
-];
 
 function mapSortParams(option: SortOption): {
   sort: 'updated_at' | 'score' | 'title';
@@ -63,6 +46,7 @@ export function PublicLibrarySection({
   initialEntries,
   initialNextCursor,
 }: PublicLibrarySectionProps) {
+  const { t } = useI18n();
   const [entries, setEntries] = useState<UserEntryDTO[]>(initialEntries);
   const [nextCursor, setNextCursor] = useState<string | null>(
     initialNextCursor,
@@ -70,6 +54,7 @@ export function PublicLibrarySection({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [sortOption, setSortOption] = useState<SortOption>('updated_desc');
+  const [viewMode, setViewMode] = useState<MediaGridViewMode>('gallery');
   const [localSearch, setLocalSearch] = useState('');
   const [isLoadingFilter, setIsLoadingFilter] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -79,6 +64,27 @@ export function PublicLibrarySection({
 
   const isInitialMountRef = useRef(true);
   const loadingCursorRef = useRef<string | null>(null);
+
+  const statusTabs: { value: StatusFilter; label: string }[] = [
+    { value: 'all', label: t.common.statuses.all },
+    { value: 'watching', label: t.common.statuses.watching },
+    { value: 'completed', label: t.common.statuses.completedPlural },
+    { value: 'planned', label: t.common.statuses.plannedPlural },
+    { value: 'dropped', label: t.common.statuses.droppedPlural },
+  ];
+
+  const typeOptions: { value: TypeFilter; label: string }[] = [
+    { value: 'all', label: t.common.formats.all },
+    { value: 'movie', label: t.common.formats.movies },
+    { value: 'tv', label: t.common.formats.tvPlural },
+    { value: 'anime', label: t.common.formats.anime },
+  ];
+
+  const sortOptions: { value: SortOption; label: string }[] = [
+    { value: 'updated_desc', label: t.common.sorts.recent },
+    { value: 'score_desc', label: t.common.sorts.topScore },
+    { value: 'title_asc', label: t.common.sorts.titleAsc },
+  ];
 
   const buildQueryString = useCallback(
     (cursor?: string) => {
@@ -123,7 +129,7 @@ export function PublicLibrarySection({
         );
 
         if (!response.ok) {
-          setFetchError('Não foi possível atualizar a lista pública.');
+          setFetchError(t.publicProfile.section.refreshError);
           return;
         }
 
@@ -134,7 +140,7 @@ export function PublicLibrarySection({
         if (error instanceof DOMException && error.name === 'AbortError') {
           return;
         }
-        setFetchError('Erro de ligação ao carregar entradas.');
+        setFetchError(t.publicProfile.section.networkError);
       } finally {
         if (!controller.signal.aborted) {
           setIsLoadingFilter(false);
@@ -145,7 +151,12 @@ export function PublicLibrarySection({
     return () => {
       controller.abort();
     };
-  }, [buildQueryString, username]);
+  }, [
+    buildQueryString,
+    t.publicProfile.section.networkError,
+    t.publicProfile.section.refreshError,
+    username,
+  ]);
 
   const handleLoadMore = useCallback(() => {
     if (
@@ -168,7 +179,7 @@ export function PublicLibrarySection({
         );
 
         if (!response.ok) {
-          setFetchError('Não foi possível carregar mais entradas.');
+          setFetchError(t.publicProfile.section.loadMoreError);
           return;
         }
 
@@ -185,13 +196,20 @@ export function PublicLibrarySection({
         });
         setNextCursor(data.entries.nextCursor);
       } catch {
-        setFetchError('Erro de ligação ao carregar mais entradas.');
+        setFetchError(t.publicProfile.section.loadMoreError);
       } finally {
         loadingCursorRef.current = null;
         setIsLoadingMore(false);
       }
     })();
-  }, [buildQueryString, isLoadingFilter, isLoadingMore, nextCursor, username]);
+  }, [
+    buildQueryString,
+    isLoadingFilter,
+    isLoadingMore,
+    nextCursor,
+    t.publicProfile.section.loadMoreError,
+    username,
+  ]);
 
   const visibleEntries = useMemo(() => {
     const query = localSearch.trim().toLowerCase();
@@ -212,13 +230,13 @@ export function PublicLibrarySection({
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/45 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs xl:flex-row xl:items-center xl:justify-between">
         <div
           role="tablist"
-          aria-label="Filtrar biblioteca pública por estado"
+          aria-label={t.publicProfile.section.tabsAria}
           className="flex flex-wrap items-center gap-1.5"
         >
-          {STATUS_TABS.map((tab) => {
+          {statusTabs.map((tab) => {
             const active = statusFilter === tab.value;
             return (
               <button
@@ -227,18 +245,18 @@ export function PublicLibrarySection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.value)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   active
-                    ? 'bg-zinc-100 text-zinc-950'
-                    : 'bg-zinc-950/70 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                    ? 'bg-accent text-accent-ink shadow-xs'
+                    : 'bg-elevated/80 text-ink-secondary hover:bg-elevated hover:text-ink'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                     active
-                      ? 'bg-zinc-950/15 text-zinc-900'
-                      : 'bg-zinc-800/90 text-zinc-400'
+                      ? 'bg-black/20 text-accent-ink'
+                      : 'bg-surface text-ink-muted'
                   }`}
                 >
                   {tabCount(tab.value)}
@@ -253,20 +271,20 @@ export function PublicLibrarySection({
             type="search"
             value={localSearch}
             onChange={(event) => setLocalSearch(event.target.value)}
-            placeholder="Filtrar título…"
-            aria-label="Filtrar obras por título"
-            className="h-8 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/70 focus:outline-none sm:w-44"
+            placeholder={t.publicProfile.section.filterPlaceholder}
+            aria-label={t.publicProfile.section.filterAria}
+            className="h-9 w-full rounded-xl border border-line bg-canvas px-3.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:w-48"
           />
 
           <select
-            aria-label="Filtrar por tipo de obra"
+            aria-label={t.publicProfile.section.typeAria}
             value={typeFilter}
             onChange={(event) =>
               setTypeFilter(event.target.value as TypeFilter)
             }
-            className="h-8 rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-200 focus:border-amber-400/70 focus:outline-none"
+            className="h-9 rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-accent focus:outline-none"
           >
-            {TYPE_OPTIONS.map((option) => (
+            {typeOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -274,64 +292,96 @@ export function PublicLibrarySection({
           </select>
 
           <select
-            aria-label="Ordenar biblioteca pública"
+            aria-label={t.publicProfile.section.sortAria}
             value={sortOption}
             onChange={(event) =>
               setSortOption(event.target.value as SortOption)
             }
-            className="h-8 rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-200 focus:border-amber-400/70 focus:outline-none"
+            className="h-9 rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-accent focus:outline-none"
           >
-            {SORT_OPTIONS.map((option) => (
+            {sortOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
           </select>
+
+          <div
+            role="group"
+            aria-label={t.common.views.label}
+            className="inline-flex h-9 items-center rounded-xl border border-line bg-elevated/80 p-0.5 text-xs font-semibold"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === 'gallery'}
+              onClick={() => setViewMode('gallery')}
+              className={`h-full rounded-[9px] px-2.5 transition ${
+                viewMode === 'gallery'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              {t.common.views.gallery}
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'compact'}
+              onClick={() => setViewMode('compact')}
+              className={`h-full rounded-[9px] px-2.5 transition ${
+                viewMode === 'compact'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              {t.common.views.compact}
+            </button>
+          </div>
         </div>
       </div>
 
       {fetchError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+          className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-4 py-3 text-xs font-medium text-status-dropped"
         >
           {fetchError}
         </div>
       ) : null}
 
       {isLoadingFilter ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          {Array.from({ length: 12 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-40 animate-pulse rounded-2xl border border-zinc-800/60 bg-zinc-900/50"
+              className="aspect-[2/3] animate-pulse rounded-2xl border border-line bg-surface"
             />
           ))}
         </div>
       ) : visibleEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/20 px-6 py-16 text-center">
-          <p className="text-sm font-medium text-zinc-200">
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
+          <p className="font-display text-base font-bold text-ink">
             {stats.totalEntries === 0
-              ? 'Este perfil ainda não adicionou obras à biblioteca.'
-              : 'Nenhuma obra corresponde aos filtros atuais.'}
+              ? t.publicProfile.section.emptyProfileTitle
+              : t.publicProfile.section.emptyFilterTitle}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1.5 text-xs text-ink-secondary">
             {stats.totalEntries === 0
-              ? 'As obras adicionadas aparecerão aqui automaticamente.'
-              : 'Experimenta ajustar o estado, formato ou pesquisa.'}
+              ? t.publicProfile.section.emptyProfileHint
+              : t.publicProfile.section.emptyFilterHint}
           </p>
         </div>
       ) : (
         <VirtualizedMediaGrid
           items={visibleEntries}
           getItemKey={(entry) => entry.id}
-          estimateRowHeight={184}
+          viewMode={viewMode}
           hasNextPage={nextCursor !== null}
           isFetchingNextPage={isLoadingMore}
           onLoadMore={handleLoadMore}
           renderItem={(entry) => (
             <EntryCard
               entry={entry}
+              variant={viewMode}
               readOnly
               onOpenDetail={(selected) => setSelectedReviewEntry(selected)}
             />

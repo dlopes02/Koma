@@ -8,19 +8,45 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useI18n } from '@/components/providers/preferences-provider';
+
+export type MediaGridViewMode = 'gallery' | 'compact';
 
 interface VirtualizedMediaGridProps<T> {
   items: readonly T[];
   getItemKey: (item: T) => string;
   renderItem: (item: T) => ReactNode;
+  viewMode?: MediaGridViewMode;
   estimateRowHeight?: number;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
   onLoadMore?: () => void;
 }
 
-function resolveColumnsForWidth(width: number): number {
-  if (width >= 1024) {
+function resolveColumnsForWidth(
+  width: number,
+  viewMode: MediaGridViewMode,
+): number {
+  if (viewMode === 'gallery') {
+    if (width >= 1680) {
+      return 6;
+    }
+    if (width >= 1360) {
+      return 5;
+    }
+    if (width >= 1040) {
+      return 4;
+    }
+    if (width >= 740) {
+      return 3;
+    }
+    return 2;
+  }
+
+  if (width >= 1520) {
+    return 4;
+  }
+  if (width >= 1120) {
     return 3;
   }
   if (width >= 640) {
@@ -29,18 +55,34 @@ function resolveColumnsForWidth(width: number): number {
   return 1;
 }
 
+const GRID_COLS_CLASSES: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+  6: 'grid-cols-6',
+};
+
 export function VirtualizedMediaGrid<T>({
   items,
   getItemKey,
   renderItem,
-  estimateRowHeight = 204,
+  viewMode = 'gallery',
+  estimateRowHeight,
   hasNextPage = false,
   isFetchingNextPage = false,
   onLoadMore,
 }: VirtualizedMediaGridProps<T>) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [columns, setColumns] = useState<number>(3);
+  const [columns, setColumns] = useState<number>(() =>
+    viewMode === 'gallery' ? 4 : 3,
+  );
   const [scrollMargin, setScrollMargin] = useState<number>(0);
+
+  const effectiveRowEstimate =
+    estimateRowHeight ?? (viewMode === 'gallery' ? 450 : 196);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -50,7 +92,8 @@ export function VirtualizedMediaGrid<T>({
 
     const measure = () => {
       const rect = element.getBoundingClientRect();
-      const nextColumns = resolveColumnsForWidth(rect.width || window.innerWidth);
+      const measuredWidth = rect.width || window.innerWidth;
+      const nextColumns = resolveColumnsForWidth(measuredWidth, viewMode);
       const nextScrollMargin = Math.round(rect.top + window.scrollY);
       setColumns((prev) => (prev === nextColumns ? prev : nextColumns));
       setScrollMargin((prev) =>
@@ -83,7 +126,7 @@ export function VirtualizedMediaGrid<T>({
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [viewMode]);
 
   const rows = useMemo(() => {
     const grouped: T[][] = [];
@@ -96,14 +139,20 @@ export function VirtualizedMediaGrid<T>({
 
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: () => estimateRowHeight,
+    estimateSize: () => effectiveRowEstimate,
     overscan: 4,
     scrollMargin,
   });
 
+  useEffect(() => {
+    virtualizer.measure();
+  }, [columns, effectiveRowEstimate, viewMode, virtualizer]);
+
   const virtualRows = virtualizer.getVirtualItems();
   const lastVirtualRowIndex =
-    virtualRows.length > 0 ? virtualRows[virtualRows.length - 1]?.index : undefined;
+    virtualRows.length > 0
+      ? virtualRows[virtualRows.length - 1]?.index
+      : undefined;
 
   useEffect(() => {
     if (
@@ -126,12 +175,7 @@ export function VirtualizedMediaGrid<T>({
     rows.length,
   ]);
 
-  const gridColsClass =
-    columns === 3
-      ? 'grid-cols-3'
-      : columns === 2
-        ? 'grid-cols-2'
-        : 'grid-cols-1';
+  const gridColsClass = GRID_COLS_CLASSES[columns] ?? 'grid-cols-3';
 
   return (
     <div ref={containerRef} className="w-full">
@@ -149,7 +193,7 @@ export function VirtualizedMediaGrid<T>({
 
           return (
             <div
-              key={virtualRow.key}
+              key={`${viewMode}:${columns}:${virtualRow.index}`}
               data-index={virtualRow.index}
               ref={virtualizer.measureElement}
               className="absolute left-0 top-0 w-full pb-4"
@@ -172,17 +216,17 @@ export function VirtualizedMediaGrid<T>({
       {hasNextPage ? (
         <div className="mt-4 flex items-center justify-center py-3">
           {isFetchingNextPage ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800/80 bg-zinc-900/60 px-4 py-1.5 text-xs text-zinc-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
-              A carregar mais…
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-ink-secondary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+              {t.common.grid.loadingMore}
             </span>
           ) : (
             <button
               type="button"
               onClick={onLoadMore}
-              className="rounded-full border border-zinc-800 bg-zinc-900/70 px-4 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100"
+              className="rounded-full border border-line bg-surface px-5 py-2 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent"
             >
-              Carregar mais obras
+              {t.common.grid.loadMore}
             </button>
           )}
         </div>
