@@ -376,20 +376,20 @@ function ProfileSettingsModalContent({
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-settings-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isBusy) {
           onClose();
         }
       }}
     >
-      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-2xl">
-        <div className="border-b border-line bg-elevated/55 px-5 pb-0 pt-5">
+      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
+        <div className="border-b border-line bg-elevated/55 px-5 pb-4 pt-5 sm:px-6">
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <h2
                 id="profile-settings-modal-title"
-                className="font-display text-lg font-bold tracking-tight text-ink"
+                className="font-display text-lg font-extrabold tracking-tight text-ink"
               >
                 {t.profileModal.title}
               </h2>
@@ -404,7 +404,7 @@ function ProfileSettingsModalContent({
               disabled={isBusy}
               onClick={onClose}
               aria-label={t.profileModal.closeAria}
-              className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-3 font-mono text-xs font-semibold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
             >
               {t.common.escapeKey}
             </button>
@@ -413,7 +413,7 @@ function ProfileSettingsModalContent({
           <div
             role="tablist"
             aria-label={t.profileModal.tabs.ariaLabel}
-            className="mt-4 flex items-center gap-1 overflow-x-auto"
+            className="no-scrollbar mt-4 flex h-9 items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-0.5"
           >
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -427,9 +427,9 @@ function ProfileSettingsModalContent({
                   aria-controls={`settings-panel-${tab.id}`}
                   disabled={isBusy}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative shrink-0 rounded-t-xl px-4 py-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                  className={`inline-flex h-full flex-1 shrink-0 items-center justify-center rounded-[9px] px-3 text-xs font-semibold leading-none whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
                     isSelected
-                      ? 'border-x border-t border-line bg-surface text-ink'
+                      ? 'bg-accent text-accent-ink shadow-xs'
                       : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
@@ -448,8 +448,8 @@ function ProfileSettingsModalContent({
             onSubmit={(event) => void handleProfileSubmit(event)}
             className="flex flex-1 flex-col overflow-y-auto"
           >
-            <div className="space-y-5 p-5">
-              <div className="flex items-start gap-4 rounded-2xl border border-line bg-elevated/60 p-4">
+            <div className="space-y-5 p-5 sm:p-6">
+              <div className="flex items-start gap-4 rounded-2xl border border-line bg-elevated/55 p-4">
                 {canRenderPreviewImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -459,7 +459,7 @@ function ProfileSettingsModalContent({
                     className="h-16 w-16 shrink-0 rounded-2xl border border-line-strong object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-accent/35 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent-bright">
                     {initials}
                   </div>
                 )}
@@ -513,7 +513,7 @@ function ProfileSettingsModalContent({
                     setProfileError(null);
                   }}
                   placeholder={t.profileModal.namePlaceholder}
-                  className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                 />
               </div>
 
@@ -539,7 +539,7 @@ function ProfileSettingsModalContent({
                     setProfileError(null);
                   }}
                   placeholder={t.profileModal.bio.placeholder}
-                  className="w-full resize-none rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                 />
                 <p className="text-[11px] leading-relaxed text-ink-muted">
                   {t.profileModal.bio.hint}
@@ -562,7 +562,7 @@ function ProfileSettingsModalContent({
                         setFailedPreviewUrl(null);
                         setProfileError(null);
                       }}
-                      className="text-xs font-medium text-accent transition hover:text-accent-hover"
+                      className="text-xs font-semibold text-accent-bright transition hover:underline"
                     >
                       {t.profileModal.clearAvatar}
                     </button>
@@ -579,11 +579,11 @@ function ProfileSettingsModalContent({
                     setProfileError(null);
                   }}
                   placeholder={t.profileModal.avatarPlaceholder}
-                  className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                 />
                 {failedPreviewUrl === trimmedAvatarUrl &&
                 trimmedAvatarUrl.length > 0 ? (
-                  <p className="text-[11px] text-accent">
+                  <p className="text-[11px] text-accent-bright">
                     {t.profileModal.avatarPreviewError}
                   </p>
                 ) : (
@@ -611,19 +611,19 @@ function ProfileSettingsModalContent({
               ) : null}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-5 py-4">
+            <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-5 py-4 sm:px-6">
               <button
                 type="button"
                 disabled={isSavingProfile}
                 onClick={onClose}
-                className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-50"
               >
                 {t.profileModal.cancel}
               </button>
               <button
                 type="submit"
                 disabled={isSavingProfile}
-                className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
               >
                 {isSavingProfile ? t.profileModal.saving : t.profileModal.save}
               </button>
@@ -636,7 +636,7 @@ function ProfileSettingsModalContent({
             id="settings-panel-security"
             role="tabpanel"
             aria-labelledby="settings-tab-security"
-            className="flex-1 space-y-6 overflow-y-auto p-5"
+            className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6"
           >
             <form
               onSubmit={(event) => void handleChangePassword(event)}
@@ -742,7 +742,7 @@ function ProfileSettingsModalContent({
                 <button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
                 >
                   {isUpdatingPassword
                     ? t.profileModal.security.updatingPassword
@@ -798,7 +798,7 @@ function ProfileSettingsModalContent({
                 <button
                   type="submit"
                   disabled={isDeletingAccount}
-                  className="rounded-xl border border-status-dropped/45 bg-status-dropped px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-status-dropped/45 bg-status-dropped px-4 text-xs font-semibold leading-none whitespace-nowrap text-white transition hover:opacity-90 disabled:opacity-60"
                 >
                   {isDeletingAccount
                     ? t.profileModal.security.deletingAccount
@@ -814,7 +814,7 @@ function ProfileSettingsModalContent({
             id="settings-panel-data"
             role="tabpanel"
             aria-labelledby="settings-tab-data"
-            className="flex-1 space-y-5 overflow-y-auto p-5"
+            className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6"
           >
             <div className="space-y-1.5">
               <h3 className="font-display text-sm font-bold text-ink">
@@ -828,7 +828,7 @@ function ProfileSettingsModalContent({
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
                 <div className="space-y-1.5">
-                  <span className="inline-flex rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <span className="inline-flex h-5 items-center rounded-md border border-accent/35 bg-accent-soft px-2 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-accent-bright">
                     JSON
                   </span>
                   <h4 className="font-display text-sm font-bold text-ink">
@@ -842,7 +842,7 @@ function ProfileSettingsModalContent({
                   type="button"
                   disabled={downloadingFormat !== null}
                   onClick={() => void handleExport('json')}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                  className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
                 >
                   {downloadingFormat === 'json'
                     ? t.profileModal.dataTab.downloading
@@ -852,7 +852,7 @@ function ProfileSettingsModalContent({
 
               <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
                 <div className="space-y-1.5">
-                  <span className="inline-flex rounded-md border border-status-completed/35 bg-status-completed-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-status-completed">
+                  <span className="inline-flex h-5 items-center rounded-md border border-status-completed/35 bg-status-completed-soft px-2 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-status-completed">
                     CSV · UTF-8
                   </span>
                   <h4 className="font-display text-sm font-bold text-ink">
@@ -866,7 +866,7 @@ function ProfileSettingsModalContent({
                   type="button"
                   disabled={downloadingFormat !== null}
                   onClick={() => void handleExport('csv')}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent disabled:opacity-60"
+                  className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:text-accent-bright disabled:opacity-60"
                 >
                   {downloadingFormat === 'csv'
                     ? t.profileModal.dataTab.downloading

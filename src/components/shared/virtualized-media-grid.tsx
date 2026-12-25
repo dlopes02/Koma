@@ -82,7 +82,7 @@ export function VirtualizedMediaGrid<T>({
   const [scrollMargin, setScrollMargin] = useState<number>(0);
 
   const effectiveRowEstimate =
-    estimateRowHeight ?? (viewMode === 'gallery' ? 450 : 196);
+    estimateRowHeight ?? (viewMode === 'gallery' ? 378 : 168);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -216,15 +216,15 @@ export function VirtualizedMediaGrid<T>({
       {hasNextPage ? (
         <div className="mt-4 flex items-center justify-center py-3">
           {isFetchingNextPage ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-ink-secondary">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+            <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-xs font-medium text-ink-secondary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-bright" />
               {t.common.grid.loadingMore}
             </span>
           ) : (
             <button
               type="button"
               onClick={onLoadMore}
-              className="rounded-full border border-line bg-surface px-5 py-2 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-5 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:text-accent-bright"
             >
               {t.common.grid.loadMore}
             </button>

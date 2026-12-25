@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
+import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import { AuthVisualPanel } from './auth-visual-panel';
@@ -69,16 +70,16 @@ export function ResetPasswordForm() {
     <div className="grid min-h-screen w-full flex-1 bg-canvas text-ink lg:grid-cols-12">
       <AuthVisualPanel />
 
-      <div className="flex flex-col justify-between px-4 py-6 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
-        <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
+        <div className="flex h-14 items-center justify-between gap-3">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-ink-secondary transition hover:text-ink"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:bg-surface hover:text-ink"
           >
             <span aria-hidden="true">←</span>
             <span>{t.auth.forgotPassword.backToLogin}</span>
           </Link>
-          <ThemeLocaleControls />
+          <ThemeLocaleControls compact />
         </div>
 
         <div className="mx-auto my-10 w-full max-w-md space-y-7">
@@ -127,14 +128,12 @@ export function ResetPasswordForm() {
               <div className="space-y-2">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink lg:hidden"
+                  aria-label="Koma"
+                  className="group inline-flex h-9 items-center lg:hidden"
                 >
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-display text-xs font-extrabold text-accent-ink">
-                    K
-                  </span>
-                  <span>Koma</span>
+                  <KomaLogo variant="full" size="sm" />
                 </Link>
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
                   {t.auth.resetPassword.eyebrow}
                 </p>
                 <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
@@ -197,7 +196,7 @@ export function ResetPasswordForm() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-11 w-full rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting
                     ? t.auth.resetPassword.submitting

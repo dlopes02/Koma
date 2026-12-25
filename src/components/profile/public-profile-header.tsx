@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { computeUserInitials } from '@/components/library/profile-settings-modal';
 import { useI18n } from '@/components/providers/preferences-provider';
+import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import type { PublicUserProfileDTO } from '@/types/media';
 
@@ -60,30 +61,28 @@ export function PublicProfileHeader({
   return (
     <div className="space-y-6">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-ink"
+              aria-label="Koma"
+              className="group inline-flex h-9 shrink-0 items-center"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-display text-xs font-extrabold text-accent-ink shadow-xs">
-                K
-              </span>
-              <span>Koma</span>
+              <KomaLogo variant="full" size="md" />
             </Link>
-            <span className="hidden rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary sm:inline-flex">
+            <span className="hidden h-6 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary sm:inline-flex">
               {t.publicProfile.badge}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeLocaleControls />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeLocaleControls compact />
 
-            <nav className="flex items-center gap-2 text-xs font-medium">
+            <nav className="flex shrink-0 items-center gap-2 text-xs font-semibold">
               {viewerUsername ? (
                 <Link
                   href="/library"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-accent px-4 font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover"
                 >
                   {isOwnProfile
                     ? t.publicProfile.editOwnLibrary
@@ -93,13 +92,13 @@ export function PublicProfileHeader({
                 <>
                   <Link
                     href="/login"
-                    className="hidden h-9 items-center rounded-xl px-3 text-ink-secondary transition hover:bg-elevated hover:text-ink sm:inline-flex"
+                    className="hidden h-9 shrink-0 items-center justify-center rounded-xl px-3 leading-none whitespace-nowrap text-ink-secondary transition hover:bg-elevated hover:text-ink sm:inline-flex"
                   >
                     {t.publicProfile.signIn}
                   </Link>
                   <Link
                     href="/register"
-                    className="inline-flex h-9 items-center rounded-xl bg-accent px-4 font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-accent px-4 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover"
                   >
                     {t.publicProfile.register}
                   </Link>
@@ -111,22 +110,21 @@ export function PublicProfileHeader({
       </header>
 
       <section className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-surface p-6 shadow-md sm:p-8 lg:p-10">
-          <div className="bg-koma-glow pointer-events-none absolute inset-0" />
-          <div className="bg-koma-grid pointer-events-none absolute inset-0 opacity-75" />
+        <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-gradient-to-br from-[#912F40]/12 via-surface to-surface p-6 shadow-md dark:from-[#702632]/35 dark:via-[#101014] dark:to-[#080705] sm:p-8 lg:p-10">
+          <div className="bg-koma-grid pointer-events-none absolute inset-0 opacity-60" />
 
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-5 sm:gap-6">
+            <div className="flex min-w-0 items-center gap-4 sm:gap-6">
               {profile.avatarUrl && failedAvatarUrl !== profile.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={profile.avatarUrl}
                   alt={profile.name}
                   onError={() => setFailedAvatarUrl(profile.avatarUrl)}
-                  className="h-20 w-20 shrink-0 rounded-2xl border-2 border-accent/40 object-cover shadow-md sm:h-24 sm:w-24"
+                  className="h-20 w-20 shrink-0 rounded-2xl border-2 border-accent/50 object-cover shadow-lg sm:h-24 sm:w-24"
                 />
               ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-accent/35 bg-accent-soft font-display text-2xl font-extrabold tracking-tight text-accent shadow-md sm:h-24 sm:w-24 sm:text-3xl">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-accent/45 bg-accent-soft font-display text-2xl font-extrabold tracking-tight text-accent-bright shadow-lg sm:h-24 sm:w-24 sm:text-3xl">
                   {initials}
                 </div>
               )}
@@ -137,13 +135,13 @@ export function PublicProfileHeader({
                     {profile.name}
                   </h1>
                   {isOwnProfile ? (
-                    <span className="rounded-full border border-status-completed/35 bg-status-completed-soft px-3 py-0.5 text-[11px] font-semibold text-status-completed">
+                    <span className="inline-flex h-6 shrink-0 items-center rounded-full border border-status-completed/40 bg-status-completed-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-status-completed">
                       {t.publicProfile.yourProfileBadge}
                     </span>
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary sm:text-sm">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-secondary sm:text-sm">
                   <span className="font-mono font-semibold text-ink">
                     @{profile.username}
                   </span>
@@ -163,15 +161,21 @@ export function PublicProfileHeader({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              className={`shrink-0 gap-2.5 ${
+                isOwnProfile
+                  ? 'grid grid-cols-2 sm:flex sm:items-center'
+                  : 'flex items-center'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => void handleCopyProfileLink()}
-                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-semibold transition ${
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold leading-none whitespace-nowrap transition ${
                   copied
                     ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
-                    : 'border-line-strong bg-canvas/90 text-ink hover:border-accent/50 hover:text-accent'
-                }`}
+                    : 'border-line-strong bg-surface/90 text-ink hover:border-accent-bright/60 hover:text-accent-bright'
+                } ${!isOwnProfile ? 'w-full sm:w-auto' : ''}`}
               >
                 <span>
                   {copied ? t.publicProfile.copied : t.publicProfile.copyLink}
@@ -181,7 +185,7 @@ export function PublicProfileHeader({
               {isOwnProfile ? (
                 <Link
                   href="/library"
-                  className="inline-flex h-10 items-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover"
                 >
                   {t.publicProfile.editOwnLibrary}
                 </Link>

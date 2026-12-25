@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useI18n } from '@/components/providers/preferences-provider';
+import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 
 interface LegalDocumentViewProps {
@@ -22,28 +23,26 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-ink"
+              aria-label="Koma"
+              className="group inline-flex h-9 shrink-0 items-center"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-display text-xs font-extrabold text-accent-ink shadow-xs">
-                K
-              </span>
-              <span>Koma</span>
+              <KomaLogo variant="full" size="md" />
             </Link>
 
             <Link
               href="/"
-              className="hidden items-center gap-1.5 text-xs font-semibold text-ink-secondary transition hover:text-ink sm:inline-flex"
+              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:bg-surface hover:text-ink sm:inline-flex"
             >
               <span aria-hidden="true">←</span>
               <span>{t.legal.backHome}</span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <ThemeLocaleControls />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeLocaleControls compact />
             <Link
               href="/library"
-              className="inline-flex h-9 items-center rounded-xl border border-line-strong bg-surface px-3.5 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:text-accent-bright"
             >
               {t.legal.openLibrary}
             </Link>
@@ -53,7 +52,7 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
 
       <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <div className="space-y-4 border-b border-line pb-8">
-          <span className="inline-flex rounded-full border border-accent/35 bg-accent-soft px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+          <span className="inline-flex h-7 items-center rounded-full border border-accent/40 bg-accent-soft px-3.5 font-mono text-xs font-semibold uppercase leading-none tracking-wider text-accent-bright">
             {doc.badge}
           </span>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
@@ -92,7 +91,7 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
               href="/privacy"
               aria-current={kind === 'privacy' ? 'page' : undefined}
               className={`transition hover:text-ink ${
-                kind === 'privacy' ? 'text-accent' : ''
+                kind === 'privacy' ? 'text-accent-bright' : ''
               }`}
             >
               {t.landing.footer.privacyLink}
@@ -101,7 +100,7 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
               href="/terms"
               aria-current={kind === 'terms' ? 'page' : undefined}
               className={`transition hover:text-ink ${
-                kind === 'terms' ? 'text-accent' : ''
+                kind === 'terms' ? 'text-accent-bright' : ''
               }`}
             >
               {t.landing.footer.termsLink}

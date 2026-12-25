@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="pt"
       suppressHydrationWarning
-      className={`${bricolageDisplay.variable} ${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${bricolageDisplay.variable} ${geistSans.variable} ${geistMono.variable} dark h-full overflow-x-clip antialiased`}
     >
       <head>
         <script
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas font-sans text-ink selection:bg-accent/25 selection:text-ink">
+      <body className="flex min-h-full flex-col overflow-x-clip bg-canvas font-sans text-ink selection:bg-accent/30 selection:text-ink">
         <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>

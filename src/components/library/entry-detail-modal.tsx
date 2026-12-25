@@ -177,7 +177,7 @@ function EntryDetailModalContent({
       role="dialog"
       aria-modal="true"
       aria-labelledby="entry-detail-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -185,6 +185,7 @@ function EntryDetailModalContent({
       }}
     >
       <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
+        {/* Ambient Blur Cinema Header */}
         <div className="relative overflow-hidden border-b border-line bg-elevated/60 p-5 sm:p-6">
           {media.posterUrl ? (
             <div
@@ -196,15 +197,17 @@ function EntryDetailModalContent({
                 alt=""
                 fill
                 sizes="640px"
-                className="scale-110 object-cover opacity-20 blur-2xl"
+                className="scale-115 object-cover opacity-25 blur-2xl"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/70 to-surface/40" />
+              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/45" />
             </div>
-          ) : null}
+          ) : (
+            <div className="bg-koma-glow pointer-events-none absolute inset-0 opacity-70" />
+          )}
 
           <div className="relative flex items-start justify-between gap-4">
-            <div className="flex gap-4">
-              <div className="relative h-32 w-22 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-elevated shadow-lg">
+            <div className="flex min-w-0 gap-4">
+              <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-elevated shadow-lg sm:w-22">
                 {media.posterUrl ? (
                   <Image
                     src={media.posterUrl}
@@ -220,10 +223,10 @@ function EntryDetailModalContent({
                 )}
               </div>
 
-              <div className="space-y-2 pt-0.5">
+              <div className="min-w-0 space-y-2 pt-0.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
+                    className={`inline-flex h-5 items-center rounded-md border px-2 text-[10px] font-semibold leading-none ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
                   >
                     {typeLabels[media.type]}
                   </span>
@@ -232,14 +235,14 @@ function EntryDetailModalContent({
                       {media.releaseYear}
                     </span>
                   ) : null}
-                  <span className="rounded border border-line bg-surface/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  <span className="inline-flex h-5 items-center rounded border border-line bg-surface/85 px-1.5 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-ink-secondary">
                     {media.source}
                   </span>
                 </div>
 
                 <h2
                   id="entry-detail-modal-title"
-                  className="font-display text-xl font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
+                  className="font-display text-lg font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
                 >
                   {media.title}
                 </h2>
@@ -262,7 +265,7 @@ function EntryDetailModalContent({
               type="button"
               onClick={onClose}
               aria-label={t.detailModal.closeAria}
-              className="shrink-0 rounded-lg border border-line bg-surface/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/90 px-3 font-mono text-xs font-semibold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t.common.escapeKey}
             </button>
@@ -274,18 +277,18 @@ function EntryDetailModalContent({
             <>
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     {t.detailModal.statusLabel}
                   </p>
                   <span
-                    className={`mt-2 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${ENTRY_STATUS_STYLES[entry.status]}`}
+                    className={`mt-2 inline-flex h-6 items-center rounded-md border px-2 text-xs font-semibold leading-none ${ENTRY_STATUS_STYLES[entry.status]}`}
                   >
                     {statusLabels[entry.status]}
                   </span>
                 </div>
 
                 <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     {t.library.card.progressLabel}
                   </p>
                   <p className="mt-2 font-mono text-sm font-bold tabular-nums text-ink">
@@ -297,7 +300,7 @@ function EntryDetailModalContent({
                 </div>
 
                 <div className="rounded-2xl border border-gold/30 bg-gold-soft p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gold">
                     {t.detailModal.scoreLabel}
                   </p>
                   <p className="mt-2 font-mono text-sm font-bold tabular-nums text-gold">
@@ -332,7 +335,7 @@ function EntryDetailModalContent({
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleStatusSelect(option.value)}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                        className={`inline-flex h-10 items-center justify-center rounded-xl border px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                           active
                             ? 'border-accent bg-accent text-accent-ink shadow-xs'
                             : 'border-line bg-elevated/55 text-ink-secondary hover:border-line-strong hover:text-ink'
@@ -362,9 +365,9 @@ function EntryDetailModalContent({
                     type="button"
                     disabled={progress <= 0}
                     onClick={() => handleProgressValue(progress - 1)}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-elevated font-mono text-xs font-bold text-ink transition hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated font-mono text-xs font-bold leading-none text-ink transition hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    -1
+                    −1
                   </button>
                   <input
                     id="detail-progress-input"
@@ -378,13 +381,13 @@ function EntryDetailModalContent({
                         handleProgressValue(parsed);
                       }
                     }}
-                    className="h-10 w-28 rounded-xl border border-line bg-canvas px-3 text-center font-mono text-sm font-bold tabular-nums text-ink focus:border-accent focus:outline-none"
+                    className="h-10 w-28 rounded-xl border border-line bg-canvas px-3 text-center font-mono text-sm font-bold tabular-nums text-ink focus:border-accent-bright focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={maxEpisodes !== null && progress >= maxEpisodes}
                     onClick={() => handleProgressValue(progress + 1)}
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 font-mono text-xs font-bold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 font-mono text-xs font-bold leading-none text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     +1
                   </button>
@@ -392,7 +395,7 @@ function EntryDetailModalContent({
                     <button
                       type="button"
                       onClick={() => handleProgressValue(maxEpisodes)}
-                      className="ml-auto rounded-xl border border-line bg-elevated/70 px-3.5 py-2 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                      className="ml-auto inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/70 px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink"
                     >
                       {t.detailModal.completeButton} ({maxEpisodes})
                     </button>
@@ -409,7 +412,7 @@ function EntryDetailModalContent({
                     <button
                       type="button"
                       onClick={() => setScore(null)}
-                      className="text-xs font-medium text-accent transition hover:text-accent-hover"
+                      className="text-xs font-semibold text-accent-bright transition hover:underline"
                     >
                       {t.detailModal.clearScore}
                     </button>
@@ -424,7 +427,7 @@ function EntryDetailModalContent({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setScore(selected ? null : value)}
-                        className={`h-9 rounded-xl border font-mono text-xs font-bold tabular-nums transition ${
+                        className={`inline-flex h-9 items-center justify-center rounded-xl border font-mono text-xs font-bold leading-none tabular-nums transition ${
                           selected
                             ? 'border-gold bg-gold-soft text-gold shadow-xs'
                             : 'border-line bg-elevated/55 text-ink-secondary hover:border-line-strong hover:text-ink'
@@ -465,7 +468,7 @@ function EntryDetailModalContent({
                     setValidationError(null);
                   }}
                   placeholder={t.detailModal.reviewPlaceholder}
-                  className="w-full resize-y rounded-2xl border border-line bg-canvas p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                  className="w-full resize-y rounded-2xl border border-line bg-canvas p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                 />
               </div>
 
@@ -486,7 +489,7 @@ function EntryDetailModalContent({
             <button
               type="button"
               onClick={onClose}
-              className="ml-auto rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover"
+              className="ml-auto inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover"
             >
               {t.detailModal.close}
             </button>
@@ -500,14 +503,14 @@ function EntryDetailModalContent({
                   <button
                     type="button"
                     onClick={handleConfirmDelete}
-                    className="rounded-lg bg-status-dropped px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-status-dropped px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-white transition hover:opacity-90"
                   >
                     {t.detailModal.confirmDeleteYes}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(false)}
-                    className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
+                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-3 text-xs font-medium leading-none whitespace-nowrap text-ink-secondary hover:text-ink"
                   >
                     {t.detailModal.cancel}
                   </button>
@@ -516,7 +519,7 @@ function EntryDetailModalContent({
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(true)}
-                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2 text-xs font-semibold text-status-dropped transition hover:border-status-dropped/60"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-status-dropped transition hover:border-status-dropped/65"
                 >
                   {t.detailModal.deleteButton}
                 </button>
@@ -526,14 +529,14 @@ function EntryDetailModalContent({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink"
                 >
                   {t.detailModal.cancel}
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveChanges}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover"
+                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover"
                 >
                   {t.detailModal.save}
                 </button>

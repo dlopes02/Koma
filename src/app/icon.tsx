@@ -1,8 +1,8 @@
 import { ImageResponse } from 'next/og';
 
 export const size = {
-  width: 32,
-  height: 32,
+  width: 64,
+  height: 64,
 };
 export const contentType = 'image/png';
 
@@ -16,24 +16,53 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#09090D',
-          borderRadius: '8px',
-          border: '2px solid #FF4632',
-          position: 'relative',
+          backgroundColor: 'transparent',
         }}
       >
-        <span
-          style={{
-            color: '#F5F0E6',
-            fontSize: '19px',
-            fontWeight: 800,
-            letterSpacing: '-0.04em',
-            lineHeight: 1,
-            fontFamily: 'sans-serif',
-          }}
+        <svg
+          width="64"
+          height="64"
+          viewBox="0 0 40 40"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          K
-        </span>
+          <defs>
+            <linearGradient
+              id="koma-favicon-bg"
+              x1="3"
+              y1="2"
+              x2="37"
+              y2="38"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#A9394C" />
+              <stop offset="52%" stopColor="#912F40" />
+              <stop offset="100%" stopColor="#631F2B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M10 2H31L38 9V30C38 34.4183 34.4183 38 30 38H9L2 31V10C2 5.58172 5.58172 2 10 2Z"
+            fill="url(#koma-favicon-bg)"
+          />
+          <path
+            d="M10.4 3.4H30.3L36.6 9.7V29.6C36.6 33.466 33.466 36.6 29.6 36.6H9.7L3.4 30.3V10.4C3.4 6.53401 6.53401 3.4 10.4 3.4Z"
+            stroke="#FFFFFA"
+            strokeOpacity="0.26"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M9.8 12.4L11.8 10.4H15.2V29.6H9.8V12.4Z"
+            fill="#FFFFFA"
+          />
+          <path
+            d="M17 20L24.8 10.4H30.2L22.6 19.9L30.4 29.6H24.8L17 20Z"
+            fill="#FFFFFA"
+          />
+          <path
+            d="M32.8 2.6Q32.8 7.2 37.4 7.2Q32.8 7.2 32.8 11.8Q32.8 7.2 28.2 7.2Q32.8 7.2 32.8 2.6Z"
+            fill="#EAB34B"
+          />
+        </svg>
       </div>
     ),
     { ...size },

@@ -17,8 +17,10 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#09090D',
-          color: '#F5F0E6',
+          backgroundColor: '#080705',
+          backgroundImage:
+            'radial-gradient(circle at 86% 18%, rgba(145, 47, 64, 0.34), transparent 55%), radial-gradient(circle at 12% 84%, rgba(112, 38, 50, 0.28), transparent 55%)',
+          color: '#FFFFFA',
           padding: '56px 64px',
           fontFamily: 'sans-serif',
         }}
@@ -31,47 +33,101 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '12px',
-                backgroundColor: '#FF4632',
-                color: '#FFF8F5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '24px',
-                fontWeight: 800,
-              }}
+            <svg
+              width="50"
+              height="50"
+              viewBox="0 0 40 40"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              K
+              <defs>
+                <linearGradient
+                  id="koma-og-bg"
+                  x1="3"
+                  y1="2"
+                  x2="37"
+                  y2="38"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor="#A9394C" />
+                  <stop offset="52%" stopColor="#912F40" />
+                  <stop offset="100%" stopColor="#631F2B" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M10 2H31L38 9V30C38 34.4183 34.4183 38 30 38H9L2 31V10C2 5.58172 5.58172 2 10 2Z"
+                fill="url(#koma-og-bg)"
+              />
+              <path
+                d="M10.4 3.4H30.3L36.6 9.7V29.6C36.6 33.466 33.466 36.6 29.6 36.6H9.7L3.4 30.3V10.4C3.4 6.53401 6.53401 3.4 10.4 3.4Z"
+                stroke="#FFFFFA"
+                strokeOpacity="0.26"
+                strokeWidth="1"
+              />
+              <path
+                d="M9.8 12.4L11.8 10.4H15.2V29.6H9.8V12.4Z"
+                fill="#FFFFFA"
+              />
+              <path
+                d="M17 20L24.8 10.4H30.2L22.6 19.9L30.4 29.6H24.8L17 20Z"
+                fill="#FFFFFA"
+              />
+              <path
+                d="M32.8 2.6Q32.8 7.2 37.4 7.2Q32.8 7.2 32.8 11.8Q32.8 7.2 28.2 7.2Q32.8 7.2 32.8 2.6Z"
+                fill="#EAB34B"
+              />
+            </svg>
+            <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+              <span
+                style={{
+                  fontSize: '34px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.04em',
+                  color: '#FFFFFA',
+                  lineHeight: 1,
+                }}
+              >
+                KO
+              </span>
+              <span
+                style={{
+                  fontSize: '34px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.04em',
+                  color: '#DF5B72',
+                  lineHeight: 1,
+                }}
+              >
+                MA
+              </span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 12 12"
+                fill="none"
+                style={{ marginLeft: '3px', marginTop: '-4px' }}
+              >
+                <path
+                  d="M6 0.5Q6 6 11.5 6Q6 6 6 11.5Q6 6 0.5 6Q6 6 6 0.5Z"
+                  fill="#EAB34B"
+                />
+              </svg>
             </div>
-            <span
-              style={{
-                fontSize: '32px',
-                fontWeight: 800,
-                letterSpacing: '-0.03em',
-                color: '#F5F0E6',
-              }}
-            >
-              Koma
-            </span>
           </div>
 
           <div
             style={{
               padding: '8px 18px',
               borderRadius: '999px',
-              border: '1px solid rgba(255, 70, 50, 0.45)',
-              backgroundColor: '#111118',
-              color: '#FF5A45',
+              border: '1px solid rgba(145, 47, 64, 0.55)',
+              backgroundColor: '#101014',
+              color: '#DF5B72',
               fontSize: '13px',
               letterSpacing: '0.14em',
               fontWeight: 700,
             }}
           >
-            NEO-EDITORIAL CINEMA STUDIO
+            VELVET CINEMA STUDIO
           </div>
         </div>
 
@@ -88,7 +144,7 @@ export default function OpenGraphImage() {
               fontSize: '66px',
               fontWeight: 800,
               letterSpacing: '-0.035em',
-              color: '#F5F0E6',
+              color: '#FFFFFA',
               lineHeight: 1.06,
             }}
           >
@@ -97,7 +153,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: '24px',
-              color: '#A7A1B2',
+              color: '#B4B6C2',
               lineHeight: 1.35,
             }}
           >
@@ -120,12 +176,12 @@ export default function OpenGraphImage() {
               width: '100%',
               borderRadius: '999px',
               overflow: 'hidden',
-              backgroundColor: '#181823',
+              backgroundColor: '#181920',
             }}
           >
-            <div style={{ flex: 1, backgroundColor: '#FF5A45' }} />
-            <div style={{ flex: 1, backgroundColor: '#22D3EE' }} />
-            <div style={{ flex: 1, backgroundColor: '#D946EF' }} />
+            <div style={{ flex: 1, backgroundColor: '#DF5B72' }} />
+            <div style={{ flex: 1, backgroundColor: '#63B3ED' }} />
+            <div style={{ flex: 1, backgroundColor: '#C084FC' }} />
           </div>
 
           <div
@@ -134,7 +190,7 @@ export default function OpenGraphImage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '16px',
-              color: '#A7A1B2',
+              color: '#B4B6C2',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '26px' }}>
@@ -144,7 +200,7 @@ export default function OpenGraphImage() {
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#FF5A45',
+                    backgroundColor: '#DF5B72',
                   }}
                 />
                 <span>Filmes</span>
@@ -155,7 +211,7 @@ export default function OpenGraphImage() {
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#22D3EE',
+                    backgroundColor: '#63B3ED',
                   }}
                 />
                 <span>Séries</span>
@@ -166,14 +222,14 @@ export default function OpenGraphImage() {
                     width: '10px',
                     height: '10px',
                     borderRadius: '999px',
-                    backgroundColor: '#D946EF',
+                    backgroundColor: '#C084FC',
                   }}
                 />
                 <span>Anime</span>
               </div>
             </div>
 
-            <span style={{ color: '#F5F0E6', fontWeight: 700 }}>
+            <span style={{ color: '#FFFFFA', fontWeight: 700 }}>
               koma-list.vercel.app
             </span>
           </div>

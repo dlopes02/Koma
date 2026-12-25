@@ -11,6 +11,41 @@ export interface ShowcaseCardCopy {
   score: string;
 }
 
+export interface HeroSlideCopy {
+  id: 'dune' | 'severance' | 'frieren';
+  title: string;
+  formatKey: 'movie' | 'tv' | 'anime';
+  formatLabel: string;
+  year: string;
+  score: string;
+  progress: string;
+  statusLabel: string;
+  source: string;
+  synopsis: string;
+}
+
+export interface CatalogPreviewCardCopy {
+  id: string;
+  title: string;
+  formatKey: 'movie' | 'tv' | 'anime';
+  formatLabel: string;
+  year: string;
+  score: string;
+  progress: string;
+  statusKey: 'completed' | 'watching' | 'planned';
+  statusLabel: string;
+}
+
+export interface RankedPreviewCopy {
+  rank: string;
+  title: string;
+  formatKey: 'movie' | 'tv' | 'anime';
+  formatLabel: string;
+  score: string;
+  progress: string;
+  year: string;
+}
+
 export interface LandingPillarCopy {
   number: string;
   tag: string;
@@ -106,6 +141,33 @@ export interface Dictionary {
       reviewWork: string;
       reviewQuote: string;
       footerMeta: string;
+    };
+    heroShowcase: {
+      previousSlideAria: string;
+      nextSlideAria: string;
+      selectSlideAriaPrefix: string;
+      slides: readonly [HeroSlideCopy, HeroSlideCopy, HeroSlideCopy];
+    };
+    catalogSection: {
+      title: string;
+      rankingTitle: string;
+      rankingSubtitle: string;
+      tabsAria: string;
+      items: readonly [
+        CatalogPreviewCardCopy,
+        CatalogPreviewCardCopy,
+        CatalogPreviewCardCopy,
+        CatalogPreviewCardCopy,
+        CatalogPreviewCardCopy,
+        CatalogPreviewCardCopy,
+      ];
+      ranking: readonly [
+        RankedPreviewCopy,
+        RankedPreviewCopy,
+        RankedPreviewCopy,
+        RankedPreviewCopy,
+        RankedPreviewCopy,
+      ];
     };
     ticker: readonly string[];
     pillarsSection: {
@@ -246,11 +308,19 @@ export interface Dictionary {
   };
   library: {
     workspaceBadge: string;
+    sectionTitle: string;
     publicProfile: string;
     copyLink: string;
     copied: string;
     copyLinkAria: string;
     editProfile: string;
+    mobileNav: {
+      ariaLabel: string;
+      library: string;
+      search: string;
+      profile: string;
+      account: string;
+    };
     statusSectionTitle: string;
     formatSectionTitle: string;
     quickSummaryTitle: string;
@@ -429,6 +499,7 @@ export interface Dictionary {
   };
   publicProfile: {
     badge: string;
+    librarySectionTitle: string;
     editOwnLibrary: string;
     myLibrary: string;
     signIn: string;

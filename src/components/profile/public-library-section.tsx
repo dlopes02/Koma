@@ -27,6 +27,14 @@ type StatusFilter = 'all' | EntryStatus;
 type TypeFilter = 'all' | MediaType;
 type SortOption = 'updated_desc' | 'score_desc' | 'title_asc';
 
+const STATUS_DOT_CLASSES: Record<StatusFilter, string> = {
+  all: 'bg-accent-bright',
+  watching: 'bg-status-watching',
+  completed: 'bg-status-completed',
+  planned: 'bg-status-planned',
+  dropped: 'bg-status-dropped',
+};
+
 function mapSortParams(option: SortOption): {
   sort: 'updated_at' | 'score' | 'title';
   order: 'asc' | 'desc';
@@ -38,6 +46,25 @@ function mapSortParams(option: SortOption): {
     return { sort: 'title', order: 'asc' };
   }
   return { sort: 'updated_at', order: 'desc' };
+}
+
+function SelectChevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+    >
+      <path
+        d="M4.5 6.25L8 9.75l3.5-3.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function PublicLibrarySection({
@@ -266,11 +293,24 @@ export function PublicLibrarySection({
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex items-center gap-2.5 border-b border-line pb-3">
+        <span
+          aria-hidden="true"
+          className="h-5 w-1 shrink-0 rounded-full bg-accent"
+        />
+        <h2 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+          {t.publicProfile.librarySectionTitle}
+        </h2>
+        <span className="inline-flex h-6 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
+          {visibleEntries.length}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div
           role="tablist"
           aria-label={t.publicProfile.section.tabsAria}
-          className="flex flex-wrap items-center gap-1.5"
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
         >
           {statusTabs.map((tab) => {
             const active = statusFilter === tab.value;
@@ -281,18 +321,23 @@ export function PublicLibrarySection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.value)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                   active
                     ? 'bg-accent text-accent-ink shadow-xs'
-                    : 'bg-elevated/80 text-ink-secondary hover:bg-elevated hover:text-ink'
+                    : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
                 }`}
               >
+                <span
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                    active ? 'bg-accent-ink' : STATUS_DOT_CLASSES[tab.value]
+                  }`}
+                />
                 <span>{tab.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                     active
                       ? 'bg-black/20 text-accent-ink'
-                      : 'bg-surface text-ink-muted'
+                      : 'bg-elevated text-ink-muted'
                   }`}
                 >
                   {tabCount(tab.value)}
@@ -302,58 +347,66 @@ export function PublicLibrarySection({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <input
             type="search"
             value={localSearch}
             onChange={(event) => setLocalSearch(event.target.value)}
             placeholder={t.publicProfile.section.filterPlaceholder}
             aria-label={t.publicProfile.section.filterAria}
-            className="h-9 w-full rounded-xl border border-line bg-canvas px-3.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:w-48"
+            className="h-9 w-full rounded-xl border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:w-48"
           />
 
-          <select
-            aria-label={t.publicProfile.section.typeAria}
-            value={typeFilter}
-            onChange={(event) =>
-              setTypeFilter(event.target.value as TypeFilter)
-            }
-            className="h-9 rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-accent focus:outline-none"
-          >
-            {typeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div className="relative">
+              <select
+                aria-label={t.publicProfile.section.typeAria}
+                value={typeFilter}
+                onChange={(event) =>
+                  setTypeFilter(event.target.value as TypeFilter)
+                }
+                className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+              >
+                {typeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <SelectChevron />
+            </div>
 
-          <select
-            aria-label={t.publicProfile.section.sortAria}
-            value={sortOption}
-            onChange={(event) =>
-              setSortOption(event.target.value as SortOption)
-            }
-            className="h-9 rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-accent focus:outline-none"
-          >
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <div className="relative">
+              <select
+                aria-label={t.publicProfile.section.sortAria}
+                value={sortOption}
+                onChange={(event) =>
+                  setSortOption(event.target.value as SortOption)
+                }
+                className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <SelectChevron />
+            </div>
+          </div>
 
           <div
             role="group"
             aria-label={t.common.views.label}
-            className="inline-flex h-9 items-center rounded-xl border border-line bg-elevated/80 p-0.5 text-xs font-semibold"
+            className="inline-flex h-9 shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
           >
             <button
               type="button"
               aria-pressed={viewMode === 'gallery'}
               onClick={() => setViewMode('gallery')}
-              className={`h-full rounded-[9px] px-2.5 transition ${
+              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                 viewMode === 'gallery'
-                  ? 'bg-surface text-ink shadow-xs'
+                  ? 'bg-accent text-accent-ink shadow-xs'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
@@ -363,9 +416,9 @@ export function PublicLibrarySection({
               type="button"
               aria-pressed={viewMode === 'compact'}
               onClick={() => setViewMode('compact')}
-              className={`h-full rounded-[9px] px-2.5 transition ${
+              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                 viewMode === 'compact'
-                  ? 'bg-surface text-ink shadow-xs'
+                  ? 'bg-accent text-accent-ink shadow-xs'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
@@ -389,12 +442,12 @@ export function PublicLibrarySection({
           {Array.from({ length: 12 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-[2/3] animate-pulse rounded-2xl border border-line bg-surface"
+              className="aspect-[2/3] animate-pulse rounded-xl border border-line bg-surface"
             />
           ))}
         </div>
       ) : visibleEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
           <p className="font-display text-base font-bold text-ink">
             {stats.totalEntries === 0
               ? t.publicProfile.section.emptyProfileTitle

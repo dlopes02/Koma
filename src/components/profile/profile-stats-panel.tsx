@@ -88,8 +88,10 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
       aria-label={t.publicProfile.stats.sectionAria}
       className="space-y-4"
     >
+      {/* 4 Bento KPI Cards */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-accent/70" />
           <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
             {t.publicProfile.stats.totalTitles}
           </p>
@@ -101,7 +103,8 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-status-completed/70" />
           <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
             {t.publicProfile.stats.completed}
           </p>
@@ -114,7 +117,8 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-format-tv/70" />
           <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
             {t.publicProfile.stats.episodesWatched}
           </p>
@@ -126,7 +130,8 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-gold/35 bg-gold-soft p-5 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-gold/35 bg-gold-soft p-5 shadow-xs">
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
           <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
             {t.publicProfile.stats.averageScore}
           </p>
@@ -151,8 +156,9 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
         </div>
       </div>
 
+      {/* Format / Status Distribution & Score Histogram */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-6 rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-7">
+        <div className="space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-7">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-sm font-bold tracking-tight text-ink">
@@ -163,7 +169,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
               </span>
             </div>
 
-            <div className="flex h-3 w-full overflow-hidden rounded-full bg-elevated">
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-subtle">
               {stats.totalEntries > 0
                 ? typeSegments.map((segment) => {
                     const count = stats.byType[segment.key];
@@ -207,7 +213,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
               {t.publicProfile.stats.byStatusTitle}
             </h2>
 
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-elevated">
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-subtle">
               {stats.totalEntries > 0
                 ? statusSegments.map((segment) => {
                     const count = stats.byStatus[segment.key];
@@ -233,11 +239,11 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                   key={segment.key}
                   className="flex items-center justify-between rounded-xl border border-line bg-elevated/55 px-3 py-2.5 text-xs"
                 >
-                  <span className="flex items-center gap-1.5 font-medium text-ink-secondary">
+                  <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink-secondary">
                     <span
-                      className={`h-2 w-2 rounded-full ${segment.dotClass}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${segment.dotClass}`}
                     />
-                    {segment.label}
+                    <span className="truncate">{segment.label}</span>
                   </span>
                   <span className="font-mono font-bold tabular-nums text-ink">
                     {stats.byStatus[segment.key]}
@@ -248,7 +254,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-sm font-bold tracking-tight text-ink">
               {t.publicProfile.stats.scoreDistTitle}
@@ -272,6 +278,15 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                     )
                   : 5;
 
+              const barToneClass =
+                bucket.count <= 0
+                  ? 'bg-subtle'
+                  : bucket.score >= 8
+                    ? 'bg-accent group-hover:bg-accent-bright'
+                    : bucket.score >= 5
+                      ? 'bg-gold'
+                      : 'bg-slate';
+
               return (
                 <div
                   key={bucket.score}
@@ -293,13 +308,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                   </span>
                   <div className="flex h-24 w-full items-end justify-center">
                     <div
-                      className={`w-full max-w-[24px] rounded-t-lg transition-all ${
-                        bucket.count > 0
-                          ? bucket.score >= 8
-                            ? 'bg-accent group-hover:bg-accent-hover'
-                            : 'bg-gold'
-                          : 'bg-elevated'
-                      }`}
+                      className={`w-full max-w-[24px] rounded-t-md transition-all ${barToneClass}`}
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>

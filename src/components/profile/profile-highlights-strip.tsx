@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { MEDIA_TYPE_BADGE_STYLES } from '@/components/library/entry-card';
 import { EntryDetailModal } from '@/components/library/entry-detail-modal';
 import { useI18n } from '@/components/providers/preferences-provider';
 import type { MediaType, UserEntryDTO } from '@/types/media';
@@ -10,6 +9,12 @@ import type { MediaType, UserEntryDTO } from '@/types/media';
 interface ProfileHighlightsStripProps {
   highlights: UserEntryDTO[];
 }
+
+const FORMAT_DOT_CLASSES: Record<MediaType, string> = {
+  movie: 'bg-format-movie',
+  tv: 'bg-format-tv',
+  anime: 'bg-format-anime',
+};
 
 export function ProfileHighlightsStrip({
   highlights,
@@ -31,28 +36,29 @@ export function ProfileHighlightsStrip({
   return (
     <section
       aria-label={t.publicProfile.highlights.title}
-      className="rounded-3xl border border-line-strong bg-surface p-5 shadow-xs sm:p-6"
+      className="space-y-4"
     >
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-4">
-        <div className="space-y-1">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
-            {t.publicProfile.highlights.eyebrow}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-5 w-1 shrink-0 rounded-full bg-accent"
+          />
           <h2 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
             {t.publicProfile.highlights.title}
           </h2>
+          <span className="hidden rounded-lg border border-line bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-bright sm:inline-flex">
+            {t.publicProfile.highlights.eyebrow}
+          </span>
         </div>
         <p className="text-xs text-ink-secondary">
           {t.publicProfile.highlights.subtitle}
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {highlights.slice(0, 4).map((entry, index) => {
           const rank = index + 1;
-          const hasReview = Boolean(
-            entry.review && entry.review.trim().length > 0,
-          );
 
           return (
             <button
@@ -60,16 +66,16 @@ export function ProfileHighlightsStrip({
               type="button"
               onClick={() => setSelectedHighlight(entry)}
               aria-label={`${t.publicProfile.highlights.openAriaPrefix} ${entry.media.title}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-elevated/40 p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="group flex flex-col gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
             >
-              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated">
+              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition duration-300 group-hover:-translate-y-0.5 group-hover:border-accent-bright/60 group-hover:shadow-lg">
                 {entry.media.posterUrl ? (
                   <Image
                     src={entry.media.posterUrl}
                     alt={entry.media.title}
                     fill
                     sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 240px"
-                    className="object-cover transition duration-300 group-hover:scale-[1.02]"
+                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-elevated to-subtle p-4 text-center font-display text-xs font-semibold text-ink-muted">
@@ -79,48 +85,41 @@ export function ProfileHighlightsStrip({
 
                 <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
                   <span
-                    className={`inline-flex items-center rounded-lg border px-2 py-0.5 font-mono text-[11px] font-extrabold backdrop-blur-md ${
+                    className={`inline-flex h-6 items-center rounded-lg border px-2 font-mono text-[11px] font-extrabold leading-none backdrop-blur-md ${
                       rank === 1
-                        ? 'border-[#F6B73C]/55 bg-black/80 text-[#F6B73C]'
-                        : 'border-white/20 bg-black/75 text-[#F5F0E6]'
+                        ? 'border-[#EAB34B]/60 bg-black/80 text-[#EAB34B]'
+                        : 'border-[#DF5B72]/50 bg-[#912F40]/90 text-[#FFFFFA]'
                     }`}
                   >
                     #{rank}
                   </span>
 
                   {entry.score !== null ? (
-                    <span className="inline-flex items-center rounded-lg border border-[#F6B73C]/45 bg-black/80 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#F6B73C] backdrop-blur-md">
+                    <span className="inline-flex h-6 items-center rounded-lg border border-[#EAB34B]/45 bg-black/80 px-2 font-mono text-[11px] font-bold leading-none tabular-nums text-[#EAB34B] backdrop-blur-md">
                       ★ {entry.score}
                     </span>
                   ) : null}
                 </div>
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
               </div>
 
-              <div className="mt-3 flex flex-1 flex-col justify-between gap-2 px-0.5">
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[entry.media.type]}`}
-                    >
-                      {typeLabels[entry.media.type]}
-                    </span>
-                    {entry.media.releaseYear ? (
-                      <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                        {entry.media.releaseYear}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <p className="line-clamp-1 font-display text-sm font-bold text-ink group-hover:text-accent">
+              <div className="space-y-1 px-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[entry.media.type]}`}
+                  />
+                  <p className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-ink transition group-hover:text-accent-bright">
                     {entry.media.title}
                   </p>
                 </div>
 
-                {hasReview ? (
-                  <p className="line-clamp-2 border-t border-line pt-2 text-xs italic leading-relaxed text-ink-secondary">
-                    &ldquo;{entry.review?.trim()}&rdquo;
-                  </p>
-                ) : null}
+                <p className="truncate font-mono text-[11px] tabular-nums text-ink-muted">
+                  {typeLabels[entry.media.type]}
+                  {entry.media.releaseYear
+                    ? ` · ${entry.media.releaseYear}`
+                    : ''}
+                </p>
               </div>
             </button>
           );

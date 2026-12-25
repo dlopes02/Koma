@@ -143,9 +143,9 @@ export function MediaSearchBar({
   ]);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+    <section className="space-y-3.5 rounded-2xl border border-line bg-surface/90 p-3 shadow-xs sm:p-3.5">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
@@ -174,23 +174,23 @@ export function MediaSearchBar({
             onChange={(event) => handleQueryChange(event.target.value)}
             placeholder={t.library.search.placeholder}
             aria-label={t.library.search.inputAria}
-            className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-24 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+            className="h-10 w-full rounded-xl border border-line bg-canvas pl-10 pr-20 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
           />
 
           {isSearching ? (
-            <span className="pointer-events-none absolute right-3.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 text-xs font-medium text-ink-secondary">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              {t.library.search.searching}
+            <span className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 text-xs font-medium text-ink-secondary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-bright" />
+              <span className="hidden sm:inline">
+                {t.library.search.searching}
+              </span>
             </span>
           ) : query.length === 0 ? (
             <kbd
               title={t.library.search.shortcutHint}
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-lg border border-line bg-elevated/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-muted sm:inline-flex"
+              className="pointer-events-none absolute right-2.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-1 rounded-lg border border-line bg-elevated px-2 font-mono text-[10px] font-semibold text-ink-muted sm:inline-flex"
             >
-              <span>⌘K</span>
-              <span className="opacity-50">/</span>
-              <span>Ctrl K</span>
+              ⌘K
             </kbd>
           ) : null}
         </div>
@@ -198,7 +198,7 @@ export function MediaSearchBar({
         <div
           role="group"
           aria-label={t.library.search.typeGroupAria}
-          className="flex flex-wrap items-center gap-1.5"
+          className="no-scrollbar flex h-10 shrink-0 items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-1"
         >
           {searchTypeOptions.map((option) => {
             const isActive = searchType === option.value;
@@ -208,10 +208,10 @@ export function MediaSearchBar({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setSearchType(option.value)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex h-full shrink-0 items-center justify-center rounded-lg px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                   isActive
                     ? 'bg-accent text-accent-ink shadow-xs'
-                    : 'border border-line bg-elevated/70 text-ink-secondary hover:border-line-strong hover:text-ink'
+                    : 'text-ink-secondary hover:bg-elevated hover:text-ink'
                 }`}
               >
                 {option.label}
@@ -231,28 +231,28 @@ export function MediaSearchBar({
       ) : null}
 
       {hasSearched && !isSearching && !searchError && results.length === 0 ? (
-        <p className="text-xs text-ink-secondary">
+        <p className="px-1 text-xs text-ink-secondary">
           {t.library.search.noResultsPrefix} &ldquo;{query.trim()}&rdquo;
           {t.library.search.noResultsSuffix}
         </p>
       ) : null}
 
       {results.length > 0 ? (
-        <div className="space-y-3 border-t border-line pt-3.5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
+        <div className="space-y-3 border-t border-line pt-3">
+          <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
             <span className="font-mono font-medium">
               {t.library.search.unifiedResultsLabel} ({results.length})
             </span>
             <button
               type="button"
               onClick={() => handleQueryChange('')}
-              className="font-medium text-ink-secondary transition hover:text-accent"
+              className="inline-flex h-7 items-center rounded-lg px-2 text-xs font-semibold text-ink-secondary transition hover:bg-elevated hover:text-accent-bright"
             >
               {t.library.search.closeSearch}
             </button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {results.map((item) => {
               const mediaKey = buildMediaKey(
                 item.source,
@@ -265,9 +265,9 @@ export function MediaSearchBar({
               return (
                 <div
                   key={mediaKey}
-                  className="flex items-center gap-3 rounded-xl border border-line bg-canvas/90 p-3 transition hover:border-line-strong"
+                  className="flex items-center gap-3 rounded-xl border border-line bg-canvas/90 p-2.5 transition hover:border-line-strong"
                 >
-                  <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
+                  <div className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
                     {item.posterUrl ? (
                       <Image
                         src={item.posterUrl}
@@ -289,7 +289,7 @@ export function MediaSearchBar({
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
                       <span
-                        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
+                        className={`inline-flex h-5 items-center rounded border px-1.5 text-[10px] font-semibold leading-none ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
                       >
                         {typeLabels[item.type]}
                       </span>
@@ -308,7 +308,7 @@ export function MediaSearchBar({
 
                   <div className="shrink-0">
                     {isAlreadyInLibrary ? (
-                      <span className="inline-flex items-center rounded-lg border border-status-completed/35 bg-status-completed-soft px-2.5 py-1.5 text-[11px] font-semibold text-status-completed">
+                      <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-status-completed/35 bg-status-completed-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-status-completed">
                         {t.library.search.saved}
                       </span>
                     ) : (
@@ -316,7 +316,7 @@ export function MediaSearchBar({
                         type="button"
                         disabled={isAdding}
                         onClick={() => void onAddMedia(item)}
-                        className="inline-flex items-center rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-accent px-3 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isAdding
                           ? t.library.search.saving
