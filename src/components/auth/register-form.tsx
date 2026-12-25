@@ -9,6 +9,7 @@ import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
 import { AuthVisualPanel } from './auth-visual-panel';
+import { GoogleAuthButton } from './google-auth-button';
 import { PasswordInput } from './password-input';
 import {
   isTurnstileClientEnabled,
@@ -41,9 +42,13 @@ function extractAuthClientErrorMessage(
 
 interface RegisterFormProps {
   showcaseMedia?: ShowcaseMediaMap;
+  googleAuthEnabled?: boolean;
 }
 
-export function RegisterForm({ showcaseMedia }: RegisterFormProps) {
+export function RegisterForm({
+  showcaseMedia,
+  googleAuthEnabled = false,
+}: RegisterFormProps) {
   const router = useRouter();
   const { t } = useI18n();
   const [name, setName] = useState('');
@@ -151,6 +156,13 @@ export function RegisterForm({ showcaseMedia }: RegisterFormProps) {
               {t.auth.register.subtitle}
             </p>
           </div>
+
+          {googleAuthEnabled ? (
+            <GoogleAuthButton
+              disabled={isSubmitting}
+              onError={setErrorMessage}
+            />
+          ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">

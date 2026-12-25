@@ -75,6 +75,7 @@ interface LibraryWorkspaceProps {
     avatarUrl: string | null;
     bio: string | null;
   };
+  hasPassword?: boolean;
   initialEntries: UserEntryDTO[];
   initialNextCursor: string | null;
   initialStatusCounts: Record<StatusFilter, number>;
@@ -258,6 +259,7 @@ function ToolbarSelectChevron() {
 
 export function LibraryWorkspace({
   user,
+  hasPassword = true,
   initialEntries,
   initialNextCursor,
   initialStatusCounts,
@@ -1367,6 +1369,7 @@ export function LibraryWorkspace({
                 <img
                   src={profileUser.avatarUrl}
                   alt={profileUser.name}
+                  referrerPolicy="no-referrer"
                   onError={() => setFailedAvatarUrl(profileUser.avatarUrl)}
                   className="h-7 w-7 shrink-0 rounded-lg object-cover"
                 />
@@ -1423,6 +1426,7 @@ export function LibraryWorkspace({
                     <img
                       src={profileUser.avatarUrl}
                       alt={profileUser.name}
+                      referrerPolicy="no-referrer"
                       onError={() => setFailedAvatarUrl(profileUser.avatarUrl)}
                       className="h-10 w-10 shrink-0 rounded-xl border border-line-strong object-cover"
                     />
@@ -2040,6 +2044,7 @@ export function LibraryWorkspace({
       <ProfileSettingsModal
         isOpen={isProfileModalOpen}
         user={profileUser}
+        hasPassword={hasPassword}
         onClose={() => setIsProfileModalOpen(false)}
         onUpdated={handleProfileUpdated}
       />

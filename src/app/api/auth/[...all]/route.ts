@@ -16,6 +16,7 @@ const handler = toNextJsHandler(auth);
 
 const RATE_LIMITED_AUTH_ACTIONS = new Set([
   '/api/auth/sign-in/email',
+  '/api/auth/sign-in/social',
   '/api/auth/sign-up/email',
   '/api/auth/request-password-reset',
   '/api/auth/forget-password',

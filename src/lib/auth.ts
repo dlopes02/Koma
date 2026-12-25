@@ -2,16 +2,51 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
-import { sql } from 'drizzle-orm';
+import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import { db } from '@/db';
 import { accounts, sessions, users, verifications } from '@/db/schema';
+import {
+  buildUsernameBase,
+  resolveAvailableUsername,
+  USERNAME_REGEX,
+} from '@/lib/auth/username';
 import { sendPasswordResetEmail } from '@/lib/email/resend';
 
-const USERNAME_MIN_LENGTH = 3;
-const USERNAME_MAX_LENGTH = 30;
-const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
+export function isGoogleAuthConfigured(): boolean {
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  );
+}
+
+function buildSocialProviders() {
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+  if (!googleClientId || !googleClientSecret) {
+    return undefined;
+  }
+
+  return {
+    google: {
+      clientId: googleClientId,
+      clientSecret: googleClientSecret,
+      prompt: 'select_account' as const,
+    },
+  };
+}
+
+async function isUsernameTaken(candidate: string): Promise<boolean> {
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(sql`lower(${users.username}) = lower(${candidate})`)
+    .limit(1);
+
+  return existing.length > 0;
+}
 
 function normalizeOrigin(rawValue: string | undefined): string | null {
   const trimmed = rawValue?.trim();
@@ -99,6 +134,16 @@ export const auth = betterAuth({
       }
     },
   },
+  socialProviders: buildSocialProviders(),
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ['google'],
+      // Manual email/password sign-up does not run an email-verification flow,
+      // so allow trusted Google sign-ins with the same verified email to link.
+      requireLocalEmailVerified: false,
+    },
+  },
   user: {
     fields: {
       image: 'avatarUrl',
@@ -109,7 +154,7 @@ export const auth = betterAuth({
     additionalFields: {
       username: {
         type: 'string',
-        required: true,
+        required: false,
         unique: true,
         input: true,
       },
@@ -130,36 +175,43 @@ export const auth = betterAuth({
       create: {
         before: async (user) => {
           const rawUsername =
-            typeof user.username === 'string' ? user.username : '';
-          const username = rawUsername.trim();
+            typeof user.username === 'string' ? user.username.trim() : '';
 
-          if (
-            username.length < USERNAME_MIN_LENGTH ||
-            username.length > USERNAME_MAX_LENGTH ||
-            !USERNAME_REGEX.test(username)
-          ) {
-            throw new APIError('BAD_REQUEST', {
-              message:
-                'O username deve ter entre 3 e 30 caracteres e conter apenas letras, números, "_" ou "-".',
-            });
+          if (rawUsername.length > 0) {
+            if (!USERNAME_REGEX.test(rawUsername)) {
+              throw new APIError('BAD_REQUEST', {
+                message:
+                  'O username deve ter entre 3 e 30 caracteres e conter apenas letras, números, "_" ou "-".',
+              });
+            }
+
+            if (await isUsernameTaken(rawUsername)) {
+              throw new APIError('CONFLICT', {
+                message: 'Este username já está em uso.',
+              });
+            }
+
+            return {
+              data: {
+                ...user,
+                username: rawUsername,
+              },
+            };
           }
 
-          const existing = await db
-            .select({ id: users.id })
-            .from(users)
-            .where(sql`lower(${users.username}) = lower(${username})`)
-            .limit(1);
-
-          if (existing.length > 0) {
-            throw new APIError('CONFLICT', {
-              message: 'Este username já está em uso.',
-            });
-          }
+          const baseUsername = buildUsernameBase({
+            email: typeof user.email === 'string' ? user.email : null,
+            name: typeof user.name === 'string' ? user.name : null,
+          });
+          const generatedUsername = await resolveAvailableUsername(
+            baseUsername,
+            isUsernameTaken,
+          );
 
           return {
             data: {
               ...user,
-              username,
+              username: generatedUsername,
             },
           };
         },
@@ -216,6 +268,33 @@ const getCachedRequestSession = cache(async (): Promise<AuthSession | null> => {
     return null;
   }
 });
+
+export async function userHasCredentialPassword(
+  userId: string,
+): Promise<boolean> {
+  const trimmedId = userId.trim();
+  if (!trimmedId) {
+    return false;
+  }
+
+  try {
+    const rows = await db
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(
+        and(
+          eq(accounts.userId, trimmedId),
+          eq(accounts.providerId, 'credential'),
+          isNotNull(accounts.password),
+        ),
+      )
+      .limit(1);
+
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 export async function getSessionFromHeaders(
   headersList?: Headers,

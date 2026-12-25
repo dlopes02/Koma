@@ -18,6 +18,7 @@ export interface EditableUserProfile {
 interface ProfileSettingsModalProps {
   isOpen: boolean;
   user: EditableUserProfile;
+  hasPassword?: boolean;
   onClose: () => void;
   onUpdated: (updated: EditableUserProfile) => void;
 }
@@ -71,12 +72,14 @@ function extractFilenameFromDisposition(
 
 interface ProfileSettingsModalContentProps {
   user: EditableUserProfile;
+  hasPassword: boolean;
   onClose: () => void;
   onUpdated: (updated: EditableUserProfile) => void;
 }
 
 function ProfileSettingsModalContent({
   user,
+  hasPassword,
   onClose,
   onUpdated,
 }: ProfileSettingsModalContentProps) {
@@ -103,6 +106,7 @@ function ProfileSettingsModalContent({
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   const [deletePassword, setDeletePassword] = useState('');
+  const [deleteUsernameConfirm, setDeleteUsernameConfirm] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -281,25 +285,52 @@ function ProfileSettingsModalContent({
     event.preventDefault();
     setDeleteError(null);
 
-    if (!deletePassword) {
-      setDeleteError(t.profileModal.security.deletePasswordRequired);
-      return;
+    if (hasPassword) {
+      if (!deletePassword) {
+        setDeleteError(t.profileModal.security.deletePasswordRequired);
+        return;
+      }
+    } else {
+      const normalizedConfirm = deleteUsernameConfirm
+        .trim()
+        .replace(/^@/, '')
+        .toLowerCase();
+      if (normalizedConfirm !== user.username.toLowerCase()) {
+        setDeleteError(t.profileModal.security.deleteUsernameMismatch);
+        return;
+      }
     }
 
     setIsDeletingAccount(true);
     try {
-      const result = await authClient.deleteUser({
-        password: deletePassword,
-      });
+      const result = hasPassword
+        ? await authClient.deleteUser({
+            password: deletePassword,
+          })
+        : await authClient.deleteUser();
 
       if (result.error) {
+        const rawCode =
+          'code' in result.error && typeof result.error.code === 'string'
+            ? result.error.code
+            : '';
         const nested = (
-          result.error as { error?: { message?: string } }
+          result.error as { error?: { message?: string; code?: string } }
         ).error;
+        const errorCode = rawCode || nested?.code || '';
+        const rawMessage = result.error.message || nested?.message || '';
+
+        if (
+          !hasPassword &&
+          (errorCode === 'SESSION_EXPIRED' ||
+            /fresh|session expired/i.test(rawMessage))
+        ) {
+          setDeleteError(t.profileModal.security.deleteSessionExpiredError);
+          return;
+        }
+
         setDeleteError(
-          result.error.message ||
-            nested?.message ||
-            t.profileModal.security.deleteAccountFailed,
+          rawMessage || t.profileModal.security.deleteAccountFailed,
         );
         return;
       }
@@ -455,6 +486,7 @@ function ProfileSettingsModalContent({
                   <img
                     src={trimmedAvatarUrl}
                     alt={trimmedName || user.name}
+                    referrerPolicy="no-referrer"
                     onError={() => setFailedPreviewUrl(trimmedAvatarUrl)}
                     className="h-16 w-16 shrink-0 rounded-2xl border border-line-strong object-cover"
                   />
@@ -638,118 +670,159 @@ function ProfileSettingsModalContent({
             aria-labelledby="settings-tab-security"
             className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6"
           >
-            <form
-              onSubmit={(event) => void handleChangePassword(event)}
-              className="space-y-4 rounded-2xl border border-line bg-elevated/40 p-4"
-            >
-              <div className="space-y-1">
-                <h3 className="font-display text-sm font-bold text-ink">
-                  {t.profileModal.security.changePasswordTitle}
-                </h3>
-                <p className="text-xs leading-relaxed text-ink-secondary">
-                  {t.profileModal.security.changePasswordSubtitle}
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="security-current-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.security.currentPasswordLabel}
-                </label>
-                <PasswordInput
-                  id="security-current-password"
-                  autoComplete="current-password"
-                  required
-                  disabled={isUpdatingPassword}
-                  value={currentPassword}
-                  onChange={(value) => {
-                    setCurrentPassword(value);
-                    setPasswordError(null);
-                    setPasswordSuccess(null);
-                  }}
-                  placeholder={t.profileModal.security.currentPasswordPlaceholder}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="security-new-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.security.newPasswordLabel}
-                </label>
-                <PasswordInput
-                  id="security-new-password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  showStrength
-                  disabled={isUpdatingPassword}
-                  value={newPassword}
-                  onChange={(value) => {
-                    setNewPassword(value);
-                    setPasswordError(null);
-                    setPasswordSuccess(null);
-                  }}
-                  placeholder={t.profileModal.security.newPasswordPlaceholder}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="security-confirm-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.security.confirmPasswordLabel}
-                </label>
-                <PasswordInput
-                  id="security-confirm-password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  disabled={isUpdatingPassword}
-                  value={confirmPassword}
-                  onChange={(value) => {
-                    setConfirmPassword(value);
-                    setPasswordError(null);
-                    setPasswordSuccess(null);
-                  }}
-                  placeholder={t.profileModal.security.confirmPasswordPlaceholder}
-                />
-              </div>
-
-              {passwordError ? (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
-                >
-                  {passwordError}
+            {hasPassword ? (
+              <form
+                onSubmit={(event) => void handleChangePassword(event)}
+                className="space-y-4 rounded-2xl border border-line bg-elevated/40 p-4"
+              >
+                <div className="space-y-1">
+                  <h3 className="font-display text-sm font-bold text-ink">
+                    {t.profileModal.security.changePasswordTitle}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    {t.profileModal.security.changePasswordSubtitle}
+                  </p>
                 </div>
-              ) : null}
 
-              {passwordSuccess ? (
-                <div
-                  role="status"
-                  className="rounded-xl border border-status-completed/35 bg-status-completed-soft px-3.5 py-2.5 text-xs font-medium text-status-completed"
-                >
-                  {passwordSuccess}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="security-current-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.security.currentPasswordLabel}
+                  </label>
+                  <PasswordInput
+                    id="security-current-password"
+                    autoComplete="current-password"
+                    required
+                    disabled={isUpdatingPassword}
+                    value={currentPassword}
+                    onChange={(value) => {
+                      setCurrentPassword(value);
+                      setPasswordError(null);
+                      setPasswordSuccess(null);
+                    }}
+                    placeholder={
+                      t.profileModal.security.currentPasswordPlaceholder
+                    }
+                  />
                 </div>
-              ) : null}
 
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={isUpdatingPassword}
-                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
-                >
-                  {isUpdatingPassword
-                    ? t.profileModal.security.updatingPassword
-                    : t.profileModal.security.updatePasswordButton}
-                </button>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="security-new-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.security.newPasswordLabel}
+                  </label>
+                  <PasswordInput
+                    id="security-new-password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    showStrength
+                    disabled={isUpdatingPassword}
+                    value={newPassword}
+                    onChange={(value) => {
+                      setNewPassword(value);
+                      setPasswordError(null);
+                      setPasswordSuccess(null);
+                    }}
+                    placeholder={t.profileModal.security.newPasswordPlaceholder}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="security-confirm-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.security.confirmPasswordLabel}
+                  </label>
+                  <PasswordInput
+                    id="security-confirm-password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    disabled={isUpdatingPassword}
+                    value={confirmPassword}
+                    onChange={(value) => {
+                      setConfirmPassword(value);
+                      setPasswordError(null);
+                      setPasswordSuccess(null);
+                    }}
+                    placeholder={
+                      t.profileModal.security.confirmPasswordPlaceholder
+                    }
+                  />
+                </div>
+
+                {passwordError ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                  >
+                    {passwordError}
+                  </div>
+                ) : null}
+
+                {passwordSuccess ? (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-status-completed/35 bg-status-completed-soft px-3.5 py-2.5 text-xs font-medium text-status-completed"
+                  >
+                    {passwordSuccess}
+                  </div>
+                ) : null}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={isUpdatingPassword}
+                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                  >
+                    {isUpdatingPassword
+                      ? t.profileModal.security.updatingPassword
+                      : t.profileModal.security.updatePasswordButton}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-start gap-3.5 rounded-2xl border border-line bg-elevated/45 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface shadow-xs">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.996 11.996 0 0 0 0 10.76l3.98-3.09z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                    />
+                  </svg>
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="font-display text-sm font-bold text-ink">
+                    {t.profileModal.security.googleManagedTitle}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    {t.profileModal.security.googleManagedDescription}
+                  </p>
+                </div>
               </div>
-            </form>
+            )}
 
             <form
               onSubmit={(event) => void handleDeleteAccount(event)}
@@ -764,26 +837,61 @@ function ProfileSettingsModalContent({
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="security-delete-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.security.deletePasswordLabel}
-                </label>
-                <PasswordInput
-                  id="security-delete-password"
-                  autoComplete="current-password"
-                  required
-                  disabled={isDeletingAccount}
-                  value={deletePassword}
-                  onChange={(value) => {
-                    setDeletePassword(value);
-                    setDeleteError(null);
-                  }}
-                  placeholder={t.profileModal.security.deletePasswordPlaceholder}
-                />
-              </div>
+              {hasPassword ? (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="security-delete-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.security.deletePasswordLabel}
+                  </label>
+                  <PasswordInput
+                    id="security-delete-password"
+                    autoComplete="current-password"
+                    required
+                    disabled={isDeletingAccount}
+                    value={deletePassword}
+                    onChange={(value) => {
+                      setDeletePassword(value);
+                      setDeleteError(null);
+                    }}
+                    placeholder={
+                      t.profileModal.security.deletePasswordPlaceholder
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="security-delete-username"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.security.deleteUsernameLabel}
+                  </label>
+                  <input
+                    id="security-delete-username"
+                    type="text"
+                    required
+                    disabled={isDeletingAccount}
+                    value={deleteUsernameConfirm}
+                    onChange={(event) => {
+                      setDeleteUsernameConfirm(event.target.value);
+                      setDeleteError(null);
+                    }}
+                    placeholder={
+                      t.profileModal.security.deleteUsernamePlaceholder
+                    }
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-status-dropped focus:outline-none disabled:opacity-60"
+                  />
+                  <p className="text-[11px] leading-relaxed text-ink-muted">
+                    {t.profileModal.security.deleteUsernameHintPrefix}{' '}
+                    <span className="font-mono font-semibold text-ink">
+                      @{user.username}
+                    </span>{' '}
+                    {t.profileModal.security.deleteUsernameHintSuffix}
+                  </p>
+                </div>
+              )}
 
               {deleteError ? (
                 <div
@@ -923,6 +1031,7 @@ function ProfileSettingsModalContent({
 export function ProfileSettingsModal({
   isOpen,
   user,
+  hasPassword = true,
   onClose,
   onUpdated,
 }: ProfileSettingsModalProps) {
@@ -932,8 +1041,9 @@ export function ProfileSettingsModal({
 
   return (
     <ProfileSettingsModalContent
-      key={`${user.name}:${user.avatarUrl ?? ''}:${user.bio ?? ''}`}
+      key={`${user.name}:${user.avatarUrl ?? ''}:${user.bio ?? ''}:${String(hasPassword)}`}
       user={user}
+      hasPassword={hasPassword}
       onClose={onClose}
       onUpdated={onUpdated}
     />

@@ -120,6 +120,7 @@ export function PublicProfileHeader({
                 <img
                   src={profile.avatarUrl}
                   alt={profile.name}
+                  referrerPolicy="no-referrer"
                   onError={() => setFailedAvatarUrl(profile.avatarUrl)}
                   className="h-20 w-20 shrink-0 rounded-2xl border-2 border-accent/50 object-cover shadow-lg sm:h-24 sm:w-24"
                 />

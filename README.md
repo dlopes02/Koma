@@ -20,7 +20,7 @@
   - **Perfil (`PATCH /api/profile`):** Edição de nome, URL de avatar (`http:`/`https:`) e biografia curta (`bio` até 160 caracteres) com pré-visualização ao vivo e zero exposição de `email`.
   - **Segurança:** Alteração de palavra-passe (com revogação automática de outras sessões) e **Eliminação Definitiva de Conta** protegida por confirmação de palavra-passe.
   - **Dados & Exportação (`GET /api/entries/export`):** Download direto em **JSON** e **CSV RFC 4180 (UTF-8 BOM)** com neutralização de *CSV Formula Injection* (`=`, `+`, `-`, `@`, `\t`, `\r`).
-- **Ciclo Completo de Autenticação & Proteção de Produção:** Recuperação de palavra-passe (`/forgot-password` e `/reset-password`) com envio transacional HTML/plain-text via **Resend** (`fetch` nativo, opcional com fallback em dev), input com botão Mostrar/Ocultar e medidor de força de 4 segmentos, **Cloudflare Turnstile CAPTCHA** opcional (adaptativo Dark/Light e PT/EN), *sliding-window rate limiting* por rota/IP/utilizador (`429 TOO_MANY_REQUESTS`), *security headers* HTTP globais e *health check* (`GET /api/health`).
+- **Ciclo Completo de Autenticação & Proteção de Produção:** Login/registo por email e palavra-passe e opção **Continuar com Google (OAuth)** opcional com geração automática de `username` único e *account linking* seguro para emails correspondentes; recuperação de palavra-passe (`/forgot-password` e `/reset-password`) com envio transacional HTML/plain-text via **Resend** (`fetch` nativo, opcional com fallback em dev), input com botão Mostrar/Ocultar e medidor de força de 4 segmentos, **Cloudflare Turnstile CAPTCHA** opcional (adaptativo Dark/Light e PT/EN), *sliding-window rate limiting* por rota/IP/utilizador (`429 TOO_MANY_REQUESTS`), *security headers* HTTP globais e *health check* (`GET /api/health`).
 - **Perfis Públicos (`/u/[username]`) com Bio & Destaques Top 4:** Cabeçalho editorial com biografia, faixa curada **Destaques / Top Highlights** (top 4 obras com `score >= 8`), KPIs SQL, histograma `1–10`, guarda de concorrência em paginação (`AbortController`), favicon (`src/app/icon.tsx`), Apple Touch Icon (`src/app/apple-icon.tsx`), cartões OpenGraph `1200x630`, `robots.txt`, `sitemap.xml` e páginas legais bilingues (`/privacy` e `/terms`).
 
 ---
@@ -34,7 +34,7 @@
 | **Estilização & UI** | Tailwind CSS `4` (tokens semânticos Dark/Light), `Bricolage Grotesque` + `Geist`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
 | **Internacionalização** | Sistema `PT / EN` tipado estrito (`PreferencesProvider` + `useI18n` hydration-safe) |
 | **Base de Dados & ORM** | PostgreSQL (compatível com Neon / Supabase), Drizzle ORM + `drizzle-kit`, `postgres.js` |
-| **Autenticação & Segurança** | Better Auth (login, registo, reset/change password, delete account), Rate Limiter *sliding-window*, Cloudflare Turnstile opcional, Resend opcional |
+| **Autenticação & Segurança** | Better Auth (email/password, Google OAuth opcional com account linking, reset/change password, delete account), Rate Limiter *sliding-window*, Cloudflare Turnstile opcional, Resend opcional |
 | **Testes** | Vitest (testes unitários determinísticos de adaptadores, segurança, email, exportação, validações, serviços e rotas) |
 
 ---
@@ -105,9 +105,13 @@ RESEND_API_KEY=""
 EMAIL_FROM="Koma <noreply@koma-list.vercel.app>"
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=""
 TURNSTILE_SECRET_KEY=""
+
+# Opcional — Google OAuth (degradação graciosa automática se omitido)
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
 ```
 
-> A API GraphQL do **AniList** é pública e não requer chave. **Resend** e **Cloudflare Turnstile** são 100% opcionais: sem essas variáveis, o widget CAPTCHA fica invisível e os links de recuperação de palavra-passe são registados na consola local em desenvolvimento.
+> A API GraphQL do **AniList** é pública e não requer chave. **Resend**, **Cloudflare Turnstile** e **Google OAuth** (`GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`) são 100% opcionais: sem essas variáveis, o botão Google e o widget CAPTCHA ficam ocultos e os links de recuperação de palavra-passe são registados na consola local em desenvolvimento. Quando o Google OAuth está ativo, utilizadores novos recebem automaticamente um `username` único normalizado e contas existentes com o mesmo email podem ligar-se via *account linking* confiável (`trustedProviders: ['google']`).
 
 ---
 

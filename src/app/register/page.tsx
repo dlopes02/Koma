@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { RegisterForm } from '@/components/auth/register-form';
-import { getSessionFromHeaders } from '@/lib/auth';
+import { getSessionFromHeaders, isGoogleAuthConfigured } from '@/lib/auth';
 import {
   getShowcaseMedia,
   type ShowcaseMediaMap,
@@ -22,22 +22,33 @@ function AuthSplitSkeleton() {
 
 async function GuestOnlyRegister({
   showcaseMedia,
+  googleAuthEnabled,
 }: {
   showcaseMedia: ShowcaseMediaMap;
+  googleAuthEnabled: boolean;
 }) {
   const session = await getSessionFromHeaders();
   if (session) {
     redirect('/library');
   }
-  return <RegisterForm showcaseMedia={showcaseMedia} />;
+  return (
+    <RegisterForm
+      showcaseMedia={showcaseMedia}
+      googleAuthEnabled={googleAuthEnabled}
+    />
+  );
 }
 
 export default async function RegisterPage() {
   const showcaseMedia = await getShowcaseMedia();
+  const googleAuthEnabled = isGoogleAuthConfigured();
 
   return (
     <Suspense fallback={<AuthSplitSkeleton />}>
-      <GuestOnlyRegister showcaseMedia={showcaseMedia} />
+      <GuestOnlyRegister
+        showcaseMedia={showcaseMedia}
+        googleAuthEnabled={googleAuthEnabled}
+      />
     </Suspense>
   );
 }

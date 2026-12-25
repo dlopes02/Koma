@@ -383,6 +383,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
         loadError:
           'Não foi possível carregar o widget de verificação anti-bot.',
       },
+      google: {
+        continueButton: 'Continuar com Google',
+        redirecting: 'A redirecionar para a Google…',
+        divider: 'ou com email',
+        genericError:
+          'Não foi possível autenticar com a Google. Tenta novamente.',
+      },
       legal: {
         agreementPrefix: 'Ao continuar, aceitas os',
         termsLink: 'Termos de Utilização',
@@ -673,6 +680,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
           'Introduz a tua palavra-passe atual para confirmar a eliminação da conta.',
         deleteAccountFailed:
           'Não foi possível eliminar a conta. Confirma se a palavra-passe está correta.',
+        googleManagedTitle: 'Acesso gerido pela Google',
+        googleManagedDescription:
+          'Esta conta inicia sessão via Google OAuth e não usa palavra-passe local no Koma. A segurança de acesso é gerida diretamente na tua conta Google.',
+        deleteUsernameLabel: 'Confirma o teu username público',
+        deleteUsernameHintPrefix: 'Escreve',
+        deleteUsernameHintSuffix: 'para confirmar a eliminação permanente.',
+        deleteUsernamePlaceholder: 'ex: username ou @username',
+        deleteUsernameMismatch:
+          'O username introduzido não coincide com a tua conta.',
+        deleteSessionExpiredError:
+          'A tua sessão já não é recente. Termina sessão e volta a entrar com a Google antes de eliminar a conta.',
       },
       dataTab: {
         title: 'Propriedade & Portabilidade de Dados',
@@ -1218,6 +1236,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
           'Please complete the security check before submitting.',
         loadError: 'Could not load the anti-bot verification widget.',
       },
+      google: {
+        continueButton: 'Continue with Google',
+        redirecting: 'Redirecting to Google…',
+        divider: 'or with email',
+        genericError: 'Unable to sign in with Google. Please try again.',
+      },
       legal: {
         agreementPrefix: 'By continuing, you agree to the',
         termsLink: 'Terms of Use',
@@ -1507,6 +1531,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
           'Enter your current password to confirm account deletion.',
         deleteAccountFailed:
           'Could not delete account. Verify that your password is correct.',
+        googleManagedTitle: 'Access managed by Google',
+        googleManagedDescription:
+          'This account signs in with Google OAuth and has no local Koma password. Sign-in security is managed directly by your Google account.',
+        deleteUsernameLabel: 'Confirm your public username',
+        deleteUsernameHintPrefix: 'Type',
+        deleteUsernameHintSuffix: 'to confirm permanent deletion.',
+        deleteUsernamePlaceholder: 'e.g. username or @username',
+        deleteUsernameMismatch:
+          'The username entered does not match your account.',
+        deleteSessionExpiredError:
+          'Your session is no longer fresh. Sign out and sign in again with Google before deleting your account.',
       },
       dataTab: {
         title: 'Data Ownership & Portability',

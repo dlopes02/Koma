@@ -13,7 +13,7 @@
 - **Database:** PostgreSQL (Neon or Supabase compatible, pooled connections)
 - **ORM & Migrations:** Drizzle ORM + `drizzle-kit` + `postgres` (`postgres.js`)
 - **Validation:** Zod v4
-- **Authentication & Security:** Better Auth (email/password + `username`, password reset via Resend `fetch`, password change, account deletion), sliding-window rate limiter, optional Cloudflare Turnstile CAPTCHA, global HTTP security headers
+- **Authentication & Security:** Better Auth (email/password + optional Google OAuth with auto-generated unique `username` & trusted account linking, password reset via Resend `fetch`, password change, password/username account deletion), sliding-window rate limiter, optional Cloudflare Turnstile CAPTCHA, global HTTP security headers
 - **Testing:** Vitest
 
 ## 3. Architectural Principles
@@ -119,7 +119,7 @@
 
 - `GET /api/health` — Database connectivity probe (`SELECT 1`) returning `{ status: 'ok', database: 'connected', latencyMs, timestamp }` (`200`) or sanitized `503 degraded` with `Cache-Control: no-store`.
 - `GET /api/search` — Parallel TMDB + AniList unified search with deduplication and `search` sliding-window rate limiting (`45/min` per IP).
-- `GET|POST /api/auth/[...all]` — Better Auth handlers (sign-up, sign-in, sign-out, session, `request-password-reset`, `reset-password`, `change-password`, `delete-user`) wrapped with `auth` rate limiting (`15/15m` per IP on sensitive actions) and optional Cloudflare Turnstile verification (`x-turnstile-token`).
+- `GET|POST /api/auth/[...all]` — Better Auth handlers (sign-up, sign-in, optional Google OAuth `/sign-in/social` + `/callback/google` with automatic unique `username` generation and trusted account linking via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, sign-out, session, `request-password-reset`, `reset-password`, `change-password`, `delete-user`) wrapped with `auth` rate limiting (`15/15m` per IP on sensitive actions including `/sign-in/social`) and optional Cloudflare Turnstile verification (`x-turnstile-token` on email/password actions only).
 - `GET /api/entries` — Authenticated library listing with status/type filters, sorting, and deterministic cursor pagination.
 - `GET /api/entries/export` — Authenticated data portability export (`?format=json|csv`, `10/5m` rate limit) omitting PII (`email`, `userId`) and neutralizing CSV Formula Injection (`=`, `+`, `-`, `@`, `\t`, `\r`) with UTF-8 BOM.
 - `POST /api/entries` — Authenticated entry creation (`60/min` `mutations` rate limit) with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.

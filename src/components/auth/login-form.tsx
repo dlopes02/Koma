@@ -2,18 +2,34 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import {
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
 import { AuthVisualPanel } from './auth-visual-panel';
+import { GoogleAuthButton } from './google-auth-button';
 import { PasswordInput } from './password-input';
 import {
   isTurnstileClientEnabled,
   TurnstileWidget,
 } from './turnstile-widget';
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function readOAuthErrorQueryFlag(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  return new URLSearchParams(window.location.search).get('oauth_error') === '1';
+}
 
 function extractAuthClientErrorMessage(
   error: { message?: string | undefined } & Record<string, unknown>,
@@ -39,9 +55,13 @@ function extractAuthClientErrorMessage(
 
 interface LoginFormProps {
   showcaseMedia?: ShowcaseMediaMap;
+  googleAuthEnabled?: boolean;
 }
 
-export function LoginForm({ showcaseMedia }: LoginFormProps) {
+export function LoginForm({
+  showcaseMedia,
+  googleAuthEnabled = false,
+}: LoginFormProps) {
   const router = useRouter();
   const { t } = useI18n();
   const [email, setEmail] = useState('');
@@ -49,11 +69,25 @@ export function LoginForm({ showcaseMedia }: LoginFormProps) {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [oauthErrorDismissed, setOauthErrorDismissed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const hasOAuthQueryError = useSyncExternalStore(
+    subscribeNoop,
+    readOAuthErrorQueryFlag,
+    () => false,
+  );
+
+  const displayedError =
+    errorMessage ??
+    (hasOAuthQueryError && !oauthErrorDismissed
+      ? t.auth.google.genericError
+      : null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    setOauthErrorDismissed(true);
 
     if (isTurnstileClientEnabled() && !turnstileToken) {
       setErrorMessage(t.auth.turnstile.requiredError);
@@ -132,6 +166,16 @@ export function LoginForm({ showcaseMedia }: LoginFormProps) {
             </p>
           </div>
 
+          {googleAuthEnabled ? (
+            <GoogleAuthButton
+              disabled={isSubmitting}
+              onError={(message) => {
+                setOauthErrorDismissed(true);
+                setErrorMessage(message);
+              }}
+            />
+          ) : null}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
@@ -184,12 +228,12 @@ export function LoginForm({ showcaseMedia }: LoginFormProps) {
               resetKey={turnstileResetKey}
             />
 
-            {errorMessage ? (
+            {displayedError ? (
               <div
                 role="alert"
                 className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
               >
-                {errorMessage}
+                {displayedError}
               </div>
             ) : null}
 

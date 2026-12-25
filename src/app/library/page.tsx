@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { LibraryWorkspace } from '@/components/library/library-workspace';
-import { getSessionFromHeaders } from '@/lib/auth';
+import { getSessionFromHeaders, userHasCredentialPassword } from '@/lib/auth';
 import { listUserEntries } from '@/lib/entries/entries.service';
 import { getUserProfileStats } from '@/lib/users/profile.service';
 import type { EntryStatus, MediaType } from '@/types/media';
@@ -40,13 +40,14 @@ async function AuthenticatedLibrary() {
     redirect('/login');
   }
 
-  const [initialData, stats] = await Promise.all([
+  const [initialData, stats, hasPassword] = await Promise.all([
     listUserEntries(session.user.id, {
       sort: 'updated_at',
       order: 'desc',
       limit: 60,
     }),
     getUserProfileStats(session.user.id),
+    userHasCredentialPassword(session.user.id),
   ]);
 
   const initialStatusCounts: Record<'all' | EntryStatus, number> = {
@@ -71,6 +72,7 @@ async function AuthenticatedLibrary() {
         avatarUrl: session.user.avatarUrl,
         bio: session.user.bio,
       }}
+      hasPassword={hasPassword}
       initialEntries={initialData.items}
       initialNextCursor={initialData.nextCursor}
       initialStatusCounts={initialStatusCounts}

@@ -223,6 +223,12 @@ export interface Dictionary {
       requiredError: string;
       loadError: string;
     };
+    google: {
+      continueButton: string;
+      redirecting: string;
+      divider: string;
+      genericError: string;
+    };
     legal: {
       agreementPrefix: string;
       termsLink: string;
@@ -481,6 +487,14 @@ export interface Dictionary {
       deletingAccount: string;
       deletePasswordRequired: string;
       deleteAccountFailed: string;
+      googleManagedTitle: string;
+      googleManagedDescription: string;
+      deleteUsernameLabel: string;
+      deleteUsernameHintPrefix: string;
+      deleteUsernameHintSuffix: string;
+      deleteUsernamePlaceholder: string;
+      deleteUsernameMismatch: string;
+      deleteSessionExpiredError: string;
     };
     dataTab: {
       title: string;
