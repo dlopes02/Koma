@@ -2,6 +2,10 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import {
+  MEDIA_TYPE_BADGE_STYLES,
+  MEDIA_TYPE_LABELS,
+} from '@/components/library/entry-card';
 import type { MediaType, UnifiedMediaItem } from '@/types/media';
 
 type SearchFilterType = 'all' | MediaType;
@@ -30,12 +34,6 @@ const SEARCH_TYPE_OPTIONS: { value: SearchFilterType; label: string }[] = [
   { value: 'tv', label: 'Séries' },
   { value: 'anime', label: 'Anime' },
 ];
-
-const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
-  movie: 'Filme',
-  tv: 'Série',
-  anime: 'Anime',
-};
 
 export function buildMediaKey(
   source: string,
@@ -133,19 +131,20 @@ export function MediaSearchBar({
   }, [query, searchType]);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-zinc-800/90 bg-zinc-900/50 p-4 sm:p-5">
+    <section className="space-y-4 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <input
             type="search"
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="Pesquisar filmes, séries ou anime (mín. 2 caracteres)…"
-            aria-label="Pesquisar obras"
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            placeholder="Adicionar ao catálogo — pesquisar filmes, séries ou anime (TMDB + AniList)…"
+            aria-label="Pesquisar obras no catálogo global"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition focus:border-amber-400/70 focus:outline-none"
           />
           {isSearching ? (
-            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
+            <span className="pointer-events-none absolute right-3.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 text-xs text-zinc-400">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
               A pesquisar…
             </span>
           ) : null}
@@ -163,10 +162,10 @@ export function MediaSearchBar({
                 key={option.value}
                 type="button"
                 onClick={() => setSearchType(option.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                   isActive
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-zinc-950 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                    ? 'bg-zinc-100 text-zinc-950'
+                    : 'bg-zinc-950/80 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
                 }`}
               >
                 {option.label}
@@ -179,84 +178,105 @@ export function MediaSearchBar({
       {searchError ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300"
         >
           {searchError}
         </div>
       ) : null}
 
       {hasSearched && !isSearching && !searchError && results.length === 0 ? (
-        <p className="text-sm text-zinc-400">
-          Nenhum resultado encontrado para &quot;{query.trim()}&quot;.
+        <p className="text-xs text-zinc-400">
+          Nenhum resultado encontrado para &ldquo;{query.trim()}&rdquo;.
         </p>
       ) : null}
 
       {results.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((item) => {
-            const mediaKey = buildMediaKey(
-              item.source,
-              item.externalId,
-              item.type,
-            );
-            const isAlreadyInLibrary = existingMediaKeys.has(mediaKey);
-            const isAdding = addingKeys.has(mediaKey);
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-zinc-500">
+            <span>Resultados unificados ({results.length})</span>
+            <button
+              type="button"
+              onClick={() => handleQueryChange('')}
+              className="text-zinc-400 transition hover:text-zinc-200"
+            >
+              Fechar pesquisa
+            </button>
+          </div>
 
-            return (
-              <div
-                key={mediaKey}
-                className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
-              >
-                <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-md bg-zinc-900">
-                  {item.posterUrl ? (
-                    <Image
-                      src={item.posterUrl}
-                      alt={item.title}
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[10px] text-zinc-600">
-                      Sem capa
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {results.map((item) => {
+              const mediaKey = buildMediaKey(
+                item.source,
+                item.externalId,
+                item.type,
+              );
+              const isAlreadyInLibrary = existingMediaKeys.has(mediaKey);
+              const isAdding = addingKeys.has(mediaKey);
+
+              return (
+                <div
+                  key={mediaKey}
+                  className="flex items-center gap-3 rounded-xl border border-zinc-800/90 bg-zinc-950/85 p-3 transition hover:border-zinc-700"
+                >
+                  <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900">
+                    {item.posterUrl ? (
+                      <Image
+                        src={item.posterUrl}
+                        alt={item.title}
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[9px] uppercase text-zinc-600">
+                        N/A
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-sm font-medium text-zinc-100">
+                      {item.title}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
+                      >
+                        {MEDIA_TYPE_LABELS[item.type]}
+                      </span>
+                      {item.releaseYear ? (
+                        <span className="font-mono text-[11px] tabular-nums">
+                          {item.releaseYear}
+                        </span>
+                      ) : null}
+                      {item.totalEpisodes ? (
+                        <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+                          · {item.totalEpisodes} ep.
+                        </span>
+                      ) : null}
                     </div>
-                  )}
-                </div>
+                  </div>
 
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="truncate text-sm font-medium text-zinc-100">
-                    {item.title}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
-                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300">
-                      {MEDIA_TYPE_LABELS[item.type]}
-                    </span>
-                    {item.releaseYear ? <span>{item.releaseYear}</span> : null}
-                    {item.totalEpisodes ? (
-                      <span>· {item.totalEpisodes} ep.</span>
-                    ) : null}
+                  <div className="shrink-0">
+                    {isAlreadyInLibrary ? (
+                      <span className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300">
+                        Guardado
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isAdding}
+                        onClick={() => void onAddMedia(item)}
+                        className="inline-flex items-center rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {isAdding ? 'A guardar…' : '+ Adicionar'}
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                <div className="shrink-0">
-                  {isAlreadyInLibrary ? (
-                    <span className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300">
-                      Na biblioteca
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isAdding}
-                      onClick={() => void onAddMedia(item)}
-                      className="inline-flex items-center rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {isAdding ? 'A adicionar…' : 'Adicionar'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       ) : null}
     </section>
