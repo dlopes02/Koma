@@ -3,10 +3,15 @@ import { Suspense } from 'react';
 import { RegisterForm } from '@/components/auth/register-form';
 import { getSessionFromHeaders } from '@/lib/auth';
 
-function AuthCardSkeleton() {
+function AuthSplitSkeleton() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-950 px-4 py-12">
-      <div className="h-[520px] w-full max-w-md animate-pulse rounded-3xl border border-zinc-800/60 bg-zinc-900/50" />
+    <div className="grid min-h-screen w-full flex-1 bg-canvas lg:grid-cols-12">
+      <div className="hidden border-r border-line bg-surface p-12 lg:col-span-6 lg:block xl:col-span-7">
+        <div className="h-full animate-pulse rounded-3xl bg-elevated/60" />
+      </div>
+      <div className="flex items-center justify-center px-4 py-12 lg:col-span-6 xl:col-span-5">
+        <div className="h-[520px] w-full max-w-md animate-pulse rounded-3xl border border-line bg-surface" />
+      </div>
     </div>
   );
 }
@@ -21,7 +26,7 @@ async function GuestOnlyRegister() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<AuthCardSkeleton />}>
+    <Suspense fallback={<AuthSplitSkeleton />}>
       <GuestOnlyRegister />
     </Suspense>
   );

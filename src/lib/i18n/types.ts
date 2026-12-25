@@ -1,0 +1,368 @@
+export type Locale = 'pt' | 'en';
+export type ThemeMode = 'dark' | 'light';
+
+export interface ShowcaseCardCopy {
+  title: string;
+  format: string;
+  year: string;
+  source: string;
+  status: string;
+  progress: string;
+  score: string;
+}
+
+export interface LandingPillarCopy {
+  number: string;
+  tag: string;
+  title: string;
+  description: string;
+  footnote: string;
+}
+
+export interface Dictionary {
+  common: {
+    brandTagline: string;
+    switchToLight: string;
+    switchToDark: string;
+    lightModeShort: string;
+    darkModeShort: string;
+    languageSwitchLabel: string;
+    closeNotification: string;
+    escapeKey: string;
+    formats: {
+      all: string;
+      allShort: string;
+      movie: string;
+      movies: string;
+      tv: string;
+      tvPlural: string;
+      anime: string;
+    };
+    statuses: {
+      all: string;
+      watching: string;
+      completed: string;
+      completedPlural: string;
+      planned: string;
+      plannedPlural: string;
+      dropped: string;
+      droppedPlural: string;
+    };
+    sorts: {
+      recent: string;
+      topScore: string;
+      titleAsc: string;
+    };
+    views: {
+      label: string;
+      gallery: string;
+      compact: string;
+    };
+    grid: {
+      loadingMore: string;
+      loadMore: string;
+    };
+  };
+  landing: {
+    navSignIn: string;
+    navRegister: string;
+    navOpenLibrary: string;
+    eyebrow: string;
+    titleBefore: string;
+    titleAccent: string;
+    titleAfter: string;
+    subtitle: string;
+    ctaPrimaryGuest: string;
+    ctaSecondaryGuest: string;
+    ctaPrimaryAuth: string;
+    ctaSecondaryAuthPrefix: string;
+    metrics: {
+      sourcesLabel: string;
+      sourcesValue: string;
+      engineLabel: string;
+      engineValue: string;
+      identityLabel: string;
+      identityValue: string;
+    };
+    showcase: {
+      handle: string;
+      liveTag: string;
+      avgBadge: string;
+      episodesBadge: string;
+      cards: readonly [
+        ShowcaseCardCopy,
+        ShowcaseCardCopy,
+        ShowcaseCardCopy,
+        ShowcaseCardCopy,
+      ];
+      histogramTitle: string;
+      histogramMeta: string;
+      reviewLabel: string;
+      reviewWork: string;
+      reviewQuote: string;
+      footerMeta: string;
+    };
+    ticker: readonly string[];
+    pillarsSection: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      items: readonly [
+        LandingPillarCopy,
+        LandingPillarCopy,
+        LandingPillarCopy,
+        LandingPillarCopy,
+      ];
+    };
+    finalCta: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      primaryGuest: string;
+      secondaryGuest: string;
+      primaryAuth: string;
+    };
+    footer: {
+      tagline: string;
+      stack: string;
+    };
+  };
+  auth: {
+    backHome: string;
+    panelEyebrow: string;
+    panelTitleBefore: string;
+    panelTitleAccent: string;
+    panelTitleAfter: string;
+    panelDescription: string;
+    previewLabel: string;
+    previewStats: string;
+    posters: {
+      firstTag: string;
+      secondTag: string;
+      thirdTag: string;
+    };
+    login: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      passwordLabel: string;
+      passwordPlaceholder: string;
+      submit: string;
+      submitting: string;
+      noAccount: string;
+      createAccountLink: string;
+      invalidCredentials: string;
+      genericError: string;
+    };
+    register: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      usernameLabel: string;
+      usernamePlaceholder: string;
+      usernameHintPrefix: string;
+      usernameHintSuffix: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      passwordLabel: string;
+      passwordPlaceholder: string;
+      submit: string;
+      submitting: string;
+      hasAccount: string;
+      signInLink: string;
+      invalidUsername: string;
+      shortPassword: string;
+      createFailed: string;
+      genericError: string;
+    };
+  };
+  library: {
+    workspaceBadge: string;
+    publicProfile: string;
+    copyLink: string;
+    copied: string;
+    copyLinkAria: string;
+    editProfile: string;
+    statusSectionTitle: string;
+    formatSectionTitle: string;
+    quickSummaryTitle: string;
+    episodesAccumulated: string;
+    averageScoreLabel: string;
+    signOut: string;
+    signingOut: string;
+    updating: string;
+    filterPlaceholder: string;
+    filterAria: string;
+    typeFilterAria: string;
+    sortAria: string;
+    showingCountLabel: string;
+    search: {
+      placeholder: string;
+      inputAria: string;
+      searching: string;
+      typeGroupAria: string;
+      noResultsPrefix: string;
+      noResultsSuffix: string;
+      unifiedResultsLabel: string;
+      closeSearch: string;
+      noPoster: string;
+      episodesShort: string;
+      saved: string;
+      saving: string;
+      add: string;
+      searchFailed: string;
+      networkError: string;
+    };
+    card: {
+      noPoster: string;
+      readNoteAriaPrefix: string;
+      viewDetailsAriaPrefix: string;
+      openDetailsAriaPrefix: string;
+      detailsTooltip: string;
+      details: string;
+      hasReviewTooltip: string;
+      reviewBadge: string;
+      progressLabel: string;
+      episodesShort: string;
+      readReview: string;
+      decrementAriaPrefix: string;
+      incrementAriaPrefix: string;
+      statusSelectAriaPrefix: string;
+      scoreSelectAriaPrefix: string;
+      scorePlaceholder: string;
+    };
+    empty: {
+      libraryTitle: string;
+      libraryHint: string;
+      filteredTitle: string;
+      filteredHint: string;
+    };
+    messages: {
+      copyFailed: string;
+      loadMoreFailed: string;
+      loadMoreNetworkError: string;
+      filterFailed: string;
+      filterNetworkError: string;
+      addFailed: string;
+      addNetworkError: string;
+      updateFailed: string;
+      updateRollbackNetworkError: string;
+      deleteFailed: string;
+      deleteRollbackNetworkError: string;
+      signOutFailed: string;
+      maxProgressPrefix: string;
+      maxProgressSuffix: string;
+      profileUpdated: string;
+    };
+  };
+  detailModal: {
+    closeAria: string;
+    unitSingular: string;
+    episodesPlural: string;
+    openEndedEpisodes: string;
+    updatedOn: string;
+    statusLabel: string;
+    progressLabel: string;
+    maxLabel: string;
+    completeButton: string;
+    scoreLabel: string;
+    clearScore: string;
+    reviewLabel: string;
+    reviewReadOnlyTitle: string;
+    emptyReviewReadOnly: string;
+    reviewPlaceholder: string;
+    maxProgressErrorPrefix: string;
+    maxProgressErrorSuffix: string;
+    maxReviewErrorPrefix: string;
+    maxReviewErrorSuffix: string;
+    deleteButton: string;
+    confirmDeleteQuestion: string;
+    confirmDeleteYes: string;
+    cancel: string;
+    save: string;
+    close: string;
+  };
+  profileModal: {
+    title: string;
+    subtitle: string;
+    closeAria: string;
+    visibleAt: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    avatarLabel: string;
+    clearAvatar: string;
+    avatarPlaceholder: string;
+    avatarPreviewError: string;
+    avatarHint: string;
+    publicUrlNotePrefix: string;
+    publicUrlNoteSuffix: string;
+    nameEmptyError: string;
+    nameTooLongError: string;
+    avatarTooLongError: string;
+    avatarProtocolError: string;
+    saveFailed: string;
+    networkError: string;
+    cancel: string;
+    save: string;
+    saving: string;
+  };
+  publicProfile: {
+    badge: string;
+    editOwnLibrary: string;
+    myLibrary: string;
+    signIn: string;
+    register: string;
+    yourProfileBadge: string;
+    memberSince: string;
+    copyLink: string;
+    copied: string;
+    stats: {
+      sectionAria: string;
+      totalTitles: string;
+      inUnifiedLibrary: string;
+      completed: string;
+      ofTotal: string;
+      episodesWatched: string;
+      accumulatedProgress: string;
+      averageScore: string;
+      ratedSingular: string;
+      ratedPlural: string;
+      byFormatTitle: string;
+      titlesCountLabel: string;
+      byStatusTitle: string;
+      scoreDistTitle: string;
+      ratingsCountLabel: string;
+      histogramAria: string;
+      scoreTooltipLabel: string;
+      titleSingular: string;
+      titlePlural: string;
+    };
+    section: {
+      tabsAria: string;
+      filterPlaceholder: string;
+      filterAria: string;
+      typeAria: string;
+      sortAria: string;
+      refreshError: string;
+      networkError: string;
+      loadMoreError: string;
+      emptyProfileTitle: string;
+      emptyProfileHint: string;
+      emptyFilterTitle: string;
+      emptyFilterHint: string;
+    };
+    notFound: {
+      goToLibrary: string;
+      badge: string;
+      title: string;
+      descriptionBefore: string;
+      descriptionAfter: string;
+      backHome: string;
+      createAccount: string;
+    };
+  };
+}

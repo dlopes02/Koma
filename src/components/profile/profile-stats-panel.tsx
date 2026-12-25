@@ -1,3 +1,6 @@
+'use client';
+
+import { useI18n } from '@/components/providers/preferences-provider';
 import type {
   EntryStatus,
   MediaType,
@@ -8,64 +11,6 @@ interface ProfileStatsPanelProps {
   stats: UserProfileStatsDTO;
 }
 
-const TYPE_SEGMENTS: {
-  key: MediaType;
-  label: string;
-  barClass: string;
-  dotClass: string;
-}[] = [
-  {
-    key: 'movie',
-    label: 'Filmes',
-    barClass: 'bg-amber-400',
-    dotClass: 'bg-amber-400',
-  },
-  {
-    key: 'tv',
-    label: 'Séries',
-    barClass: 'bg-sky-400',
-    dotClass: 'bg-sky-400',
-  },
-  {
-    key: 'anime',
-    label: 'Anime',
-    barClass: 'bg-violet-400',
-    dotClass: 'bg-violet-400',
-  },
-];
-
-const STATUS_SEGMENTS: {
-  key: EntryStatus;
-  label: string;
-  barClass: string;
-  dotClass: string;
-}[] = [
-  {
-    key: 'watching',
-    label: 'A ver',
-    barClass: 'bg-indigo-400',
-    dotClass: 'bg-indigo-400',
-  },
-  {
-    key: 'completed',
-    label: 'Concluídos',
-    barClass: 'bg-emerald-400',
-    dotClass: 'bg-emerald-400',
-  },
-  {
-    key: 'planned',
-    label: 'Planeados',
-    barClass: 'bg-zinc-400',
-    dotClass: 'bg-zinc-400',
-  },
-  {
-    key: 'dropped',
-    label: 'Abandonados',
-    barClass: 'bg-rose-400',
-    dotClass: 'bg-rose-400',
-  },
-];
-
 function computePercentage(part: number, total: number): number {
   if (total <= 0 || part <= 0) {
     return 0;
@@ -74,117 +19,181 @@ function computePercentage(part: number, total: number): number {
 }
 
 export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
+  const { t, intlLocale } = useI18n();
   const maxScoreCount = Math.max(
     1,
     ...stats.scoreDistribution.map((bucket) => bucket.count),
   );
 
+  const typeSegments: {
+    key: MediaType;
+    label: string;
+    barClass: string;
+    dotClass: string;
+  }[] = [
+    {
+      key: 'movie',
+      label: t.common.formats.movies,
+      barClass: 'bg-format-movie',
+      dotClass: 'bg-format-movie',
+    },
+    {
+      key: 'tv',
+      label: t.common.formats.tvPlural,
+      barClass: 'bg-format-tv',
+      dotClass: 'bg-format-tv',
+    },
+    {
+      key: 'anime',
+      label: t.common.formats.anime,
+      barClass: 'bg-format-anime',
+      dotClass: 'bg-format-anime',
+    },
+  ];
+
+  const statusSegments: {
+    key: EntryStatus;
+    label: string;
+    barClass: string;
+    dotClass: string;
+  }[] = [
+    {
+      key: 'watching',
+      label: t.common.statuses.watching,
+      barClass: 'bg-status-watching',
+      dotClass: 'bg-status-watching',
+    },
+    {
+      key: 'completed',
+      label: t.common.statuses.completedPlural,
+      barClass: 'bg-status-completed',
+      dotClass: 'bg-status-completed',
+    },
+    {
+      key: 'planned',
+      label: t.common.statuses.plannedPlural,
+      barClass: 'bg-status-planned',
+      dotClass: 'bg-status-planned',
+    },
+    {
+      key: 'dropped',
+      label: t.common.statuses.droppedPlural,
+      barClass: 'bg-status-dropped',
+      dotClass: 'bg-status-dropped',
+    },
+  ];
+
   return (
     <section
-      aria-label="Estatísticas da biblioteca"
+      aria-label={t.publicProfile.stats.sectionAria}
       className="space-y-4"
     >
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/55 p-4 sm:p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            Total de Obras
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+            {t.publicProfile.stats.totalTitles}
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-zinc-50 sm:text-3xl">
-            {stats.totalEntries}
+          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-ink sm:text-4xl">
+            {stats.totalEntries.toLocaleString(intlLocale)}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Na biblioteca unificada
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/55 p-4 sm:p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            Concluídas
-          </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-emerald-300 sm:text-3xl">
-            {stats.byStatus.completed}
-          </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-zinc-500">
-            {computePercentage(stats.byStatus.completed, stats.totalEntries)}% do total
+          <p className="mt-1 text-xs text-ink-secondary">
+            {t.publicProfile.stats.inUnifiedLibrary}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/55 p-4 sm:p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-            Episódios Vistos
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+            {t.publicProfile.stats.completed}
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-zinc-50 sm:text-3xl">
-            {stats.totalEpisodesWatched.toLocaleString('pt-PT')}
+          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-status-completed sm:text-4xl">
+            {stats.byStatus.completed.toLocaleString(intlLocale)}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Progresso acumulado
+          <p className="mt-1 font-mono text-xs tabular-nums text-ink-secondary">
+            {computePercentage(stats.byStatus.completed, stats.totalEntries)}%{' '}
+            {t.publicProfile.stats.ofTotal}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-amber-400/25 bg-gradient-to-br from-amber-500/10 via-zinc-900/60 to-zinc-900/60 p-4 sm:p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-amber-300/80">
-            Nota Média
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+            {t.publicProfile.stats.episodesWatched}
           </p>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <p className="font-mono text-2xl font-semibold tabular-nums text-amber-300 sm:text-3xl">
+          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-ink sm:text-4xl">
+            {stats.totalEpisodesWatched.toLocaleString(intlLocale)}
+          </p>
+          <p className="mt-1 text-xs text-ink-secondary">
+            {t.publicProfile.stats.accumulatedProgress}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-gold/35 bg-gold-soft p-5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+            {t.publicProfile.stats.averageScore}
+          </p>
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <p className="font-mono text-3xl font-extrabold tabular-nums text-gold sm:text-4xl">
               {stats.averageScore !== null
-                ? stats.averageScore.toFixed(2)
+                ? `★ ${stats.averageScore.toFixed(2)}`
                 : '—'}
             </p>
             {stats.averageScore !== null ? (
-              <span className="font-mono text-xs text-zinc-400">/ 10</span>
+              <span className="font-mono text-xs font-semibold text-ink-secondary">
+                / 10
+              </span>
             ) : null}
           </div>
-          <p className="mt-1 font-mono text-xs tabular-nums text-zinc-400">
-            {stats.ratedCount}{' '}
-            {stats.ratedCount === 1 ? 'obra avaliada' : 'obras avaliadas'}
+          <p className="mt-1 font-mono text-xs tabular-nums text-ink-secondary">
+            {stats.ratedCount.toLocaleString(intlLocale)}{' '}
+            {stats.ratedCount === 1
+              ? t.publicProfile.stats.ratedSingular
+              : t.publicProfile.stats.ratedPlural}
           </p>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 lg:col-span-7">
-          <div className="space-y-2.5">
+        <div className="space-y-6 rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-7">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Distribuição por Formato
+              <h2 className="font-display text-sm font-bold tracking-tight text-ink">
+                {t.publicProfile.stats.byFormatTitle}
               </h2>
-              <span className="font-mono text-xs tabular-nums text-zinc-500">
-                {stats.totalEntries} obras
+              <span className="font-mono text-xs tabular-nums text-ink-muted">
+                {stats.totalEntries} {t.publicProfile.stats.titlesCountLabel}
               </span>
             </div>
 
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-800/90">
-              {stats.totalEntries > 0 ? (
-                TYPE_SEGMENTS.map((segment) => {
-                  const count = stats.byType[segment.key];
-                  if (count <= 0) {
-                    return null;
-                  }
-                  const widthPct = (count / stats.totalEntries) * 100;
-                  return (
-                    <div
-                      key={segment.key}
-                      title={`${segment.label}: ${count} (${computePercentage(count, stats.totalEntries)}%)`}
-                      className={`${segment.barClass} h-full transition-all`}
-                      style={{ width: `${widthPct}%` }}
-                    />
-                  );
-                })
-              ) : null}
+            <div className="flex h-3 w-full overflow-hidden rounded-full bg-elevated">
+              {stats.totalEntries > 0
+                ? typeSegments.map((segment) => {
+                    const count = stats.byType[segment.key];
+                    if (count <= 0) {
+                      return null;
+                    }
+                    const widthPct = (count / stats.totalEntries) * 100;
+                    return (
+                      <div
+                        key={segment.key}
+                        title={`${segment.label}: ${count} (${computePercentage(count, stats.totalEntries)}%)`}
+                        className={`${segment.barClass} h-full transition-all`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    );
+                  })
+                : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs">
-              {TYPE_SEGMENTS.map((segment) => {
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs">
+              {typeSegments.map((segment) => {
                 const count = stats.byType[segment.key];
                 const pct = computePercentage(count, stats.totalEntries);
                 return (
                   <div key={segment.key} className="flex items-center gap-2">
                     <span
-                      className={`h-2 w-2 rounded-full ${segment.dotClass}`}
+                      className={`h-2.5 w-2.5 rounded-full ${segment.dotClass}`}
                     />
-                    <span className="text-zinc-300">{segment.label}</span>
-                    <span className="font-mono tabular-nums text-zinc-400">
+                    <span className="font-medium text-ink">{segment.label}</span>
+                    <span className="font-mono tabular-nums text-ink-secondary">
                       {count} ({pct}%)
                     </span>
                   </div>
@@ -193,44 +202,44 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
             </div>
           </div>
 
-          <div className="border-t border-zinc-800/70 pt-4 space-y-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Distribuição por Estado
+          <div className="space-y-3 border-t border-line pt-5">
+            <h2 className="font-display text-sm font-bold tracking-tight text-ink">
+              {t.publicProfile.stats.byStatusTitle}
             </h2>
 
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-zinc-800/90">
-              {stats.totalEntries > 0 ? (
-                STATUS_SEGMENTS.map((segment) => {
-                  const count = stats.byStatus[segment.key];
-                  if (count <= 0) {
-                    return null;
-                  }
-                  const widthPct = (count / stats.totalEntries) * 100;
-                  return (
-                    <div
-                      key={segment.key}
-                      title={`${segment.label}: ${count}`}
-                      className={`${segment.barClass} h-full transition-all`}
-                      style={{ width: `${widthPct}%` }}
-                    />
-                  );
-                })
-              ) : null}
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-elevated">
+              {stats.totalEntries > 0
+                ? statusSegments.map((segment) => {
+                    const count = stats.byStatus[segment.key];
+                    if (count <= 0) {
+                      return null;
+                    }
+                    const widthPct = (count / stats.totalEntries) * 100;
+                    return (
+                      <div
+                        key={segment.key}
+                        title={`${segment.label}: ${count}`}
+                        className={`${segment.barClass} h-full transition-all`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    );
+                  })
+                : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
-              {STATUS_SEGMENTS.map((segment) => (
+            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
+              {statusSegments.map((segment) => (
                 <div
                   key={segment.key}
-                  className="flex items-center justify-between rounded-xl border border-zinc-800/70 bg-zinc-950/60 px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-line bg-elevated/55 px-3 py-2.5 text-xs"
                 >
-                  <span className="flex items-center gap-1.5 text-zinc-400">
+                  <span className="flex items-center gap-1.5 font-medium text-ink-secondary">
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${segment.dotClass}`}
+                      className={`h-2 w-2 rounded-full ${segment.dotClass}`}
                     />
                     {segment.label}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums text-zinc-100">
+                  <span className="font-mono font-bold tabular-nums text-ink">
                     {stats.byStatus[segment.key]}
                   </span>
                 </div>
@@ -239,47 +248,62 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Distribuição de Notas (1–10)
+            <h2 className="font-display text-sm font-bold tracking-tight text-ink">
+              {t.publicProfile.stats.scoreDistTitle}
             </h2>
-            <span className="font-mono text-xs tabular-nums text-zinc-500">
-              {stats.ratedCount} notas
+            <span className="font-mono text-xs tabular-nums text-ink-muted">
+              {stats.ratedCount} {t.publicProfile.stats.ratingsCountLabel}
             </span>
           </div>
 
           <div
             role="img"
-            aria-label="Histograma de distribuição de notas de 1 a 10"
-            className="mt-5 grid h-36 grid-cols-10 items-end gap-1.5 pt-4"
+            aria-label={t.publicProfile.stats.histogramAria}
+            className="mt-6 grid h-40 grid-cols-10 items-end gap-1.5 pt-4"
           >
             {stats.scoreDistribution.map((bucket) => {
               const heightPercent =
                 bucket.count > 0
-                  ? Math.max(10, Math.round((bucket.count / maxScoreCount) * 100))
-                  : 4;
+                  ? Math.max(
+                      12,
+                      Math.round((bucket.count / maxScoreCount) * 100),
+                    )
+                  : 5;
 
               return (
                 <div
                   key={bucket.score}
-                  title={`Nota ${bucket.score}/10: ${bucket.count} ${bucket.count === 1 ? 'obra' : 'obras'}`}
+                  title={`${t.publicProfile.stats.scoreTooltipLabel} ${bucket.score}/10: ${bucket.count} ${
+                    bucket.count === 1
+                      ? t.publicProfile.stats.titleSingular
+                      : t.publicProfile.stats.titlePlural
+                  }`}
                   className="group flex h-full flex-col items-center justify-end gap-1.5"
                 >
-                  <span className="font-mono text-[10px] tabular-nums text-zinc-500 opacity-0 transition group-hover:opacity-100">
+                  <span
+                    className={`font-mono text-[10px] font-semibold tabular-nums transition ${
+                      bucket.count > 0
+                        ? 'text-ink-secondary group-hover:text-ink'
+                        : 'text-ink-muted/40'
+                    }`}
+                  >
                     {bucket.count}
                   </span>
                   <div className="flex h-24 w-full items-end justify-center">
                     <div
-                      className={`w-full max-w-[22px] rounded-t-md transition-all ${
+                      className={`w-full max-w-[24px] rounded-t-lg transition-all ${
                         bucket.count > 0
-                          ? 'bg-gradient-to-t from-amber-500/70 to-amber-300 group-hover:from-amber-400 group-hover:to-amber-200'
-                          : 'bg-zinc-800/70'
+                          ? bucket.score >= 8
+                            ? 'bg-accent group-hover:bg-accent-hover'
+                            : 'bg-gold'
+                          : 'bg-elevated'
                       }`}
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-ink-secondary">
                     {bucket.score}
                   </span>
                 </div>

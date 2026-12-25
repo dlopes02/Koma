@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { computeUserInitials } from '@/components/library/profile-settings-modal';
+import { useI18n } from '@/components/providers/preferences-provider';
+import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import type { PublicUserProfileDTO } from '@/types/media';
 
 interface PublicProfileHeaderProps {
@@ -9,28 +12,13 @@ interface PublicProfileHeaderProps {
   viewerUsername: string | null;
 }
 
-function computeInitials(name: string, username: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter((segment) => segment.length > 0);
-
-  if (parts.length >= 2 && parts[0] && parts[1]) {
-    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
-  }
-
-  if (parts.length === 1 && parts[0] && parts[0].length >= 2) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-
-  return username.slice(0, 2).toUpperCase();
-}
-
 export function PublicProfileHeader({
   profile,
   viewerUsername,
 }: PublicProfileHeaderProps) {
+  const { t, intlLocale } = useI18n();
   const [copied, setCopied] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -57,7 +45,7 @@ export function PublicProfileHeader({
     }
   }
 
-  const joinedLabel = new Intl.DateTimeFormat('pt-PT', {
+  const joinedLabel = new Intl.DateTimeFormat(intlLocale, {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -67,93 +55,104 @@ export function PublicProfileHeader({
     viewerUsername !== null &&
     viewerUsername.toLowerCase() === profile.username.toLowerCase();
 
-  const initials = computeInitials(profile.name, profile.username);
+  const initials = computeUserInitials(profile.name, profile.username);
 
   return (
     <div className="space-y-6">
-      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-zinc-50"
+              className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-ink"
             >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-amber-400/30 bg-amber-400/10 font-mono text-xs font-bold text-amber-300">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-display text-xs font-extrabold text-accent-ink shadow-xs">
                 K
               </span>
               <span>Koma</span>
             </Link>
-            <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/70 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400 sm:inline-flex">
-              Perfil Público
+            <span className="hidden rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary sm:inline-flex">
+              {t.publicProfile.badge}
             </span>
           </div>
 
-          <nav className="flex items-center gap-2.5 text-xs font-medium">
-            {viewerUsername ? (
-              <Link
-                href="/library"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3.5 py-2 text-zinc-950 transition hover:bg-amber-200"
-              >
-                {isOwnProfile ? 'Editar biblioteca' : 'A minha biblioteca'}
-              </Link>
-            ) : (
-              <>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeLocaleControls />
+
+            <nav className="flex items-center gap-2 text-xs font-medium">
+              {viewerUsername ? (
                 <Link
-                  href="/login"
-                  className="rounded-xl px-3 py-2 text-zinc-300 transition hover:bg-zinc-900 hover:text-zinc-100"
+                  href="/library"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-accent px-4 font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
                 >
-                  Entrar
+                  {isOwnProfile
+                    ? t.publicProfile.editOwnLibrary
+                    : t.publicProfile.myLibrary}
                 </Link>
-                <Link
-                  href="/register"
-                  className="rounded-xl bg-zinc-100 px-3.5 py-2 text-zinc-950 transition hover:bg-amber-200"
-                >
-                  Criar conta
-                </Link>
-              </>
-            )}
-          </nav>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="hidden h-9 items-center rounded-xl px-3 text-ink-secondary transition hover:bg-elevated hover:text-ink sm:inline-flex"
+                  >
+                    {t.publicProfile.signIn}
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="inline-flex h-9 items-center rounded-xl bg-accent px-4 font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                  >
+                    {t.publicProfile.register}
+                  </Link>
+                </>
+              )}
+            </nav>
+          </div>
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-zinc-800/80 bg-gradient-to-br from-zinc-900/80 via-zinc-950 to-zinc-900/50 p-6 sm:p-8">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-amber-500/5 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-indigo-500/5 blur-3xl" />
+      <section className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 lg:px-10">
+        <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-surface p-6 shadow-md sm:p-8 lg:p-10">
+          <div className="bg-koma-glow pointer-events-none absolute inset-0" />
+          <div className="bg-koma-grid pointer-events-none absolute inset-0 opacity-75" />
 
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4 sm:gap-5">
-              {profile.avatarUrl ? (
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-5 sm:gap-6">
+              {profile.avatarUrl && failedAvatarUrl !== profile.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={profile.avatarUrl}
                   alt={profile.name}
-                  className="h-16 w-16 shrink-0 rounded-2xl border border-zinc-700/80 object-cover sm:h-20 sm:w-20"
+                  onError={() => setFailedAvatarUrl(profile.avatarUrl)}
+                  className="h-20 w-20 shrink-0 rounded-2xl border-2 border-accent/40 object-cover shadow-md sm:h-24 sm:w-24"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-amber-400/25 bg-gradient-to-br from-amber-500/15 via-zinc-900 to-indigo-500/15 font-mono text-xl font-semibold tracking-tight text-amber-200 sm:h-20 sm:w-20 sm:text-2xl">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-accent/35 bg-accent-soft font-display text-2xl font-extrabold tracking-tight text-accent shadow-md sm:h-24 sm:w-24 sm:text-3xl">
                   {initials}
                 </div>
               )}
 
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="truncate text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="truncate font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
                     {profile.name}
                   </h1>
                   {isOwnProfile ? (
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                      O teu perfil
+                    <span className="rounded-full border border-status-completed/35 bg-status-completed-soft px-3 py-0.5 text-[11px] font-semibold text-status-completed">
+                      {t.publicProfile.yourProfileBadge}
                     </span>
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 sm:text-sm">
-                  <span className="font-mono text-zinc-300">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary sm:text-sm">
+                  <span className="font-mono font-semibold text-ink">
                     @{profile.username}
                   </span>
-                  <span className="text-zinc-600">·</span>
-                  <span>Membro desde {joinedLabel}</span>
+                  <span className="text-ink-muted" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>
+                    {t.publicProfile.memberSince} {joinedLabel}
+                  </span>
                 </div>
               </div>
             </div>
@@ -162,14 +161,25 @@ export function PublicProfileHeader({
               <button
                 type="button"
                 onClick={() => void handleCopyProfileLink()}
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium transition ${
+                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-semibold transition ${
                   copied
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-                    : 'border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800'
+                    ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
+                    : 'border-line-strong bg-canvas/90 text-ink hover:border-accent/50 hover:text-accent'
                 }`}
               >
-                <span>{copied ? '✓ Copiado!' : 'Copiar link'}</span>
+                <span>
+                  {copied ? t.publicProfile.copied : t.publicProfile.copyLink}
+                </span>
               </button>
+
+              {isOwnProfile ? (
+                <Link
+                  href="/library"
+                  className="inline-flex h-10 items-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                >
+                  {t.publicProfile.editOwnLibrary}
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>
