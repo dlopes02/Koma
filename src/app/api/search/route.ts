@@ -2,6 +2,12 @@ import type { NextRequest } from 'next/server';
 import { UpstreamSearchError } from '@/lib/adapters/types';
 import { unifiedSearch } from '@/lib/adapters/unified-search';
 import { formatZodError, jsonError, jsonOk } from '@/lib/api-response';
+import {
+  checkRateLimit,
+  getClientIp,
+  RATE_LIMIT_PRESETS,
+  rateLimitExceededResponse,
+} from '@/lib/security/rate-limit';
 import { searchQuerySchema } from '@/lib/validation/search';
 
 const CACHE_CONTROL_HEALTHY =
@@ -9,6 +15,15 @@ const CACHE_CONTROL_HEALTHY =
 const CACHE_CONTROL_DEGRADED = 'no-store';
 
 export async function GET(request: NextRequest) {
+  const clientIp = getClientIp(request.headers);
+  const rateLimit = checkRateLimit(
+    `search:${clientIp}`,
+    RATE_LIMIT_PRESETS.search,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitExceededResponse(rateLimit);
+  }
+
   const { searchParams } = request.nextUrl;
 
   const parsed = searchQuerySchema.safeParse({

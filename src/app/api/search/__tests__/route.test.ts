@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpstreamSearchError, type UnifiedSearchResponse } from '@/lib/adapters/types';
+import { resetRateLimitStore } from '@/lib/security/rate-limit';
 
 vi.mock('@/lib/adapters/unified-search', () => ({
   unifiedSearch: vi.fn(),
@@ -12,6 +13,10 @@ import { GET } from '../route';
 const unifiedSearchMock = vi.mocked(unifiedSearch);
 
 describe('GET /api/search', () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();

@@ -8,6 +8,12 @@ import {
   listUserEntries,
 } from '@/lib/entries/entries.service';
 import {
+  checkRateLimit,
+  getClientIp,
+  RATE_LIMIT_PRESETS,
+  rateLimitExceededResponse,
+} from '@/lib/security/rate-limit';
+import {
   createEntrySchema,
   listEntriesQuerySchema,
 } from '@/lib/validation/entries';
@@ -68,6 +74,14 @@ export async function POST(request: NextRequest) {
   const session = await getSessionFromHeaders(request.headers);
   if (!session) {
     return jsonError(401, 'UNAUTHORIZED', 'Autenticação necessária.');
+  }
+
+  const rateLimit = checkRateLimit(
+    `mutations:${session.user.id || getClientIp(request.headers)}`,
+    RATE_LIMIT_PRESETS.mutations,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitExceededResponse(rateLimit);
   }
 
   let rawBody: unknown;

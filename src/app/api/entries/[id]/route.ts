@@ -7,6 +7,12 @@ import {
   EntryValidationError,
   updateUserEntry,
 } from '@/lib/entries/entries.service';
+import {
+  checkRateLimit,
+  getClientIp,
+  RATE_LIMIT_PRESETS,
+  rateLimitExceededResponse,
+} from '@/lib/security/rate-limit';
 import { entryIdSchema, updateEntrySchema } from '@/lib/validation/entries';
 
 const NO_STORE_HEADERS = {
@@ -21,6 +27,14 @@ export async function PATCH(request: NextRequest, context: EntryRouteContext) {
   const session = await getSessionFromHeaders(request.headers);
   if (!session) {
     return jsonError(401, 'UNAUTHORIZED', 'Autenticação necessária.');
+  }
+
+  const rateLimit = checkRateLimit(
+    `mutations:${session.user.id || getClientIp(request.headers)}`,
+    RATE_LIMIT_PRESETS.mutations,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitExceededResponse(rateLimit);
   }
 
   const { id } = await context.params;
@@ -87,6 +101,14 @@ export async function DELETE(request: NextRequest, context: EntryRouteContext) {
   const session = await getSessionFromHeaders(request.headers);
   if (!session) {
     return jsonError(401, 'UNAUTHORIZED', 'Autenticação necessária.');
+  }
+
+  const rateLimit = checkRateLimit(
+    `mutations:${session.user.id || getClientIp(request.headers)}`,
+    RATE_LIMIT_PRESETS.mutations,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitExceededResponse(rateLimit);
   }
 
   const { id } = await context.params;
