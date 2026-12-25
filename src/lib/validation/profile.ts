@@ -33,17 +33,29 @@ const avatarUrlStringSchema = z
     },
   );
 
+const bioStringSchema = z
+  .string({
+    error: 'A biografia deve ser uma string válida.',
+  })
+  .trim()
+  .max(160, 'A biografia não pode exceder 160 caracteres.')
+  .transform((value) => (value.length === 0 ? null : value));
+
 export const updateProfileSchema = z
   .object({
     name: profileNameSchema.optional(),
     avatarUrl: z.union([avatarUrlStringSchema, z.null()]).optional(),
+    bio: z.union([bioStringSchema, z.null()]).optional(),
   })
   .refine(
-    (value) => value.name !== undefined || value.avatarUrl !== undefined,
+    (value) =>
+      value.name !== undefined ||
+      value.avatarUrl !== undefined ||
+      value.bio !== undefined,
     {
-      error: 'Pelo menos um campo ("name" ou "avatarUrl") deve ser fornecido.',
+      error:
+        'Pelo menos um campo ("name", "avatarUrl" ou "bio") deve ser fornecido.',
     },
   );
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
-

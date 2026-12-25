@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthSession } from '@/lib/auth';
+import { resetRateLimitStore } from '@/lib/security/rate-limit';
 
 const returningMock = vi.fn();
 const whereMock = vi.fn();
@@ -29,6 +30,7 @@ const mockSession: AuthSession = {
     name: 'Koma User',
     email: 'private@koma.app',
     avatarUrl: null,
+    bio: null,
   },
   session: {
     id: '22222222-2222-4222-8222-222222222222',
@@ -38,6 +40,7 @@ const mockSession: AuthSession = {
 
 describe('PATCH /api/profile', () => {
   beforeEach(() => {
+    resetRateLimitStore();
     returningMock.mockReset();
     whereMock.mockReset().mockReturnValue({ returning: returningMock });
     setMock.mockReset().mockReturnValue({ where: whereMock });
@@ -83,7 +86,7 @@ describe('PATCH /api/profile', () => {
     expect(updateMock).not.toHaveBeenCalled();
   });
 
-  it('returns 400 VALIDATION_ERROR for invalid payload or unsafe avatar URL', async () => {
+  it('returns 400 VALIDATION_ERROR for invalid payload, overly long bio, or unsafe avatar URL', async () => {
     getSessionMock.mockResolvedValueOnce(mockSession);
 
     const emptyRequest = new NextRequest('http://localhost:3000/api/profile', {
@@ -102,7 +105,10 @@ describe('PATCH /api/profile', () => {
 
     const xssRequest = new NextRequest('http://localhost:3000/api/profile', {
       method: 'PATCH',
-      body: JSON.stringify({ avatarUrl: 'javascript:alert(1)' }),
+      body: JSON.stringify({
+        avatarUrl: 'javascript:alert(1)',
+        bio: 'b'.repeat(161),
+      }),
       headers: { 'Content-Type': 'application/json' },
     });
     const xssResponse = await PATCH(xssRequest);
@@ -111,10 +117,11 @@ describe('PATCH /api/profile', () => {
     expect(xssResponse.status).toBe(400);
     expect(xssBody.error.code).toBe('VALIDATION_ERROR');
     expect(xssBody.error.details?.avatarUrl).toBeDefined();
+    expect(xssBody.error.details?.bio).toBeDefined();
     expect(updateMock).not.toHaveBeenCalled();
   });
 
-  it('returns 200 OK with Cache-Control: no-store and never exposes email', async () => {
+  it('returns 200 OK with Cache-Control: no-store, updates bio, and never exposes email', async () => {
     getSessionMock.mockResolvedValueOnce(mockSession);
     returningMock.mockResolvedValueOnce([
       {
@@ -122,6 +129,7 @@ describe('PATCH /api/profile', () => {
         name: 'David Lopes',
         username: 'koma_user',
         avatarUrl: 'https://cdn.example.com/avatar.png',
+        bio: 'Curador de cinema, TV e anime.',
       },
     ]);
 
@@ -130,6 +138,7 @@ describe('PATCH /api/profile', () => {
       body: JSON.stringify({
         name: '  David Lopes  ',
         avatarUrl: 'https://cdn.example.com/avatar.png',
+        bio: '  Curador de cinema, TV e anime.  ',
       }),
       headers: { 'Content-Type': 'application/json' },
     });
@@ -144,18 +153,20 @@ describe('PATCH /api/profile', () => {
       name: 'David Lopes',
       username: 'koma_user',
       avatarUrl: 'https://cdn.example.com/avatar.png',
+      bio: 'Curador de cinema, TV e anime.',
     });
     expect(body).not.toHaveProperty('email');
     expect(setMock).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'David Lopes',
         avatarUrl: 'https://cdn.example.com/avatar.png',
+        bio: 'Curador de cinema, TV e anime.',
         updatedAt: expect.any(Date),
       }),
     );
   });
 
-  it('normalizes empty avatarUrl string to null on update', async () => {
+  it('normalizes empty avatarUrl and bio strings to null on update', async () => {
     getSessionMock.mockResolvedValueOnce(mockSession);
     returningMock.mockResolvedValueOnce([
       {
@@ -163,12 +174,13 @@ describe('PATCH /api/profile', () => {
         name: 'Koma User',
         username: 'koma_user',
         avatarUrl: null,
+        bio: null,
       },
     ]);
 
     const request = new NextRequest('http://localhost:3000/api/profile', {
       method: 'PATCH',
-      body: JSON.stringify({ avatarUrl: '   ' }),
+      body: JSON.stringify({ avatarUrl: '   ', bio: '   ' }),
       headers: { 'Content-Type': 'application/json' },
     });
 
@@ -177,12 +189,13 @@ describe('PATCH /api/profile', () => {
 
     expect(response.status).toBe(200);
     expect(body.avatarUrl).toBeNull();
+    expect(body.bio).toBeNull();
     expect(setMock).toHaveBeenCalledWith(
       expect.objectContaining({
         avatarUrl: null,
+        bio: null,
         updatedAt: expect.any(Date),
       }),
     );
   });
 });
-

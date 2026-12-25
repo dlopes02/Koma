@@ -4,6 +4,12 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import { formatZodError, jsonError, jsonOk } from '@/lib/api-response';
 import { getSessionFromHeaders } from '@/lib/auth';
+import {
+  checkRateLimit,
+  getClientIp,
+  RATE_LIMIT_PRESETS,
+  rateLimitExceededResponse,
+} from '@/lib/security/rate-limit';
 import { updateProfileSchema } from '@/lib/validation/profile';
 
 const NO_STORE_HEADERS = {
@@ -14,6 +20,14 @@ export async function PATCH(request: NextRequest) {
   const session = await getSessionFromHeaders(request.headers);
   if (!session) {
     return jsonError(401, 'UNAUTHORIZED', 'Autenticação necessária.');
+  }
+
+  const rateLimit = checkRateLimit(
+    `mutations:${session.user.id || getClientIp(request.headers)}`,
+    RATE_LIMIT_PRESETS.mutations,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitExceededResponse(rateLimit);
   }
 
   let rawBody: unknown;
@@ -36,6 +50,7 @@ export async function PATCH(request: NextRequest) {
   const updateValues: {
     name?: string;
     avatarUrl?: string | null;
+    bio?: string | null;
     updatedAt: Date;
   } = {
     updatedAt: new Date(),
@@ -49,6 +64,10 @@ export async function PATCH(request: NextRequest) {
     updateValues.avatarUrl = parsed.data.avatarUrl;
   }
 
+  if (parsed.data.bio !== undefined) {
+    updateValues.bio = parsed.data.bio;
+  }
+
   try {
     const [updated] = await db
       .update(users)
@@ -59,6 +78,7 @@ export async function PATCH(request: NextRequest) {
         name: users.name,
         username: users.username,
         avatarUrl: users.avatarUrl,
+        bio: users.bio,
       });
 
     if (!updated) {
@@ -71,6 +91,7 @@ export async function PATCH(request: NextRequest) {
         name: updated.name,
         username: updated.username,
         avatarUrl: updated.avatarUrl,
+        bio: updated.bio,
       },
       {
         status: 200,
@@ -89,4 +110,3 @@ export async function PATCH(request: NextRequest) {
     );
   }
 }
-

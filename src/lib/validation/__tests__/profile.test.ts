@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { updateProfileSchema } from '../profile';
 
 describe('updateProfileSchema', () => {
-  it('accepts a valid trimmed name without avatarUrl', () => {
+  it('accepts a valid trimmed name without avatarUrl or bio', () => {
     const parsed = updateProfileSchema.parse({
       name: '  David Lopes  ',
     });
@@ -10,6 +10,7 @@ describe('updateProfileSchema', () => {
     expect(parsed).toEqual({
       name: 'David Lopes',
       avatarUrl: undefined,
+      bio: undefined,
     });
   });
 
@@ -25,16 +26,19 @@ describe('updateProfileSchema', () => {
     expect(updateProfileSchema.parse({ avatarUrl: '' })).toEqual({
       name: undefined,
       avatarUrl: null,
+      bio: undefined,
     });
 
     expect(updateProfileSchema.parse({ avatarUrl: '   ' })).toEqual({
       name: undefined,
       avatarUrl: null,
+      bio: undefined,
     });
 
     expect(updateProfileSchema.parse({ avatarUrl: null })).toEqual({
       name: undefined,
       avatarUrl: null,
+      bio: undefined,
     });
   });
 
@@ -47,6 +51,7 @@ describe('updateProfileSchema', () => {
     ).toEqual({
       name: 'Koma User',
       avatarUrl: 'https://cdn.example.com/avatars/koma.png',
+      bio: undefined,
     });
 
     expect(
@@ -56,7 +61,36 @@ describe('updateProfileSchema', () => {
     ).toEqual({
       name: undefined,
       avatarUrl: 'http://cdn.example.com/avatar.jpg',
+      bio: undefined,
     });
+  });
+
+  it('accepts bio up to 160 chars, normalizes blank bio to null, and rejects > 160 chars', () => {
+    expect(
+      updateProfileSchema.parse({
+        bio: '  Cinema asiático, sci-fi e anime.  ',
+      }),
+    ).toEqual({
+      name: undefined,
+      avatarUrl: undefined,
+      bio: 'Cinema asiático, sci-fi e anime.',
+    });
+
+    expect(updateProfileSchema.parse({ bio: '   ' })).toEqual({
+      name: undefined,
+      avatarUrl: undefined,
+      bio: null,
+    });
+
+    expect(updateProfileSchema.parse({ bio: null })).toEqual({
+      name: undefined,
+      avatarUrl: undefined,
+      bio: null,
+    });
+
+    expect(
+      updateProfileSchema.safeParse({ bio: 'x'.repeat(161) }).success,
+    ).toBe(false);
   });
 
   it('rejects unsafe protocols, malformed URLs, and avatarUrl longer than 500 chars', () => {
@@ -84,9 +118,8 @@ describe('updateProfileSchema', () => {
     ).toBe(false);
   });
 
-  it('rejects empty payloads with neither name nor avatarUrl', () => {
+  it('rejects empty payloads with neither name, avatarUrl, nor bio', () => {
     const result = updateProfileSchema.safeParse({});
     expect(result.success).toBe(false);
   });
 });
-

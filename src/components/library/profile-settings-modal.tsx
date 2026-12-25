@@ -1,14 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { PasswordInput } from '@/components/auth/password-input';
 import { useI18n } from '@/components/providers/preferences-provider';
+import { authClient } from '@/lib/auth-client';
 import type { ApiErrorResponse } from '@/types/media';
 
 export interface EditableUserProfile {
   name: string;
   username: string;
   avatarUrl: string | null;
+  bio: string | null;
 }
 
 interface ProfileSettingsModalProps {
@@ -23,7 +27,10 @@ interface UpdatedProfilePayload {
   name: string;
   username: string;
   avatarUrl: string | null;
+  bio: string | null;
 }
+
+type SettingsTab = 'profile' | 'security' | 'data';
 
 export function computeUserInitials(name: string, username: string): string {
   const parts = name
@@ -51,6 +58,17 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+function extractFilenameFromDisposition(
+  disposition: string | null,
+  fallback: string,
+): string {
+  if (!disposition) {
+    return fallback;
+  }
+  const match = /filename="?([^";]+)"?/i.exec(disposition);
+  return match?.[1]?.trim() || fallback;
+}
+
 interface ProfileSettingsModalContentProps {
   user: EditableUserProfile;
   onClose: () => void;
@@ -65,17 +83,47 @@ function ProfileSettingsModalContent({
   const router = useRouter();
   const { t } = useI18n();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+
+  // Tab 1 — Profile state
   const [name, setName] = useState(user.name);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? '');
+  const [bio, setBio] = useState(user.bio ?? '');
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  // Tab 2 — Security state (Change Password + Delete Account)
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+
+  const [deletePassword, setDeletePassword] = useState('');
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Tab 3 — Data & Export state
+  const [downloadingFormat, setDownloadingFormat] = useState<
+    'json' | 'csv' | null
+  >(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportSuccess, setExportSuccess] = useState<string | null>(null);
+
+  const isBusy =
+    isSavingProfile ||
+    isUpdatingPassword ||
+    isDeletingAccount ||
+    downloadingFormat !== null;
 
   useEffect(() => {
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
+      if (event.key === 'Escape' && !isBusy) {
         onClose();
       }
     };
@@ -88,10 +136,12 @@ function ProfileSettingsModalContent({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isSubmitting, onClose]);
+  }, [isBusy, onClose]);
 
   const trimmedName = name.trim();
   const trimmedAvatarUrl = avatarUrl.trim();
+  const trimmedBio = bio.trim();
+
   const canRenderPreviewImage =
     trimmedAvatarUrl.length > 0 &&
     trimmedAvatarUrl.length <= 500 &&
@@ -100,31 +150,36 @@ function ProfileSettingsModalContent({
 
   const initials = computeUserInitials(trimmedName || user.name, user.username);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleProfileSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
+    setProfileError(null);
 
     if (trimmedName.length === 0) {
-      setErrorMessage(t.profileModal.nameEmptyError);
+      setProfileError(t.profileModal.nameEmptyError);
       return;
     }
 
     if (trimmedName.length > 80) {
-      setErrorMessage(t.profileModal.nameTooLongError);
+      setProfileError(t.profileModal.nameTooLongError);
       return;
     }
 
     if (trimmedAvatarUrl.length > 500) {
-      setErrorMessage(t.profileModal.avatarTooLongError);
+      setProfileError(t.profileModal.avatarTooLongError);
       return;
     }
 
     if (trimmedAvatarUrl.length > 0 && !isValidHttpUrl(trimmedAvatarUrl)) {
-      setErrorMessage(t.profileModal.avatarProtocolError);
+      setProfileError(t.profileModal.avatarProtocolError);
       return;
     }
 
-    setIsSubmitting(true);
+    if (trimmedBio.length > 160) {
+      setProfileError(t.profileModal.bio.tooLongError);
+      return;
+    }
+
+    setIsSavingProfile(true);
     try {
       const response = await fetch('/api/profile', {
         method: 'PATCH',
@@ -132,6 +187,7 @@ function ProfileSettingsModalContent({
         body: JSON.stringify({
           name: trimmedName,
           avatarUrl: trimmedAvatarUrl.length === 0 ? null : trimmedAvatarUrl,
+          bio: trimmedBio.length === 0 ? null : trimmedBio,
         }),
       });
 
@@ -150,7 +206,7 @@ function ProfileSettingsModalContent({
         } catch {
           // Ignore non-JSON error body
         }
-        setErrorMessage(fallback);
+        setProfileError(fallback);
         return;
       }
 
@@ -159,15 +215,161 @@ function ProfileSettingsModalContent({
         name: updated.name,
         username: updated.username,
         avatarUrl: updated.avatarUrl,
+        bio: updated.bio,
       });
       router.refresh();
       onClose();
     } catch {
-      setErrorMessage(t.profileModal.networkError);
+      setProfileError(t.profileModal.networkError);
     } finally {
-      setIsSubmitting(false);
+      setIsSavingProfile(false);
     }
   }
+
+  async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordError(null);
+    setPasswordSuccess(null);
+
+    if (newPassword.length < 8) {
+      setPasswordError(t.profileModal.security.passwordShortError);
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError(t.profileModal.security.passwordMismatchError);
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPasswordError(t.profileModal.security.passwordSameError);
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const result = await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: true,
+      });
+
+      if (result.error) {
+        const nested = (
+          result.error as { error?: { message?: string } }
+        ).error;
+        setPasswordError(
+          result.error.message ||
+            nested?.message ||
+            t.profileModal.security.passwordUpdateFailed,
+        );
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordSuccess(t.profileModal.security.passwordUpdatedSuccess);
+    } catch {
+      setPasswordError(t.profileModal.security.passwordUpdateFailed);
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  }
+
+  async function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDeleteError(null);
+
+    if (!deletePassword) {
+      setDeleteError(t.profileModal.security.deletePasswordRequired);
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    try {
+      const result = await authClient.deleteUser({
+        password: deletePassword,
+      });
+
+      if (result.error) {
+        const nested = (
+          result.error as { error?: { message?: string } }
+        ).error;
+        setDeleteError(
+          result.error.message ||
+            nested?.message ||
+            t.profileModal.security.deleteAccountFailed,
+        );
+        return;
+      }
+
+      await authClient.signOut().catch(() => {
+        // Session may already be removed server-side upon user deletion
+      });
+      onClose();
+      router.push('/');
+      router.refresh();
+    } catch {
+      setDeleteError(t.profileModal.security.deleteAccountFailed);
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }
+
+  async function handleExport(format: 'json' | 'csv') {
+    setExportError(null);
+    setExportSuccess(null);
+    setDownloadingFormat(format);
+
+    try {
+      const response = await fetch(`/api/entries/export?format=${format}`, {
+        method: 'GET',
+      });
+
+      if (!response.ok) {
+        let message = t.profileModal.dataTab.exportFailed;
+        try {
+          const body = (await response.json()) as Partial<ApiErrorResponse>;
+          if (body.error?.message) {
+            message = body.error.message;
+          }
+        } catch {
+          // Ignore non-JSON error body
+        }
+        setExportError(message);
+        return;
+      }
+
+      const blob = await response.blob();
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const filename = extractFilenameFromDisposition(
+        response.headers.get('Content-Disposition'),
+        `koma-library-${dateStamp}.${format}`,
+      );
+
+      const objectUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(objectUrl);
+
+      setExportSuccess(t.profileModal.dataTab.exportSuccess);
+    } catch {
+      setExportError(t.profileModal.dataTab.exportFailed);
+    } finally {
+      setDownloadingFormat(null);
+    }
+  }
+
+  const tabs: { id: SettingsTab; label: string }[] = [
+    { id: 'profile', label: t.profileModal.tabs.profile },
+    { id: 'security', label: t.profileModal.tabs.security },
+    { id: 'data', label: t.profileModal.tabs.data },
+  ];
 
   return (
     <div
@@ -176,182 +378,543 @@ function ProfileSettingsModalContent({
       aria-labelledby="profile-settings-modal-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) {
+        if (event.target === event.currentTarget && !isBusy) {
           onClose();
         }
       }}
     >
-      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-line bg-elevated/55 p-5">
-          <div>
-            <h2
-              id="profile-settings-modal-title"
-              className="font-display text-lg font-bold tracking-tight text-ink"
+      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-2xl">
+        <div className="border-b border-line bg-elevated/55 px-5 pb-0 pt-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2
+                id="profile-settings-modal-title"
+                className="font-display text-lg font-bold tracking-tight text-ink"
+              >
+                {t.profileModal.title}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                {t.profileModal.subtitle}
+              </p>
+            </div>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              disabled={isBusy}
+              onClick={onClose}
+              aria-label={t.profileModal.closeAria}
+              className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
             >
-              {t.profileModal.title}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              {t.profileModal.subtitle}
-            </p>
+              {t.common.escapeKey}
+            </button>
           </div>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            disabled={isSubmitting}
-            onClick={onClose}
-            aria-label={t.profileModal.closeAria}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          <div
+            role="tablist"
+            aria-label={t.profileModal.tabs.ariaLabel}
+            className="mt-4 flex items-center gap-1 overflow-x-auto"
           >
-            {t.common.escapeKey}
-          </button>
+            {tabs.map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`settings-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`settings-panel-${tab.id}`}
+                  disabled={isBusy}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative shrink-0 rounded-t-xl px-4 py-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                    isSelected
+                      ? 'border-x border-t border-line bg-surface text-ink'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="flex flex-1 flex-col overflow-y-auto"
-        >
-          <div className="space-y-5 p-5">
-            <div className="flex items-center gap-4 rounded-2xl border border-line bg-elevated/60 p-4">
-              {canRenderPreviewImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={trimmedAvatarUrl}
-                  alt={trimmedName || user.name}
-                  onError={() => setFailedPreviewUrl(trimmedAvatarUrl)}
-                  className="h-16 w-16 shrink-0 rounded-2xl border border-line-strong object-cover"
-                />
-              ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent">
-                  {initials}
-                </div>
-              )}
+        {activeTab === 'profile' ? (
+          <form
+            id="settings-panel-profile"
+            role="tabpanel"
+            aria-labelledby="settings-tab-profile"
+            onSubmit={(event) => void handleProfileSubmit(event)}
+            className="flex flex-1 flex-col overflow-y-auto"
+          >
+            <div className="space-y-5 p-5">
+              <div className="flex items-start gap-4 rounded-2xl border border-line bg-elevated/60 p-4">
+                {canRenderPreviewImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={trimmedAvatarUrl}
+                    alt={trimmedName || user.name}
+                    onError={() => setFailedPreviewUrl(trimmedAvatarUrl)}
+                    className="h-16 w-16 shrink-0 rounded-2xl border border-line-strong object-cover"
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent">
+                    {initials}
+                  </div>
+                )}
 
-              <div className="min-w-0 space-y-1">
-                <p className="truncate font-display text-base font-bold text-ink">
-                  {trimmedName || user.name}
-                </p>
-                <p className="truncate font-mono text-xs text-ink-secondary">
-                  @{user.username}
-                </p>
-                <p className="text-[11px] text-ink-muted">
-                  {t.profileModal.visibleAt}{' '}
-                  <span className="font-mono font-medium text-ink">
-                    /u/{user.username}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="profile-name-input"
-                  className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.nameLabel}
-                </label>
-                <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                  {name.trim().length} / 80
-                </span>
-              </div>
-              <input
-                id="profile-name-input"
-                type="text"
-                maxLength={80}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setErrorMessage(null);
-                }}
-                placeholder={t.profileModal.namePlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="profile-avatar-input"
-                  className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.profileModal.avatarLabel}
-                </label>
-                {avatarUrl.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAvatarUrl('');
-                      setFailedPreviewUrl(null);
-                      setErrorMessage(null);
-                    }}
-                    className="text-xs font-medium text-accent transition hover:text-accent-hover"
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="truncate font-display text-base font-bold text-ink">
+                    {trimmedName || user.name}
+                  </p>
+                  <p className="truncate font-mono text-xs text-ink-secondary">
+                    @{user.username}
+                  </p>
+                  <p
+                    className={`line-clamp-2 text-xs leading-relaxed ${
+                      trimmedBio.length > 0
+                        ? 'text-ink-secondary'
+                        : 'italic text-ink-muted'
+                    }`}
                   >
-                    {t.profileModal.clearAvatar}
-                  </button>
-                ) : null}
+                    {trimmedBio.length > 0
+                      ? trimmedBio
+                      : t.profileModal.bio.previewEmpty}
+                  </p>
+                  <p className="pt-0.5 text-[11px] text-ink-muted">
+                    {t.profileModal.visibleAt}{' '}
+                    <span className="font-mono font-medium text-ink">
+                      /u/{user.username}
+                    </span>
+                  </p>
+                </div>
               </div>
-              <input
-                id="profile-avatar-input"
-                type="url"
-                maxLength={500}
-                value={avatarUrl}
-                onChange={(event) => {
-                  setAvatarUrl(event.target.value);
-                  setFailedPreviewUrl(null);
-                  setErrorMessage(null);
-                }}
-                placeholder={t.profileModal.avatarPlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
-              />
-              {failedPreviewUrl === trimmedAvatarUrl &&
-              trimmedAvatarUrl.length > 0 ? (
-                <p className="text-[11px] text-accent">
-                  {t.profileModal.avatarPreviewError}
-                </p>
-              ) : (
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="profile-name-input"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.nameLabel}
+                  </label>
+                  <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                    {trimmedName.length} / 80
+                  </span>
+                </div>
+                <input
+                  id="profile-name-input"
+                  type="text"
+                  maxLength={80}
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setProfileError(null);
+                  }}
+                  placeholder={t.profileModal.namePlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="profile-bio-textarea"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.bio.label}
+                  </label>
+                  <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                    {bio.length} / 160
+                  </span>
+                </div>
+                <textarea
+                  id="profile-bio-textarea"
+                  rows={3}
+                  maxLength={160}
+                  value={bio}
+                  onChange={(event) => {
+                    setBio(event.target.value);
+                    setProfileError(null);
+                  }}
+                  placeholder={t.profileModal.bio.placeholder}
+                  className="w-full resize-none rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                />
                 <p className="text-[11px] leading-relaxed text-ink-muted">
-                  {t.profileModal.avatarHint}
+                  {t.profileModal.bio.hint}
                 </p>
-              )}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="profile-avatar-input"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.profileModal.avatarLabel}
+                  </label>
+                  {avatarUrl.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarUrl('');
+                        setFailedPreviewUrl(null);
+                        setProfileError(null);
+                      }}
+                      className="text-xs font-medium text-accent transition hover:text-accent-hover"
+                    >
+                      {t.profileModal.clearAvatar}
+                    </button>
+                  ) : null}
+                </div>
+                <input
+                  id="profile-avatar-input"
+                  type="url"
+                  maxLength={500}
+                  value={avatarUrl}
+                  onChange={(event) => {
+                    setAvatarUrl(event.target.value);
+                    setFailedPreviewUrl(null);
+                    setProfileError(null);
+                  }}
+                  placeholder={t.profileModal.avatarPlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+                />
+                {failedPreviewUrl === trimmedAvatarUrl &&
+                trimmedAvatarUrl.length > 0 ? (
+                  <p className="text-[11px] text-accent">
+                    {t.profileModal.avatarPreviewError}
+                  </p>
+                ) : (
+                  <p className="text-[11px] leading-relaxed text-ink-muted">
+                    {t.profileModal.avatarHint}
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-line bg-elevated/45 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+                {t.profileModal.publicUrlNotePrefix}{' '}
+                <span className="font-mono font-semibold text-ink">
+                  /u/{user.username}
+                </span>
+                . {t.profileModal.publicUrlNoteSuffix}
+              </div>
+
+              {profileError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                >
+                  {profileError}
+                </div>
+              ) : null}
             </div>
 
-            <div className="rounded-xl border border-line bg-elevated/45 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
-              {t.profileModal.publicUrlNotePrefix}{' '}
-              <span className="font-mono font-semibold text-ink">
-                /u/{user.username}
-              </span>
-              . {t.profileModal.publicUrlNoteSuffix}
+            <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-5 py-4">
+              <button
+                type="button"
+                disabled={isSavingProfile}
+                onClick={onClose}
+                className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-50"
+              >
+                {t.profileModal.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={isSavingProfile}
+                className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+              >
+                {isSavingProfile ? t.profileModal.saving : t.profileModal.save}
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {activeTab === 'security' ? (
+          <div
+            id="settings-panel-security"
+            role="tabpanel"
+            aria-labelledby="settings-tab-security"
+            className="flex-1 space-y-6 overflow-y-auto p-5"
+          >
+            <form
+              onSubmit={(event) => void handleChangePassword(event)}
+              className="space-y-4 rounded-2xl border border-line bg-elevated/40 p-4"
+            >
+              <div className="space-y-1">
+                <h3 className="font-display text-sm font-bold text-ink">
+                  {t.profileModal.security.changePasswordTitle}
+                </h3>
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  {t.profileModal.security.changePasswordSubtitle}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="security-current-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.profileModal.security.currentPasswordLabel}
+                </label>
+                <PasswordInput
+                  id="security-current-password"
+                  autoComplete="current-password"
+                  required
+                  disabled={isUpdatingPassword}
+                  value={currentPassword}
+                  onChange={(value) => {
+                    setCurrentPassword(value);
+                    setPasswordError(null);
+                    setPasswordSuccess(null);
+                  }}
+                  placeholder={t.profileModal.security.currentPasswordPlaceholder}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="security-new-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.profileModal.security.newPasswordLabel}
+                </label>
+                <PasswordInput
+                  id="security-new-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  showStrength
+                  disabled={isUpdatingPassword}
+                  value={newPassword}
+                  onChange={(value) => {
+                    setNewPassword(value);
+                    setPasswordError(null);
+                    setPasswordSuccess(null);
+                  }}
+                  placeholder={t.profileModal.security.newPasswordPlaceholder}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="security-confirm-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.profileModal.security.confirmPasswordLabel}
+                </label>
+                <PasswordInput
+                  id="security-confirm-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  disabled={isUpdatingPassword}
+                  value={confirmPassword}
+                  onChange={(value) => {
+                    setConfirmPassword(value);
+                    setPasswordError(null);
+                    setPasswordSuccess(null);
+                  }}
+                  placeholder={t.profileModal.security.confirmPasswordPlaceholder}
+                />
+              </div>
+
+              {passwordError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                >
+                  {passwordError}
+                </div>
+              ) : null}
+
+              {passwordSuccess ? (
+                <div
+                  role="status"
+                  className="rounded-xl border border-status-completed/35 bg-status-completed-soft px-3.5 py-2.5 text-xs font-medium text-status-completed"
+                >
+                  {passwordSuccess}
+                </div>
+              ) : null}
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={isUpdatingPassword}
+                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                >
+                  {isUpdatingPassword
+                    ? t.profileModal.security.updatingPassword
+                    : t.profileModal.security.updatePasswordButton}
+                </button>
+              </div>
+            </form>
+
+            <form
+              onSubmit={(event) => void handleDeleteAccount(event)}
+              className="space-y-4 rounded-2xl border border-status-dropped/35 bg-status-dropped-soft/35 p-4"
+            >
+              <div className="space-y-1">
+                <h3 className="font-display text-sm font-bold text-status-dropped">
+                  {t.profileModal.security.dangerZoneTitle}
+                </h3>
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  {t.profileModal.security.dangerZoneDescription}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="security-delete-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.profileModal.security.deletePasswordLabel}
+                </label>
+                <PasswordInput
+                  id="security-delete-password"
+                  autoComplete="current-password"
+                  required
+                  disabled={isDeletingAccount}
+                  value={deletePassword}
+                  onChange={(value) => {
+                    setDeletePassword(value);
+                    setDeleteError(null);
+                  }}
+                  placeholder={t.profileModal.security.deletePasswordPlaceholder}
+                />
+              </div>
+
+              {deleteError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-status-dropped/45 bg-surface px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                >
+                  {deleteError}
+                </div>
+              ) : null}
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={isDeletingAccount}
+                  className="rounded-xl border border-status-dropped/45 bg-status-dropped px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                >
+                  {isDeletingAccount
+                    ? t.profileModal.security.deletingAccount
+                    : t.profileModal.security.deleteAccountButton}
+                </button>
+              </div>
+            </form>
+          </div>
+        ) : null}
+
+        {activeTab === 'data' ? (
+          <div
+            id="settings-panel-data"
+            role="tabpanel"
+            aria-labelledby="settings-tab-data"
+            className="flex-1 space-y-5 overflow-y-auto p-5"
+          >
+            <div className="space-y-1.5">
+              <h3 className="font-display text-sm font-bold text-ink">
+                {t.profileModal.dataTab.title}
+              </h3>
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                {t.profileModal.dataTab.description}
+              </p>
             </div>
 
-            {errorMessage ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
+                <div className="space-y-1.5">
+                  <span className="inline-flex rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    JSON
+                  </span>
+                  <h4 className="font-display text-sm font-bold text-ink">
+                    {t.profileModal.dataTab.jsonTitle}
+                  </h4>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    {t.profileModal.dataTab.jsonDescription}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={downloadingFormat !== null}
+                  onClick={() => void handleExport('json')}
+                  className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                >
+                  {downloadingFormat === 'json'
+                    ? t.profileModal.dataTab.downloading
+                    : t.profileModal.dataTab.exportJsonButton}
+                </button>
+              </div>
+
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
+                <div className="space-y-1.5">
+                  <span className="inline-flex rounded-md border border-status-completed/35 bg-status-completed-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-status-completed">
+                    CSV · UTF-8
+                  </span>
+                  <h4 className="font-display text-sm font-bold text-ink">
+                    {t.profileModal.dataTab.csvTitle}
+                  </h4>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    {t.profileModal.dataTab.csvDescription}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={downloadingFormat !== null}
+                  onClick={() => void handleExport('csv')}
+                  className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent disabled:opacity-60"
+                >
+                  {downloadingFormat === 'csv'
+                    ? t.profileModal.dataTab.downloading
+                    : t.profileModal.dataTab.exportCsvButton}
+                </button>
+              </div>
+            </div>
+
+            {exportError ? (
               <div
                 role="alert"
                 className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
               >
-                {errorMessage}
+                {exportError}
               </div>
             ) : null}
-          </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-5 py-4">
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={onClose}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-50"
-            >
-              {t.profileModal.cancel}
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
-            >
-              {isSubmitting ? t.profileModal.saving : t.profileModal.save}
-            </button>
+            {exportSuccess ? (
+              <div
+                role="status"
+                className="rounded-xl border border-status-completed/35 bg-status-completed-soft px-3.5 py-2.5 text-xs font-medium text-status-completed"
+              >
+                {exportSuccess}
+              </div>
+            ) : null}
+
+            <div className="rounded-xl border border-line bg-elevated/40 px-3.5 py-3 text-[11px] leading-relaxed text-ink-muted">
+              <p>{t.profileModal.dataTab.privacyFootnote}</p>
+              <div className="mt-2 flex items-center gap-3 font-semibold text-ink-secondary">
+                <Link
+                  href="/privacy"
+                  onClick={onClose}
+                  className="underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+                >
+                  {t.landing.footer.privacyLink}
+                </Link>
+                <span aria-hidden="true">·</span>
+                <Link
+                  href="/terms"
+                  onClick={onClose}
+                  className="underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+                >
+                  {t.landing.footer.termsLink}
+                </Link>
+              </div>
+            </div>
           </div>
-        </form>
+        ) : null}
       </div>
     </div>
   );
@@ -369,7 +932,7 @@ export function ProfileSettingsModal({
 
   return (
     <ProfileSettingsModalContent
-      key={`${user.name}:${user.avatarUrl ?? ''}`}
+      key={`${user.name}:${user.avatarUrl ?? ''}:${user.bio ?? ''}`}
       user={user}
       onClose={onClose}
       onUpdated={onUpdated}

@@ -69,6 +69,7 @@ async function AuthenticatedLibrary() {
         name: session.user.name,
         username: session.user.username,
         avatarUrl: session.user.avatarUrl,
+        bio: session.user.bio,
       }}
       initialEntries={initialData.items}
       initialNextCursor={initialData.nextCursor}
@@ -77,6 +78,8 @@ async function AuthenticatedLibrary() {
       initialStatsSummary={{
         totalEpisodesWatched: stats.totalEpisodesWatched,
         averageScore: stats.averageScore,
+        ratedCount: stats.ratedCount,
+        scoreSum: stats.scoreSum,
       }}
     />
   );

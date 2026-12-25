@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { MEDIA_TYPE_BADGE_STYLES } from '@/components/library/entry-card';
 import { useI18n } from '@/components/providers/preferences-provider';
 import type { MediaType, UnifiedMediaItem } from '@/types/media';
@@ -24,6 +24,7 @@ interface MediaSearchBarProps {
   existingMediaKeys: Set<string>;
   addingKeys: Set<string>;
   onAddMedia: (item: UnifiedMediaItem) => Promise<void>;
+  inputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function buildMediaKey(
@@ -38,6 +39,7 @@ export function MediaSearchBar({
   existingMediaKeys,
   addingKeys,
   onAddMedia,
+  inputRef,
 }: MediaSearchBarProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
@@ -166,12 +168,13 @@ export function MediaSearchBar({
           </svg>
 
           <input
+            ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
             placeholder={t.library.search.placeholder}
             aria-label={t.library.search.inputAria}
-            className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-xl border border-line bg-canvas pl-10 pr-24 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent focus:outline-none"
           />
 
           {isSearching ? (
@@ -179,6 +182,16 @@ export function MediaSearchBar({
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
               {t.library.search.searching}
             </span>
+          ) : query.length === 0 ? (
+            <kbd
+              title={t.library.search.shortcutHint}
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-lg border border-line bg-elevated/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-muted sm:inline-flex"
+            >
+              <span>⌘K</span>
+              <span className="opacity-50">/</span>
+              <span>Ctrl K</span>
+            </kbd>
           ) : null}
         </div>
 

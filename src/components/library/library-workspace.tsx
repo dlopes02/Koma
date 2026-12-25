@@ -40,6 +40,31 @@ type SortOption = 'updated_desc' | 'score_desc' | 'title_asc';
 interface LibraryStatsSummary {
   totalEpisodesWatched: number;
   averageScore: number | null;
+  ratedCount: number;
+  scoreSum: number;
+}
+
+function computeAverageScore(
+  scoreSum: number,
+  ratedCount: number,
+): number | null {
+  if (ratedCount <= 0 || scoreSum <= 0) {
+    return null;
+  }
+  return Math.round((scoreSum / ratedCount) * 100) / 100;
+}
+
+function isEditableKeyboardTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tagName = target.tagName;
+  return (
+    tagName === 'INPUT' ||
+    tagName === 'TEXTAREA' ||
+    tagName === 'SELECT' ||
+    target.isContentEditable
+  );
 }
 
 interface LibraryWorkspaceProps {
@@ -47,6 +72,7 @@ interface LibraryWorkspaceProps {
     name: string;
     username: string;
     avatarUrl: string | null;
+    bio: string | null;
   };
   initialEntries: UserEntryDTO[];
   initialNextCursor: string | null;
@@ -281,6 +307,11 @@ export function LibraryWorkspace({
   const trackedProgressRef = useRef<Map<string, number>>(
     new Map(initialEntries.map((entry) => [entry.id, entry.progress])),
   );
+  const trackedScoreRef = useRef<Map<string, number | null>>(
+    new Map(initialEntries.map((entry) => [entry.id, entry.score])),
+  );
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const localFilterInputRef = useRef<HTMLInputElement | null>(null);
   const patchQueuesRef = useRef<Map<string, Promise<void>>>(new Map());
   const pendingMutationsCountRef = useRef<Map<string, number>>(new Map());
   const loadingCursorRef = useRef<string | null>(null);
@@ -301,6 +332,41 @@ export function LibraryWorkspace({
   useEffect(() => {
     typeFilterRef.current = typeFilter;
   }, [typeFilter]);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (selectedEntryId !== null || isProfileModalOpen) {
+        return;
+      }
+
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'k'
+      ) {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isEditableKeyboardTarget(event.target)
+      ) {
+        event.preventDefault();
+        localFilterInputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [isProfileModalOpen, selectedEntryId]);
 
   useEffect(() => {
     return () => {
@@ -409,6 +475,36 @@ export function LibraryWorkspace({
     [],
   );
 
+  const transitionScoreSummary = useCallback(
+    (entryId: string, nextScore: number | null) => {
+      if (!trackedScoreRef.current.has(entryId)) {
+        trackedScoreRef.current.set(entryId, nextScore);
+        return;
+      }
+      const prevScore = trackedScoreRef.current.get(entryId) ?? null;
+      if (prevScore === nextScore) {
+        return;
+      }
+      trackedScoreRef.current.set(entryId, nextScore);
+
+      const ratedDelta =
+        (nextScore !== null ? 1 : 0) - (prevScore !== null ? 1 : 0);
+      const sumDelta = (nextScore ?? 0) - (prevScore ?? 0);
+
+      setStatsSummary((prev) => {
+        const nextRatedCount = Math.max(0, prev.ratedCount + ratedDelta);
+        const nextScoreSum = Math.max(0, prev.scoreSum + sumDelta);
+        return {
+          ...prev,
+          ratedCount: nextRatedCount,
+          scoreSum: nextScoreSum,
+          averageScore: computeAverageScore(nextScoreSum, nextRatedCount),
+        };
+      });
+    },
+    [],
+  );
+
   const buildQueryString = useCallback(
     (cursor?: string) => {
       const { sort, order } = mapSortParams(sortOption);
@@ -485,6 +581,7 @@ export function LibraryWorkspace({
           if ((pendingMutationsCountRef.current.get(incoming.id) ?? 0) === 0) {
             trackedStatusRef.current.set(incoming.id, incoming.status);
             trackedProgressRef.current.set(incoming.id, incoming.progress);
+            trackedScoreRef.current.set(incoming.id, incoming.score);
           }
         }
         confirmedEntriesRef.current = nextConfirmed;
@@ -607,6 +704,7 @@ export function LibraryWorkspace({
           if ((pendingMutationsCountRef.current.get(incoming.id) ?? 0) === 0) {
             trackedStatusRef.current.set(incoming.id, incoming.status);
             trackedProgressRef.current.set(incoming.id, incoming.progress);
+            trackedScoreRef.current.set(incoming.id, incoming.score);
           }
         }
         registerKnownMediaKeys(page.items);
@@ -701,6 +799,20 @@ export function LibraryWorkspace({
         confirmedEntriesRef.current.set(created.id, created);
         trackedStatusRef.current.set(created.id, created.status);
         trackedProgressRef.current.set(created.id, created.progress);
+        trackedScoreRef.current.set(created.id, created.score);
+
+        if (created.score !== null) {
+          setStatsSummary((prev) => {
+            const nextRatedCount = prev.ratedCount + 1;
+            const nextScoreSum = prev.scoreSum + (created.score ?? 0);
+            return {
+              ...prev,
+              ratedCount: nextRatedCount,
+              scoreSum: nextScoreSum,
+              averageScore: computeAverageScore(nextScoreSum, nextRatedCount),
+            };
+          });
+        }
 
         if (created.status !== 'planned') {
           setStatusCounts((prev) => ({
@@ -789,9 +901,13 @@ export function LibraryWorkspace({
       if (!trackedProgressRef.current.has(entryId)) {
         trackedProgressRef.current.set(entryId, current.progress);
       }
+      if (!trackedScoreRef.current.has(entryId)) {
+        trackedScoreRef.current.set(entryId, current.score);
+      }
 
       transitionStatusCount(entryId, optimisticResult.nextEntry.status);
       transitionProgressCount(entryId, optimisticResult.nextEntry.progress);
+      transitionScoreSummary(entryId, optimisticResult.nextEntry.score);
 
       const remainsVisible = entryMatchesActiveFilters(
         optimisticResult.nextEntry,
@@ -817,6 +933,7 @@ export function LibraryWorkspace({
       const restoreConfirmedEntry = (fallbackConfirmed: UserEntryDTO) => {
         transitionStatusCount(entryId, fallbackConfirmed.status);
         transitionProgressCount(entryId, fallbackConfirmed.progress);
+        transitionScoreSummary(entryId, fallbackConfirmed.score);
 
         setEntries((prev) => {
           const matchesNow = entryMatchesActiveFilters(
@@ -884,6 +1001,7 @@ export function LibraryWorkspace({
             if (remaining <= 0) {
               transitionStatusCount(entryId, serverConfirmed.status);
               transitionProgressCount(entryId, serverConfirmed.progress);
+              transitionScoreSummary(entryId, serverConfirmed.score);
               setEntries((prev) => {
                 const matchesNow = entryMatchesActiveFilters(
                   serverConfirmed,
@@ -932,6 +1050,7 @@ export function LibraryWorkspace({
       t.library.messages.updateFailed,
       t.library.messages.updateRollbackNetworkError,
       transitionProgressCount,
+      transitionScoreSummary,
       transitionStatusCount,
     ],
   );
@@ -956,11 +1075,15 @@ export function LibraryWorkspace({
         trackedStatusRef.current.get(entryId) ?? confirmedSnapshot.status;
       const deletedProgress =
         trackedProgressRef.current.get(entryId) ?? confirmedSnapshot.progress;
+      const deletedScore = trackedScoreRef.current.has(entryId)
+        ? (trackedScoreRef.current.get(entryId) ?? null)
+        : confirmedSnapshot.score;
       const deletedType = confirmedSnapshot.media.type;
       const mediaKey = extractEntryMediaKey(confirmedSnapshot);
 
       trackedStatusRef.current.delete(entryId);
       trackedProgressRef.current.delete(entryId);
+      trackedScoreRef.current.delete(entryId);
       setStatusCounts((prev) => ({
         ...prev,
         all: Math.max(0, prev.all - 1),
@@ -970,13 +1093,25 @@ export function LibraryWorkspace({
         ...prev,
         [deletedType]: Math.max(0, prev[deletedType] - 1),
       }));
-      setStatsSummary((prev) => ({
-        ...prev,
-        totalEpisodesWatched: Math.max(
-          0,
-          prev.totalEpisodesWatched - deletedProgress,
-        ),
-      }));
+      setStatsSummary((prev) => {
+        const nextRatedCount =
+          deletedScore !== null
+            ? Math.max(0, prev.ratedCount - 1)
+            : prev.ratedCount;
+        const nextScoreSum =
+          deletedScore !== null
+            ? Math.max(0, prev.scoreSum - deletedScore)
+            : prev.scoreSum;
+        return {
+          totalEpisodesWatched: Math.max(
+            0,
+            prev.totalEpisodesWatched - deletedProgress,
+          ),
+          ratedCount: nextRatedCount,
+          scoreSum: nextScoreSum,
+          averageScore: computeAverageScore(nextScoreSum, nextRatedCount),
+        };
+      });
       setKnownMediaKeys((prev) => {
         if (!prev.has(mediaKey)) {
           return prev;
@@ -998,6 +1133,7 @@ export function LibraryWorkspace({
           confirmedEntriesRef.current.get(entryId) ?? confirmedSnapshot;
         trackedStatusRef.current.set(entryId, latestConfirmed.status);
         trackedProgressRef.current.set(entryId, latestConfirmed.progress);
+        trackedScoreRef.current.set(entryId, latestConfirmed.score);
         setStatusCounts((prev) => ({
           ...prev,
           all: prev.all + 1,
@@ -1007,11 +1143,23 @@ export function LibraryWorkspace({
           ...prev,
           [latestConfirmed.media.type]: prev[latestConfirmed.media.type] + 1,
         }));
-        setStatsSummary((prev) => ({
-          ...prev,
-          totalEpisodesWatched:
-            prev.totalEpisodesWatched + latestConfirmed.progress,
-        }));
+        setStatsSummary((prev) => {
+          const nextRatedCount =
+            latestConfirmed.score !== null
+              ? prev.ratedCount + 1
+              : prev.ratedCount;
+          const nextScoreSum =
+            latestConfirmed.score !== null
+              ? prev.scoreSum + latestConfirmed.score
+              : prev.scoreSum;
+          return {
+            totalEpisodesWatched:
+              prev.totalEpisodesWatched + latestConfirmed.progress,
+            ratedCount: nextRatedCount,
+            scoreSum: nextScoreSum,
+            averageScore: computeAverageScore(nextScoreSum, nextRatedCount),
+          };
+        });
         registerKnownMediaKeys([latestConfirmed]);
 
         if (
@@ -1157,6 +1305,14 @@ export function LibraryWorkspace({
                 @{profileUser.username}
               </span>
             </button>
+            <button
+              type="button"
+              disabled={isSigningOut}
+              onClick={() => void handleSignOut()}
+              className="inline-flex h-8 items-center rounded-xl border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-60"
+            >
+              {isSigningOut ? t.library.signingOut : t.library.signOut}
+            </button>
           </div>
         </div>
       </header>
@@ -1227,13 +1383,23 @@ export function LibraryWorkspace({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsProfileModalOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-secondary transition hover:border-accent/50 hover:text-ink"
-              >
-                <span>{t.library.editProfile}</span>
-              </button>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsProfileModalOpen(true)}
+                  className="flex items-center justify-center rounded-xl border border-line bg-canvas px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition hover:border-accent/50 hover:text-ink"
+                >
+                  <span>{t.library.editProfile}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isSigningOut}
+                  onClick={() => void handleSignOut()}
+                  className="flex items-center justify-center rounded-xl border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-status-dropped/45 hover:text-status-dropped disabled:opacity-60"
+                >
+                  {isSigningOut ? t.library.signingOut : t.library.signOut}
+                </button>
+              </div>
             </div>
 
             <nav
@@ -1423,6 +1589,7 @@ export function LibraryWorkspace({
           </div>
 
           <MediaSearchBar
+            inputRef={searchInputRef}
             existingMediaKeys={knownMediaKeys}
             addingKeys={addingKeys}
             onAddMedia={handleAddMedia}
@@ -1468,6 +1635,7 @@ export function LibraryWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-1 flex-wrap items-center gap-2">
                   <input
+                    ref={localFilterInputRef}
                     type="search"
                     value={localQuery}
                     onChange={(event) => setLocalQuery(event.target.value)}
