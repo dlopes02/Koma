@@ -38,6 +38,39 @@ export interface UserEntryDTO {
   media: UserEntryMediaDTO;
 }
 
+export interface PublicUserProfileDTO {
+  id: string;
+  name: string;
+  username: string;
+  avatarUrl: string | null;
+  /** ISO-8601 timestamp string */
+  createdAt: string;
+}
+
+export interface ScoreDistributionItem {
+  score: number;
+  count: number;
+}
+
+export interface UserProfileStatsDTO {
+  totalEntries: number;
+  totalEpisodesWatched: number;
+  averageScore: number | null;
+  ratedCount: number;
+  byStatus: Record<EntryStatus, number>;
+  byType: Record<MediaType, number>;
+  scoreDistribution: ScoreDistributionItem[];
+}
+
+export interface PublicProfileResponse {
+  profile: PublicUserProfileDTO;
+  stats: UserProfileStatsDTO;
+  entries: {
+    items: UserEntryDTO[];
+    nextCursor: string | null;
+  };
+}
+
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
