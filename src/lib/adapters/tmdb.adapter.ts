@@ -15,6 +15,10 @@ const tmdbSearchEnvelopeSchema = z.object({
   results: z.array(z.unknown()),
 });
 
+const tmdbTvDetailsSchema = z.object({
+  number_of_episodes: z.number().nullable().optional(),
+});
+
 const tmdbMediaItemSchema = z.object({
   id: z.number().int(),
   media_type: z.string().optional(),
@@ -118,21 +122,32 @@ function normalizeTmdbItem(
   };
 }
 
+function applyTmdbAuth(
+  url: URL,
+  headers: Record<string, string>,
+): boolean {
+  const readAccessToken = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
+  const apiKey = process.env.TMDB_API_KEY?.trim();
+
+  if (readAccessToken) {
+    headers.Authorization = `Bearer ${readAccessToken}`;
+    return true;
+  }
+
+  if (apiKey) {
+    url.searchParams.set('api_key', apiKey);
+    return true;
+  }
+
+  return false;
+}
+
 export class TmdbAdapter implements MediaProviderAdapter {
   readonly source = 'tmdb' as const;
 
   async search(options: SearchProviderOptions): Promise<AdapterCandidateItem[]> {
     if (options.type === 'anime') {
       return [];
-    }
-
-    const readAccessToken = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
-    const apiKey = process.env.TMDB_API_KEY?.trim();
-
-    if (!readAccessToken && !apiKey) {
-      throw new Error(
-        'TMDB credentials are not configured (TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY).',
-      );
     }
 
     const endpoint =
@@ -151,10 +166,10 @@ export class TmdbAdapter implements MediaProviderAdapter {
       Accept: 'application/json',
     };
 
-    if (readAccessToken) {
-      headers.Authorization = `Bearer ${readAccessToken}`;
-    } else if (apiKey) {
-      url.searchParams.set('api_key', apiKey);
+    if (!applyTmdbAuth(url, headers)) {
+      throw new Error(
+        'TMDB credentials are not configured (TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY).',
+      );
     }
 
     const response = await fetch(url.toString(), {
@@ -205,5 +220,66 @@ export class TmdbAdapter implements MediaProviderAdapter {
     }
 
     return candidates;
+  }
+
+  async getTvTotalEpisodes(
+    externalId: string,
+    signal?: AbortSignal,
+  ): Promise<number | null> {
+    const trimmedId = externalId.trim();
+    if (!trimmedId) {
+      return null;
+    }
+
+    const url = new URL(
+      `${TMDB_API_BASE_URL}/tv/${encodeURIComponent(trimmedId)}`,
+    );
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    };
+
+    if (!applyTmdbAuth(url, headers)) {
+      console.error(
+        '[TmdbAdapter.getTvTotalEpisodes] TMDB credentials are not configured.',
+      );
+      return null;
+    }
+
+    try {
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers,
+        signal: buildSignal(signal),
+      });
+
+      if (!response.ok) {
+        console.error(
+          `[TmdbAdapter.getTvTotalEpisodes] TMDB request failed with HTTP ${response.status} for externalId=${trimmedId}.`,
+        );
+        return null;
+      }
+
+      const payload: unknown = await response.json();
+      const parsed = tmdbTvDetailsSchema.safeParse(payload);
+      if (!parsed.success) {
+        console.error(
+          `[TmdbAdapter.getTvTotalEpisodes] TMDB returned an unexpected payload for externalId=${trimmedId}.`,
+        );
+        return null;
+      }
+
+      const total = parsed.data.number_of_episodes;
+      if (typeof total === 'number' && Number.isInteger(total) && total > 0) {
+        return total;
+      }
+
+      return null;
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : 'UnknownError';
+      console.error(
+        `[TmdbAdapter.getTvTotalEpisodes] Failed to fetch TV details (${reason}) for externalId=${trimmedId}.`,
+      );
+      return null;
+    }
   }
 }

@@ -183,4 +183,110 @@ describe('TmdbAdapter', () => {
       adapter.search({ query: 'dune', type: 'movie', limit: 10 }),
     ).rejects.toThrow(/HTTP 401/);
   });
+
+  describe('getTvTotalEpisodes', () => {
+    it('returns number_of_episodes when TMDB responds with a positive integer', async () => {
+      process.env.TMDB_READ_ACCESS_TOKEN = 'test-bearer-token';
+      fetchMock.mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 1396, number_of_episodes: 62 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+      const adapter = new TmdbAdapter();
+      const total = await adapter.getTvTotalEpisodes('1396');
+
+      expect(total).toBe(62);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [requestUrl, requestInit] = fetchMock.mock.calls[0] ?? [];
+      expect(String(requestUrl)).toBe('https://api.themoviedb.org/3/tv/1396');
+      expect(requestInit?.headers).toEqual({
+        Accept: 'application/json',
+        Authorization: 'Bearer test-bearer-token',
+      });
+    });
+
+    it('uses TMDB_API_KEY fallback when bearer token is absent', async () => {
+      process.env.TMDB_API_KEY = 'secret-key-123';
+      fetchMock.mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 1399, number_of_episodes: 73 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+      const adapter = new TmdbAdapter();
+      const total = await adapter.getTvTotalEpisodes('1399');
+
+      expect(total).toBe(73);
+      const [requestUrl] = fetchMock.mock.calls[0] ?? [];
+      expect(String(requestUrl)).toBe(
+        'https://api.themoviedb.org/3/tv/1399?api_key=secret-key-123',
+      );
+    });
+
+    it.each([
+      ['null', { number_of_episodes: null }],
+      ['zero', { number_of_episodes: 0 }],
+      ['negative', { number_of_episodes: -5 }],
+      ['missing', {}],
+    ])(
+      'returns null when number_of_episodes is %s',
+      async (_label, payload) => {
+        process.env.TMDB_READ_ACCESS_TOKEN = 'test-bearer-token';
+        fetchMock.mockResolvedValueOnce(
+          new Response(JSON.stringify(payload), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+
+        const adapter = new TmdbAdapter();
+        const total = await adapter.getTvTotalEpisodes('1396');
+
+        expect(total).toBeNull();
+      },
+    );
+
+    it('returns null and logs safely on HTTP failure without exposing credentials', async () => {
+      process.env.TMDB_API_KEY = 'super-secret-api-key';
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      fetchMock.mockResolvedValueOnce(
+        new Response('Not Found', { status: 404 }),
+      );
+
+      const adapter = new TmdbAdapter();
+      const total = await adapter.getTvTotalEpisodes('999999');
+
+      expect(total).toBeNull();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy.mock.calls[0]?.join(' ')).not.toContain(
+        'super-secret-api-key',
+      );
+    });
+
+    it('returns null without network call when credentials are missing', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const adapter = new TmdbAdapter();
+      const total = await adapter.getTvTotalEpisodes('1396');
+
+      expect(total).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns null on timeout or network error', async () => {
+      process.env.TMDB_READ_ACCESS_TOKEN = 'test-bearer-token';
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      fetchMock.mockRejectedValueOnce(new DOMException('Aborted', 'TimeoutError'));
+
+      const adapter = new TmdbAdapter();
+      const total = await adapter.getTvTotalEpisodes('1396');
+
+      expect(total).toBeNull();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
