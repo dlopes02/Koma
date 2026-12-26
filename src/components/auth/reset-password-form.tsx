@@ -136,7 +136,7 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
               </Link>
             </div>
           ) : (
-            <div className="velvet-surface min-w-0 space-y-6 rounded-3xl p-5 sm:p-7">
+            <div className="velvet-surface min-w-0 space-y-6 rounded-3xl border-line-strong p-5 sm:p-7 dark:border-line">
               <div className="space-y-2">
                 <Link
                   href="/"

@@ -231,7 +231,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                 return (
                   <div
                     key={segment.key}
-                    className="min-w-0 space-y-2 rounded-2xl border border-line bg-elevated/45 p-3"
+                    className="min-w-0 space-y-2 rounded-2xl border border-line bg-elevated/70 p-3 dark:bg-elevated/45"
                   >
                     <div className="flex min-w-0 items-center justify-between gap-1.5 text-xs">
                       <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink-secondary">
@@ -294,7 +294,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
 
               const barToneClass =
                 bucket.count <= 0
-                  ? 'bg-subtle/80'
+                  ? 'bg-subtle dark:bg-subtle/80'
                   : isPeak
                     ? 'bg-gradient-to-t from-[#912F40] via-[#DF5B72] to-[#EAB34B] shadow-[0_0_16px_-2px_rgba(234,179,75,0.55)]'
                     : bucket.score >= 8
@@ -319,7 +319,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                         ? 'font-bold text-gold'
                         : bucket.count > 0
                           ? 'text-ink-secondary group-hover:text-ink'
-                          : 'text-ink-muted/40'
+                          : 'text-ink-muted dark:text-ink-muted/40'
                     }`}
                   >
                     {bucket.count}

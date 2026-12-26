@@ -111,7 +111,7 @@ export function ForgotPasswordForm({
           y={14}
           className="mx-auto my-8 w-full min-w-0 max-w-md"
         >
-          <div className="velvet-surface min-w-0 space-y-6 rounded-3xl p-5 sm:p-7">
+          <div className="velvet-surface min-w-0 space-y-6 rounded-3xl border-line-strong p-5 sm:p-7 dark:border-line">
             <div className="space-y-2">
               <Link
                 href="/"
@@ -158,7 +158,7 @@ export function ForgotPasswordForm({
                       setErrorMessage(null);
                       setTurnstileResetKey((prev) => prev + 1);
                     }}
-                    className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985]"
+                    className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985]"
                   >
                     {t.auth.forgotPassword.sendAnother}
                   </button>

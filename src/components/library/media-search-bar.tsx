@@ -327,7 +327,7 @@ export function MediaSearchBar({
                       }
                       placeholder={t.library.search.placeholder}
                       aria-label={t.library.search.inputAria}
-                      className="h-12 w-full min-w-0 rounded-2xl border border-line-strong bg-canvas pl-10 pr-10 text-sm font-medium text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:text-base"
+                      className="h-12 w-full min-w-0 rounded-2xl border border-line-strong bg-surface pl-10 pr-10 text-sm font-medium text-ink shadow-xs placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:text-base dark:bg-canvas"
                     />
 
                     {query.length > 0 ? (
@@ -567,7 +567,7 @@ export function MediaSearchBar({
                             handleQueryChange(suggestion);
                             inputRef.current?.focus();
                           }}
-                          className="inline-flex h-7 items-center rounded-full border border-line-strong bg-elevated px-3 text-xs font-medium text-ink transition hover:border-accent-bright/60 hover:bg-surface"
+                          className="inline-flex h-7 items-center rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated dark:hover:bg-surface"
                         >
                           {suggestion}
                         </button>

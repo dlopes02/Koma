@@ -1454,7 +1454,7 @@ export function LibraryWorkspace({
                       href={`/u/${profileUser.username}`}
                       aria-label={t.library.publicProfile}
                       title={t.library.publicProfile}
-                      className="inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-elevated/80 px-2 text-[11px] font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated hover:text-accent-bright"
+                      className="inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2 text-[11px] font-semibold text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated hover:text-accent-bright dark:bg-elevated/80"
                     >
                       <svg
                         aria-hidden="true"
@@ -1483,7 +1483,7 @@ export function LibraryWorkspace({
                       className={`inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-semibold transition ${
                         copiedProfileLink
                           ? 'border-status-completed/55 bg-status-completed-soft text-status-completed'
-                          : 'border-line-strong bg-elevated/80 text-ink hover:border-accent-bright/60 hover:bg-elevated'
+                          : 'border-line-strong bg-surface text-ink shadow-xs hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated/80'
                       }`}
                     >
                       {copiedProfileLink ? (
@@ -1537,7 +1537,7 @@ export function LibraryWorkspace({
                     onClick={() => setIsProfileModalOpen(true)}
                     aria-label={t.library.accountSettings}
                     title={t.library.accountSettings}
-                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-elevated/80 px-2.5 text-[11px] font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2.5 text-[11px] font-semibold text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated/80"
                   >
                     <svg
                       aria-hidden="true"
@@ -1774,7 +1774,7 @@ export function LibraryWorkspace({
               className={`inline-flex h-8 shrink-0 items-center justify-center rounded-xl border px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
                 copiedProfileLink
                   ? 'border-status-completed/55 bg-status-completed-soft text-status-completed'
-                  : 'border-line-strong bg-canvas text-ink hover:border-accent-bright/70 hover:bg-elevated'
+                  : 'border-line-strong bg-surface text-ink shadow-xs hover:border-accent-bright/70 hover:bg-elevated dark:bg-canvas'
               }`}
             >
               {copiedProfileLink ? t.library.copied : t.library.copyLink}
@@ -1800,7 +1800,7 @@ export function LibraryWorkspace({
                     className={`relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                       isActive
                         ? 'text-accent-ink'
-                        : 'border border-line bg-surface text-ink-secondary hover:text-ink'
+                        : 'border border-line-strong bg-surface text-ink-secondary shadow-xs hover:text-ink dark:border-line'
                     }`}
                   >
                     {isActive ? (
@@ -1870,7 +1870,7 @@ export function LibraryWorkspace({
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className={`h-9 w-full min-w-0 rounded-xl border border-line-strong bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+                    className={`h-9 w-full min-w-0 rounded-xl border border-line-strong bg-surface pl-3 text-xs text-ink shadow-xs placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none dark:bg-canvas ${
                       localQuery.length > 0 ? 'pr-8' : 'pr-3'
                     }`}
                   />
@@ -1904,7 +1904,7 @@ export function LibraryWorkspace({
                   className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                     activeMobileFiltersCount > 0
                       ? 'border-accent/55 bg-accent-soft text-accent-bright'
-                      : 'border-line-strong bg-canvas text-ink hover:border-accent-bright/70 hover:bg-elevated'
+                      : 'border-line-strong bg-surface text-ink shadow-xs hover:border-accent-bright/70 hover:bg-elevated dark:bg-canvas'
                   }`}
                 >
                   <svg
@@ -1941,7 +1941,7 @@ export function LibraryWorkspace({
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className="h-9 w-full min-w-0 rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                    className="h-9 w-full min-w-0 rounded-xl border border-line-strong bg-surface pl-3 pr-8 text-xs text-ink shadow-xs placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none dark:bg-canvas"
                   />
                   {localQuery.length > 0 ? (
                     <button
@@ -1981,7 +1981,7 @@ export function LibraryWorkspace({
                     onChange={(event) =>
                       setSortOption(event.target.value as SortOption)
                     }
-                    className="h-9 w-auto appearance-none truncate rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-accent-bright/60 focus:border-accent-bright focus:outline-none"
+                    className="h-9 w-auto appearance-none truncate rounded-xl border border-line-strong bg-surface pl-3 pr-8 text-xs font-medium text-ink shadow-xs transition hover:border-accent-bright/60 focus:border-accent-bright focus:outline-none dark:bg-canvas"
                   >
                     {sortOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -1995,7 +1995,7 @@ export function LibraryWorkspace({
                 <div
                   role="group"
                   aria-label={t.common.views.label}
-                  className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line-strong bg-canvas p-0.5 text-xs font-semibold"
+                  className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line-strong bg-surface p-0.5 text-xs font-semibold shadow-xs dark:bg-canvas"
                 >
                   <button
                     type="button"
@@ -2160,7 +2160,7 @@ export function LibraryWorkspace({
                         setTypeFilter('all');
                         setLocalQuery('');
                       }}
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-elevated px-4 text-xs font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-surface"
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated dark:hover:bg-surface"
                     >
                       {t.library.filtersReset}
                     </button>
@@ -2234,7 +2234,7 @@ export function LibraryWorkspace({
                   type="button"
                   onClick={() => setIsMobileFilterSheetOpen(false)}
                   aria-label={t.detailModal.close}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-elevated text-ink transition hover:border-accent-bright/60"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated"
                 >
                   <svg
                     aria-hidden="true"
@@ -2269,7 +2269,7 @@ export function LibraryWorkspace({
                         className={`flex h-10 items-center justify-between rounded-xl border px-3 text-xs font-semibold transition ${
                           isActive
                             ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line-strong bg-canvas text-ink'
+                            : 'border-line-strong bg-surface text-ink shadow-xs dark:bg-canvas'
                         }`}
                       >
                         <span className="inline-flex items-center gap-2 truncate">
@@ -2308,7 +2308,7 @@ export function LibraryWorkspace({
                         className={`inline-flex h-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold leading-none transition ${
                           isActive
                             ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line-strong bg-canvas text-ink'
+                            : 'border-line-strong bg-surface text-ink shadow-xs dark:bg-canvas'
                         }`}
                       >
                         <span className="truncate">{option.label}</span>
@@ -2359,7 +2359,7 @@ export function LibraryWorkspace({
                     setSortOption('updated_desc');
                     handleViewModeChange('gallery');
                   }}
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-elevated text-xs font-semibold text-ink transition hover:border-accent-bright/60"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-surface text-xs font-semibold text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated dark:bg-elevated"
                 >
                   {t.library.filtersReset}
                 </button>

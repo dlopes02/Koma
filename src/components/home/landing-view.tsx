@@ -163,7 +163,7 @@ export function LandingFinalActions({ username }: SessionUsernameProps) {
       </Link>
       <Link
         href="/login"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-canvas/80 px-6 text-sm font-medium leading-none whitespace-nowrap text-ink transition duration-200 hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985]"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-6 text-sm font-medium leading-none whitespace-nowrap text-ink shadow-xs transition duration-200 hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985] dark:bg-canvas/80"
       >
         {t.landing.finalCta.secondaryGuest}
       </Link>
@@ -913,9 +913,9 @@ export function LandingView({
             className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
             style={{
               maskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 66%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 22%, #000 46%)',
               WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 66%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 22%, #000 46%)',
             }}
           >
             <AnimatePresence mode="wait">
@@ -934,18 +934,18 @@ export function LandingView({
                     fill
                     priority
                     sizes="(min-width: 1024px) 70vw, 100vw"
-                    className="animate-ken-burns object-cover object-center opacity-25 dark:opacity-65"
+                    className="animate-ken-burns object-cover object-center opacity-35 lg:opacity-95 dark:opacity-65"
                     onError={() => markImageFailed(heroStageImageErrorKey)}
                   />
                 ) : (
-                  <div className="animate-ken-burns h-full w-full opacity-35 dark:opacity-100">
+                  <div className="animate-ken-burns h-full w-full opacity-35 lg:opacity-95 dark:opacity-100">
                     <HeroStageBackdrop slideId={activeSlide.id} />
                   </div>
                 )}
               </motion.div>
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/45 to-canvas/75 dark:from-[#080705] dark:via-transparent dark:to-[#080705]/55" />
+            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/80 to-canvas/35 lg:from-canvas/85 lg:via-transparent lg:via-20% lg:to-transparent dark:from-[#080705] dark:via-transparent dark:to-[#080705]/55" />
           </div>
 
           <div
@@ -953,7 +953,7 @@ export function LandingView({
             className="pointer-events-none absolute inset-0 block dark:hidden"
             style={{
               backgroundImage:
-                'radial-gradient(840px circle at 16% 24%, rgba(158, 43, 64, 0.08), transparent 62%), radial-gradient(720px circle at 84% 28%, rgba(217, 136, 15, 0.06), transparent 64%)',
+                'radial-gradient(640px circle at 14% 28%, rgba(158, 43, 64, 0.08), transparent 60%)',
             }}
           />
 
@@ -1055,7 +1055,7 @@ export function LandingView({
                 y={18}
                 className="flex min-w-0 flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6"
               >
-                <div className="velvet-glass w-full min-w-0 max-w-md rounded-2xl border border-line p-4 text-ink sm:p-5 dark:border-white/20 dark:bg-[#101014]/82 dark:text-[#FFFFFA] dark:shadow-[inset_0_1px_0_rgba(255,255,250,0.12),0_22px_48px_-20px_rgba(0,0,0,0.8)]">
+                <div className="w-full min-w-0 max-w-md rounded-2xl border border-[#8F9BB3] bg-white/95 p-4 text-ink shadow-[0_24px_56px_-14px_rgba(15,17,23,0.32)] backdrop-blur-xl sm:p-5 dark:border-white/20 dark:bg-[#101014]/82 dark:text-[#FFFFFA] dark:shadow-[inset_0_1px_0_rgba(255,255,250,0.12),0_22px_48px_-20px_rgba(0,0,0,0.8)]">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-secondary dark:text-[#B4B6C2]">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent-bright dark:bg-[#DF5B72]" />

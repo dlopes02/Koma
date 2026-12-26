@@ -132,7 +132,7 @@ export function PublicProfileHeader({
 
       <section className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 lg:px-10">
         <CinemaReveal immediate y={12} duration={0.45}>
-          <div className="velvet-surface relative overflow-hidden rounded-3xl border-line-strong p-5 sm:p-8 lg:p-10">
+          <div className="velvet-surface relative overflow-hidden rounded-3xl border-line-strong p-5 sm:p-8 lg:p-10 dark:border-line-strong">
             {/* Dynamic Cinematographic Backdrop from Highlight #1 */}
             {featuredPosterUrl ? (
               <div
@@ -145,10 +145,10 @@ export function PublicProfileHeader({
                   fill
                   priority
                   sizes="100vw"
-                  className="scale-125 object-cover opacity-30 blur-3xl dark:opacity-35"
+                  className="scale-125 object-cover opacity-35 blur-3xl dark:opacity-35"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/75 to-canvas/35 dark:from-[#080705] dark:via-[#080705]/70 dark:to-[#080705]/30" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,transparent_25%,var(--bg-canvas)_95%)] dark:bg-[radial-gradient(ellipse_at_top_right,transparent_25%,#080705_95%)]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-surface/45 dark:from-[#080705] dark:via-[#080705]/70 dark:to-[#080705]/30" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,transparent_25%,var(--bg-surface)_95%)] dark:bg-[radial-gradient(ellipse_at_top_right,transparent_25%,#080705_95%)]" />
               </div>
             ) : (
               <div
@@ -228,7 +228,7 @@ export function PublicProfileHeader({
                   className={`inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold leading-none whitespace-nowrap backdrop-blur-md transition ${
                     copied
                       ? 'border-status-completed/55 bg-status-completed-soft text-status-completed'
-                      : 'border-line-strong bg-surface/90 text-ink shadow-xs hover:border-accent-bright/70 hover:bg-elevated hover:text-accent-bright'
+                      : 'border-line-strong bg-surface text-ink shadow-xs hover:border-accent-bright/70 hover:bg-elevated hover:text-accent-bright dark:bg-surface/90'
                   } ${!isOwnProfile ? 'w-full sm:w-auto' : ''}`}
                 >
                   {copied ? (
