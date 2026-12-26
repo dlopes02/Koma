@@ -8,7 +8,6 @@ export function getIntlLocale(locale: Locale): string {
 export const dictionaries: Record<Locale, Dictionary> = {
   pt: {
     common: {
-      brandTagline: 'Estúdio Visual Unificado',
       switchToLight: 'Ativar modo claro',
       switchToDark: 'Ativar modo escuro',
       lightModeShort: 'Claro',
@@ -75,14 +74,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ctaSecondaryGuest: 'Iniciar sessão',
       ctaPrimaryAuth: 'Abrir a minha biblioteca',
       ctaSecondaryAuthPrefix: 'Perfil público',
-      metrics: {
-        sourcesLabel: 'Catálogo duplo',
-        sourcesValue: 'TMDB + AniList',
-        engineLabel: 'Mutações UI',
-        engineValue: '0ms Otimista',
-        identityLabel: 'Estatísticas',
-        identityValue: '100% PostgreSQL',
-      },
       showcase: {
         handle: '/u/editorial',
         liveTag: 'PERFIL PARTILHÁVEL',
@@ -249,8 +240,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       pillarsSection: {
         eyebrow: 'Experiência',
         title: 'Como usar o Koma, passo a passo.',
-        subtitle:
-          'O Koma é o teu arquivo de filmes, séries e anime: guardas o que vês, dás notas e partilhas a tua lista. Segue os quatro passos por ordem.',
         bento: {
           searchQuery: 'Frieren',
           profileHandle: '/u/o-teu-nome',
@@ -300,8 +289,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         primaryAuth: 'Continuar na minha biblioteca',
       },
       footer: {
-        tagline: 'Koma — Neo-Editorial Visual Tracking Studio',
-        stack: 'Next.js 16 · React 19 · Drizzle ORM · PostgreSQL · TMDB & AniList',
+        copyright: '© 2026 dlopes02. Todos os direitos reservados.',
         privacyLink: 'Privacidade',
         termsLink: 'Termos',
       },
@@ -860,7 +848,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
   },
   en: {
     common: {
-      brandTagline: 'Unified Visual Studio',
       switchToLight: 'Switch to light mode',
       switchToDark: 'Switch to dark mode',
       lightModeShort: 'Light',
@@ -927,14 +914,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ctaSecondaryGuest: 'Sign in',
       ctaPrimaryAuth: 'Open my library',
       ctaSecondaryAuthPrefix: 'Public profile',
-      metrics: {
-        sourcesLabel: 'Dual catalog',
-        sourcesValue: 'TMDB + AniList',
-        engineLabel: 'UI mutations',
-        engineValue: '0ms Optimistic',
-        identityLabel: 'Analytics',
-        identityValue: '100% PostgreSQL',
-      },
       showcase: {
         handle: '/u/editorial',
         liveTag: 'SHAREABLE PROFILE',
@@ -1101,8 +1080,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
       pillarsSection: {
         eyebrow: 'Experience',
         title: 'How to use Koma, step by step.',
-        subtitle:
-          'Koma is your archive of movies, series and anime: save what you watch, rate it and share your list. Follow the four steps in order.',
         bento: {
           searchQuery: 'Frieren',
           profileHandle: '/u/your-name',
@@ -1152,8 +1129,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         primaryAuth: 'Continue to my library',
       },
       footer: {
-        tagline: 'Koma — Neo-Editorial Visual Tracking Studio',
-        stack: 'Next.js 16 · React 19 · Drizzle ORM · PostgreSQL · TMDB & AniList',
+        copyright: '© 2026 dlopes02. All rights reserved.',
         privacyLink: 'Privacy',
         termsLink: 'Terms',
       },

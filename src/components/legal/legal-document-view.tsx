@@ -256,7 +256,7 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
 
       <footer className="relative z-10 border-t border-line bg-surface/50 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-ink-muted sm:px-6 lg:px-10">
-          <span>{t.landing.footer.tagline}</span>
+          <span>{t.landing.footer.copyright}</span>
           <div className="flex items-center gap-4 font-medium text-ink-secondary">
             <Link
               href="/privacy"

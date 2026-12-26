@@ -1116,9 +1116,6 @@ export function LandingView({
                 <KomaLogo variant="full" size="md" />
               </span>
             </Link>
-            <span className="hidden h-6 items-center rounded-full border border-line bg-surface/80 px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary md:inline-flex">
-              {t.common.brandTagline}
-            </span>
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
@@ -1246,35 +1243,6 @@ export function LandingView({
 
                 <CinemaStaggerItem y={14} className="pt-1">
                   {heroCtaSlot}
-                </CinemaStaggerItem>
-
-                <CinemaStaggerItem y={12}>
-                  <div className="grid max-w-lg grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5 border-t border-line pt-5 sm:gap-4 dark:border-[#40434E]/45">
-                    <div className="min-w-0">
-                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted dark:text-[#7B7E8C]">
-                        {t.landing.metrics.sourcesLabel}
-                      </p>
-                      <p className="mt-1 truncate font-mono text-xs font-bold text-ink sm:text-sm dark:text-[#FFFFFA]">
-                        {t.landing.metrics.sourcesValue}
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted dark:text-[#7B7E8C]">
-                        {t.landing.metrics.engineLabel}
-                      </p>
-                      <p className="mt-1 truncate font-mono text-xs font-bold text-ink sm:text-sm dark:text-[#FFFFFA]">
-                        {t.landing.metrics.engineValue}
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted dark:text-[#7B7E8C]">
-                        {t.landing.metrics.identityLabel}
-                      </p>
-                      <p className="mt-1 truncate font-mono text-xs font-bold text-ink sm:text-sm dark:text-[#FFFFFA]">
-                        {t.landing.metrics.identityValue}
-                      </p>
-                    </div>
-                  </div>
                 </CinemaStaggerItem>
               </CinemaStagger>
 
@@ -1851,24 +1819,19 @@ export function LandingView({
         {/* Interactive Visual Bento Section (4 Pillars) */}
         <section className="border-t border-line bg-surface/35">
           <div className="mx-auto w-full max-w-[1920px] px-4 py-14 sm:px-6 sm:py-18 lg:px-10">
-            <CinemaReveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-2xl space-y-2">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="h-5 w-1 shrink-0 rounded-full bg-accent"
-                  />
-                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
-                    {t.landing.pillarsSection.eyebrow}
-                  </p>
-                </div>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                  {t.landing.pillarsSection.title}
-                </h2>
+            <CinemaReveal className="space-y-2">
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-1 shrink-0 rounded-full bg-accent"
+                />
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
+                  {t.landing.pillarsSection.eyebrow}
+                </p>
               </div>
-              <p className="max-w-md text-xs leading-relaxed text-ink-secondary sm:text-sm">
-                {t.landing.pillarsSection.subtitle}
-              </p>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                {t.landing.pillarsSection.title}
+              </h2>
             </CinemaReveal>
 
             <CinemaStagger className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
@@ -1947,16 +1910,7 @@ export function LandingView({
 
       <footer className="border-t border-line bg-surface/50 py-6">
         <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-3 px-4 text-center text-xs text-ink-muted sm:flex-row sm:px-6 sm:text-left lg:px-10">
-          <div className="inline-flex items-center gap-3 font-medium text-ink-secondary">
-            <KomaLogo variant="full" size="sm" />
-            <span
-              className="hidden text-line-strong sm:inline"
-              aria-hidden="true"
-            >
-              ·
-            </span>
-            <span className="hidden sm:inline">{t.landing.footer.tagline}</span>
-          </div>
+          <KomaLogo variant="full" size="sm" />
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <Link
@@ -1978,7 +1932,7 @@ export function LandingView({
               |
             </span>
             <span className="font-mono text-[11px]">
-              {t.landing.footer.stack}
+              {t.landing.footer.copyright}
             </span>
           </div>
         </div>

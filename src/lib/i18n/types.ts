@@ -65,7 +65,6 @@ export interface LegalSectionCopy {
 
 export interface Dictionary {
   common: {
-    brandTagline: string;
     switchToLight: string;
     switchToDark: string;
     lightModeShort: string;
@@ -131,14 +130,6 @@ export interface Dictionary {
     ctaSecondaryGuest: string;
     ctaPrimaryAuth: string;
     ctaSecondaryAuthPrefix: string;
-    metrics: {
-      sourcesLabel: string;
-      sourcesValue: string;
-      engineLabel: string;
-      engineValue: string;
-      identityLabel: string;
-      identityValue: string;
-    };
     showcase: {
       handle: string;
       liveTag: string;
@@ -185,7 +176,6 @@ export interface Dictionary {
     pillarsSection: {
       eyebrow: string;
       title: string;
-      subtitle: string;
       bento: {
         searchQuery: string;
         profileHandle: string;
@@ -206,8 +196,7 @@ export interface Dictionary {
       primaryAuth: string;
     };
     footer: {
-      tagline: string;
-      stack: string;
+      copyright: string;
       privacyLink: string;
       termsLink: string;
     };
