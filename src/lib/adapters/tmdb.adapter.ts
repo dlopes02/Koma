@@ -10,7 +10,7 @@ import type {
   SearchProviderOptions,
 } from './types';
 
-const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
+export const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
 const TMDB_TIMEOUT_MS = 4000;
 const TMDB_ANIMATION_GENRE_ID = 16;
@@ -53,7 +53,7 @@ const tmdbMediaItemSchema = z.object({
 
 type TmdbRawItem = z.infer<typeof tmdbMediaItemSchema>;
 
-function extractReleaseYear(dateValue: string | null | undefined): number | null {
+export function extractReleaseYear(dateValue: string | null | undefined): number | null {
   if (!dateValue) {
     return null;
   }
@@ -83,7 +83,7 @@ function normalizeOriginalTitle(
   return trimmed;
 }
 
-function buildSignal(externalSignal?: AbortSignal): AbortSignal {
+export function buildSignal(externalSignal?: AbortSignal): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(TMDB_TIMEOUT_MS);
   return externalSignal
     ? AbortSignal.any([externalSignal, timeoutSignal])
@@ -138,7 +138,7 @@ function normalizeTmdbItem(
   };
 }
 
-function applyTmdbAuth(
+export function applyTmdbAuth(
   url: URL,
   headers: Record<string, string>,
 ): boolean {

@@ -30,6 +30,7 @@ import {
   SlidingTabPill,
 } from '@/components/shared/motion-primitives';
 import { LocaleControls } from '@/components/shared/locale-controls';
+import { LandingSearch } from '@/components/home/landing-search';
 import type {
   HeroShowcaseItem,
   ShowcaseMediaId,
@@ -1099,8 +1100,8 @@ export function LandingView({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-bright/45 to-transparent"
         />
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-1 px-2.5 sm:gap-3 sm:px-6 lg:px-10">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center justify-between gap-x-1 px-2.5 sm:gap-x-3 sm:px-6 md:flex-nowrap lg:px-10">
+          <div className="flex h-16 min-w-0 items-center gap-3">
             <Link
               href="/"
               aria-label="Koma"
@@ -1118,7 +1119,10 @@ export function LandingView({
             </Link>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+          {/* Own row on phones, centred between logo and actions from md up */}
+          <LandingSearch className="order-last mb-2.5 w-full md:order-none md:mx-auto md:mb-0 md:max-w-xl md:flex-1" />
+
+          <div className="flex h-16 shrink-0 items-center gap-1 sm:gap-2.5">
             <LocaleControls />
             {headerNavSlot}
           </div>

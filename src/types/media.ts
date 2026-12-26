@@ -29,6 +29,43 @@ export interface TvSeasonsResponse {
   seasons: TvSeasonDTO[];
 }
 
+export interface MediaPersonDTO {
+  name: string;
+  imageUrl: string | null;
+}
+
+export interface MediaCastMemberDTO extends MediaPersonDTO {
+  /** Character played by a live-action actor (movies and TV only). */
+  character: string | null;
+  /** Japanese voice actor of an anime character. */
+  voiceActor: MediaPersonDTO | null;
+}
+
+export interface MediaDetailsDTO {
+  externalId: string;
+  source: MediaSource;
+  type: MediaType;
+  title: string;
+  originalTitle: string | null;
+  releaseYear: number | null;
+  /** Movie length, or typical episode length for TV and anime. */
+  runtimeMinutes: number | null;
+  seasonCount: number | null;
+  episodeCount: number | null;
+  /** Average audience score on a 0–10 scale. */
+  score: number | null;
+  genres: string[];
+  overview: string | null;
+  overviewLanguage: 'pt' | 'en' | null;
+  posterUrl: string | null;
+  backdropUrl: string | null;
+  trailerYoutubeId: string | null;
+  /** Director (movie), creators (TV) or main studios (anime). */
+  credits: string[];
+  cast: MediaCastMemberDTO[];
+  images: string[];
+}
+
 export interface UserEntryMediaDTO {
   id: string;
   externalId: string;

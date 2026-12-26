@@ -18,6 +18,7 @@
 - **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
 - **Estúdio Widescreen Poster-First, `<AccountMenu />` Global & Virtual Scrolling:** Workspace `/library` com barra lateral (*rail*) em desktop, barra de navegação inferior (*mobile bottom nav*) em ecrãs pequenos, menu global `<AccountMenu />` unificado em `/`, `/library` e `/u/[username]` (atalhos para Biblioteca, Perfil Público, cópia de link, Definições e Terminar Sessão), cartões *poster-first* limpos (2:3) e alternador de vista **Galeria (até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
 - **Spotlight `⌘K` com Recomendações Rotativas, Filtragem & Nota Média em Tempo Real na `/library`:** Pesquisa global em modal Spotlight (`⌘K` / `Ctrl+K`) que, no estado vazio, apresenta lotes rotativos de 6 tendências em cache (`getSpotlightRecommendations()` sobre `getHeroShowcasePool()`) filtráveis por formato e com botão de atualização; contadores reais por estado, formato e nota média (`scoreSum` / `ratedCount`) calculados em PostgreSQL com atualização otimista instantânea e rollback seguro, atalho `/` para filtro local, pedidos canceláveis (`AbortController`) em `GET /api/entries` e paginação determinística por cursor.
+- **Pesquisa Informativa na Landing Page:** Barra de pesquisa no menu da página inicial (`Ctrl+K` / `⌘K`), só de consulta e sem conta, para filmes, séries e anime: ano, duração, sinopse, géneros, nota, trailer (YouTube, carregado só ao reproduzir), elenco ou personagens com vozes e galeria de imagens. Não adiciona à biblioteca nem permite avaliar.
 - **Centro de Definições em 3 Abas (Perfil, Segurança & Portabilidade de Dados):**
   - **Perfil (`PATCH /api/profile`):** Edição de nome, URL de avatar (`http:`/`https:`, com `referrerPolicy="no-referrer"` para compatibilidade com avatares Google) e biografia curta (`bio` até 160 caracteres) com pré-visualização ao vivo e zero exposição de `email`.
   - **Segurança:** Alteração de palavra-passe (com revogação automática de outras sessões) e **Eliminação Definitiva de Conta** protegida por confirmação de palavra-passe — ou, em contas **Google-only** (sem palavra-passe local), cartão informativo dedicado e confirmação explícita por `@username`.
@@ -56,6 +57,7 @@ src/
 │   │   ├── entries/            # GET/POST /api/entries, PATCH/DELETE /api/entries/[id] & GET /api/entries/export
 │   │   ├── health/             # GET /api/health (SELECT 1 + latência PostgreSQL)
 │   │   ├── media/tv-seasons/   # GET /api/media/tv-seasons/[externalId] (temporadas TMDB em cache)
+│   │   ├── media/details/      # GET /api/media/details/[type]/[externalId] (ficha completa TMDB/AniList em cache)
 │   │   ├── profile/            # PATCH /api/profile (nome, avatar e bio até 160 chars)
 │   │   ├── search/             # GET /api/search (TMDB + AniList com rate limit)
 │   │   └── users/[username]/   # GET /api/users/[username] (perfil, stats, top 4 highlights e entradas)

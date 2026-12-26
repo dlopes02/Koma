@@ -6,13 +6,13 @@ import type {
   SearchProviderOptions,
 } from './types';
 
-const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co';
+export const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co';
 const ANILIST_TIMEOUT_MS = 4000;
 
 const SEARCH_ANIME_QUERY = `
 query SearchAnime($search: String!, $perPage: Int!) {
   Page(page: 1, perPage: $perPage) {
-    media(search: $search, type: ANIME, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
+    media(search: $search, type: ANIME, isAdult: false, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
       id
       title {
         english
@@ -87,7 +87,7 @@ const anilistResponseSchema = z.object({
 
 type AniListRawMedia = z.infer<typeof anilistMediaSchema>;
 
-function buildSignal(externalSignal?: AbortSignal): AbortSignal {
+export function buildSignal(externalSignal?: AbortSignal): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(ANILIST_TIMEOUT_MS);
   return externalSignal
     ? AbortSignal.any([externalSignal, timeoutSignal])

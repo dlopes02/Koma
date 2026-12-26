@@ -124,6 +124,30 @@ export interface Dictionary {
     ctaSecondaryGuest: string;
     ctaPrimaryAuth: string;
     ctaSecondaryAuthPrefix: string;
+    search: {
+      triggerPlaceholder: string;
+      dialogAria: string;
+      hint: string;
+      back: string;
+      synopsis: string;
+      noSynopsis: string;
+      englishSynopsis: string;
+      trailer: string;
+      playTrailer: string;
+      noTrailer: string;
+      cast: string;
+      characters: string;
+      voiceLabel: string;
+      gallery: string;
+      perEpisode: string;
+      season: string;
+      seasons: string;
+      director: string;
+      creators: string;
+      studio: string;
+      detailsError: string;
+      retry: string;
+    };
     showcase: {
       handle: string;
       liveTag: string;
