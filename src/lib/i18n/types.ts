@@ -486,6 +486,10 @@ export interface Dictionary {
   profileModal: {
     title: string;
     subtitle: string;
+    securityTitle: string;
+    securitySubtitle: string;
+    dataTitle: string;
+    dataSubtitle: string;
     closeAria: string;
     visibleAt: string;
     nameLabel: string;
@@ -597,9 +601,11 @@ export interface Dictionary {
       ratedSingular: string;
       ratedPlural: string;
       byFormatTitle: string;
+      titlesCountSingular: string;
       titlesCountLabel: string;
       byStatusTitle: string;
       scoreDistTitle: string;
+      ratingsCountSingular: string;
       ratingsCountLabel: string;
       histogramAria: string;
       scoreTooltipLabel: string;

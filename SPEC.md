@@ -24,6 +24,7 @@
    - Server routes query **TMDB (REST)** and **AniList (GraphQL)** in parallel through typed adapters that normalize responses into a single `UnifiedMediaItem` contract with cross-provider deduplication.
    - Official showcase artwork for the unified catalog preview, ranked highlights, and split-screen auth panel is resolved server-side via `getShowcaseMedia()` (`src/lib/showcase/showcase-media.ts`) using Next.js 16 `'use cache'` with `cacheLife('days')`. In parallel, `getHeroShowcasePool()` (`'use cache'` + `cacheLife('hours')`) aggregates trending movies, TV series, and anime from TMDB and AniList to power both the rotating 5-trend Hero Stage (rotating batches on reload, every 5 minutes, or on manual `↻` trigger) and the rotating 6-item empty-state Spotlight `⌘K` recommendations (`getSpotlightRecommendations()`), with strict URL allowlisting and graceful fallback to *Velvet Cinema* artwork.
 2. **Normalized Database Cache (`media_items`):**
+   - TMDB TV season breakdowns are not persisted: `getCachedTmdbTvSeasons()` (`src/lib/media/tv-seasons.service.ts`, `'use cache'` + `cacheLife('days')`) fetches them on demand, and the pure helpers in `src/lib/media/tv-seasons.ts` map the stored cumulative `progress` to a season/episode position and back.
    - `media_items` only persists titles that users actually add to their library, avoiding unbounded catalog ingestion while keeping user entries fast and relational.
    - Composite uniqueness on `(source, external_id, type)` prevents numeric ID collisions between TMDB movies and TV shows.
 3. **Public Profiles & SQL-Aggregated Stats:**
@@ -48,7 +49,7 @@
 ├── README.md
 └── src/
     ├── app/                  # Next.js 16 App Router pages, layouts & API routes
-    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id], /entries/export, /profile, /users/[username], /health)
+    │   ├── api/              # Route handlers (/search, /auth/[...all], /entries, /entries/[id], /entries/export, /profile, /users/[username], /media/tv-seasons/[externalId], /health)
     │   ├── icon.tsx          # Dynamic 64x64 PNG Koma brand favicon (next/og)
     │   ├── apple-icon.tsx    # Dynamic 180x180 PNG Apple Touch Icon (next/og)
     │   ├── opengraph-image.tsx # Root landing page 1200x630 OpenGraph card (next/og)
@@ -63,7 +64,7 @@
     │   ├── auth/             # AuthVisualPanel, GoogleAuthButton, PasswordInput, TurnstileWidget & split-screen forms
     │   ├── home/             # Widescreen Velvet Cinema LandingView (rotating 5-trend Hero Stage via getHeroShowcasePool, cached showcase) & Suspense-streamed session CTAs
     │   ├── legal/            # Bilingual LegalDocumentView for Privacy Policy and Terms of Use
-    │   ├── library/          # MediaSearchBar (Spotlight ⌘K + rotating recommendations), EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace
+    │   ├── library/          # MediaSearchBar (Spotlight ⌘K + rotating recommendations), EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace; EntryDetailModal includes the season/episode breakdown for TMDB TV
     │   ├── profile/          # PublicProfileHeader, ProfileHighlightsStrip (Top 4), ProfileStatsPanel & PublicLibrarySection
     │   ├── providers/        # PreferencesProvider (Velvet Cinema Dark / Gallery White Light & PT/EN locale hooks)
     │   └── shared/           # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid (up to 6 cols) & ThemeLocaleControls
@@ -76,6 +77,7 @@
     │   ├── email/            # Transactional Resend email helper with dev console fallback
     │   ├── entries/          # Domain CRUD service, cursor pagination, export & anti-IDOR guards
     │   ├── i18n/             # Strictly typed PT & EN dictionaries + key-parity unit tests
+    │   ├── media/            # TMDB TV season/episode mapping helpers (tv-seasons.ts) & cached service (tv-seasons.service.ts)
     │   ├── security/         # Sliding-window rate limiter & Cloudflare Turnstile verification
     │   ├── showcase/         # Cached getShowcaseMedia(), getHeroShowcasePool() & getSpotlightRecommendations() (TMDB + AniList, 'use cache')
     │   ├── users/            # Public profile service & PostgreSQL aggregation queries
@@ -131,6 +133,7 @@
 - `GET /api/health` — Database connectivity probe (`SELECT 1`) returning `{ status: 'ok', database: 'connected', latencyMs, timestamp }` (`200`) or sanitized `503 degraded` with `Cache-Control: no-store`.
 - `GET /api/search` — Parallel TMDB + AniList unified search with deduplication and `search` sliding-window rate limiting (`45/min` per IP).
 - `GET|POST /api/auth/[...all]` — Better Auth handlers (sign-up, sign-in, optional Google OAuth `/sign-in/social` + `/callback/google` with automatic unique `username` generation and trusted account linking via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, sign-out, session, `request-password-reset`, `reset-password`, `change-password`, `delete-user`) wrapped with `auth` rate limiting (`15/15m` per IP on sensitive actions including `/sign-in/social`) and optional Cloudflare Turnstile verification (`x-turnstile-token` on email/password actions only).
+- `GET /api/media/tv-seasons/[externalId]` — TMDB TV season breakdown (`TvSeasonsResponse`): Zod-validated numeric `externalId` (`400 VALIDATION_ERROR`), per-IP rate limit using the `search` preset, `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`, and graceful degradation to `200` with `totalEpisodes: null`, `seasons: []` and `no-store` when TMDB data is unavailable.
 - `GET /api/entries` — Authenticated library listing with status/type filters, sorting, and deterministic cursor pagination.
 - `GET /api/entries/export` — Authenticated data portability export (`?format=json|csv`, `10/5m` rate limit) omitting PII (`email`, `userId`) and neutralizing CSV Formula Injection (`=`, `+`, `-`, `@`, `\t`, `\r`) with UTF-8 BOM.
 - `POST /api/entries` — Authenticated entry creation (`60/min` `mutations` rate limit) with server-side TMDB TV `totalEpisodes` hydration, transactional `media_items` upsert, and `409 CONFLICT` duplicate protection.
@@ -141,7 +144,7 @@
 - `/forgot-password` & `/reset-password` — Editorial split-screen password recovery flow (generic enumeration-safe confirmation + `<Suspense>`-wrapped token reset).
 - `/privacy` & `/terms` — Bilingual (`PT | EN`) Privacy Policy and Terms of Use pages including TMDB & AniList attributions.
 - `/robots.txt` & `/sitemap.xml` (`src/app/robots.ts`, `src/app/sitemap.ts`) — Static crawler rules disallowing `/api/` and `/library`, plus cached static sitemap.
-- `/icon` & `/opengraph-image` (`src/app/icon.tsx`, `src/app/opengraph-image.tsx`) — Dynamic `32x32` editorial favicon and `1200x630` root OpenGraph PNG generated via `next/og`.
+- `/icon` & `/opengraph-image` (`src/app/icon.tsx`, `src/app/opengraph-image.tsx`) — Dynamic `64x64` editorial favicon and `1200x630` root OpenGraph PNG generated via `next/og`.
 - `/u/[username]` — Shareable read-only public profile page with bio, Top 4 Highlights strip (`score >= 8`), SQL KPIs, segmented format/status bars, 1–10 score histogram, abort-safe pagination, review modal, and virtualized grid.
 - `/u/[username]/opengraph-image` — Dynamic `1200x630` PNG OpenGraph card generated via `next/og` (`ImageResponse`) with real user metrics and graceful brand fallback.
 
@@ -149,6 +152,7 @@
 
 - `MediaSource`, `MediaType`, `EntryStatus`
 - `UnifiedMediaItem`: canonical normalized media payload returned by search adapters.
+- `TvSeasonDTO` / `TvSeasonsResponse`: season number, name and episode count per season, returned by `GET /api/media/tv-seasons/[externalId]`.
 - `UserEntryDTO`: serialized entry with nested `media` summary and ISO-8601 `updatedAt`.
 - `PublicUserProfileDTO`: sanitized public user identity (`id`, `name`, `username`, `avatarUrl`, `bio`, `createdAt`).
 - `UserProfileStatsDTO`: PostgreSQL-aggregated user metrics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `scoreSum`, `byStatus`, `byType`, `scoreDistribution`).

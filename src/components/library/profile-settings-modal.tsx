@@ -463,6 +463,23 @@ function ProfileSettingsModalContent({
     }
   }
 
+  const tabHeadings: Record<SettingsTab, { title: string; subtitle: string }> =
+    {
+      profile: {
+        title: t.profileModal.title,
+        subtitle: t.profileModal.subtitle,
+      },
+      security: {
+        title: t.profileModal.securityTitle,
+        subtitle: t.profileModal.securitySubtitle,
+      },
+      data: {
+        title: t.profileModal.dataTitle,
+        subtitle: t.profileModal.dataSubtitle,
+      },
+    };
+  const tabHeading = tabHeadings[activeTab];
+
   const tabs: { id: SettingsTab; label: string }[] = [
     { id: 'profile', label: t.profileModal.tabs.profile },
     { id: 'security', label: t.profileModal.tabs.security },
@@ -500,10 +517,10 @@ function ProfileSettingsModalContent({
                 id="profile-settings-modal-title"
                 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl"
               >
-                {t.profileModal.title}
+                {tabHeading.title}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                {t.profileModal.subtitle}
+                {tabHeading.subtitle}
               </p>
             </div>
 
@@ -657,7 +674,7 @@ function ProfileSettingsModalContent({
                         @{user.username}
                       </p>
                       <p
-                        className={`line-clamp-2 break-words text-xs leading-relaxed ${
+                        className={`line-clamp-2 whitespace-pre-line break-words text-xs leading-relaxed ${
                           trimmedBio.length > 0
                             ? 'text-ink-secondary'
                             : 'italic text-ink-muted'

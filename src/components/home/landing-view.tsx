@@ -945,7 +945,13 @@ export function LandingView({
           formatLabel,
           year: item.year,
           score: item.score,
-          progress: item.progress,
+          // Movies ('1 / 1') and uncounted trends ('Top') carry no episode count.
+          progress:
+            item.formatKey === 'movie' ||
+            item.progress === '1 / 1' ||
+            item.progress === 'Top'
+              ? ''
+              : item.progress,
           statusLabel: t.landing.heroShowcase.trendingLabel,
           source: item.source.toUpperCase(),
           synopsis: item.synopsis,
@@ -1129,13 +1135,7 @@ export function LandingView({
           {/* Crossfading Cinema Stage Backdrop with Ken Burns */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
-            style={{
-              maskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 22%, #000 46%)',
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 22%, #000 46%)',
-            }}
+            className="hero-backdrop-mask pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -1153,18 +1153,18 @@ export function LandingView({
                     fill
                     priority
                     sizes="(min-width: 1024px) 70vw, 100vw"
-                    className="animate-ken-burns object-cover object-center opacity-35 lg:opacity-95 dark:opacity-65"
+                    className="animate-ken-burns object-cover object-center opacity-60 sm:opacity-70 lg:opacity-95 dark:opacity-65"
                     onError={() => markImageFailed(heroStageImageErrorKey)}
                   />
                 ) : (
-                  <div className="animate-ken-burns h-full w-full opacity-35 lg:opacity-95 dark:opacity-100">
+                  <div className="animate-ken-burns h-full w-full opacity-60 sm:opacity-70 lg:opacity-95 dark:opacity-100">
                     <HeroStageBackdrop slideId={activeSlide.fallbackBackdropId} />
                   </div>
                 )}
               </motion.div>
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/80 to-canvas/35 lg:from-canvas/85 lg:via-transparent lg:via-20% lg:to-transparent dark:from-[#080705] dark:via-transparent dark:to-[#080705]/55" />
+            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 to-canvas/15 lg:from-canvas/85 lg:via-transparent lg:via-20% lg:to-transparent dark:from-[#080705] dark:via-transparent dark:to-[#080705]/55" />
           </div>
 
           <div
@@ -1322,7 +1322,9 @@ export function LandingView({
                                 className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[activeSlide.formatKey]}`}
                               />
                               <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary dark:text-[#B4B6C2]">
-                                {activeSlide.statusLabel} · {activeSlide.progress}
+                                {activeSlide.progress
+                                  ? `${activeSlide.statusLabel} · ${activeSlide.progress}`
+                                  : activeSlide.statusLabel}
                               </span>
                             </div>
                             <h2 className="truncate font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl dark:text-[#FFFFFA]">

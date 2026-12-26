@@ -332,7 +332,9 @@ export function MediaSearchBar({
                 {item.releaseYear}
               </span>
             ) : null}
-            {item.totalEpisodes ? (
+            {item.type !== 'movie' &&
+            item.totalEpisodes !== null &&
+            item.totalEpisodes > 0 ? (
               <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
                 · {item.totalEpisodes} {t.library.search.episodesShort}
               </span>

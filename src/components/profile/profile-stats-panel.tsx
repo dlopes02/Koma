@@ -137,7 +137,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
             <p className="font-display text-3xl font-extrabold tracking-tight tabular-nums text-gold sm:text-4xl">
               {stats.averageScore !== null
-                ? `★ ${stats.averageScore.toFixed(2)}`
+                ? `★ ${stats.averageScore.toFixed(1)}`
                 : '—'}
             </p>
             {stats.averageScore !== null ? (
@@ -165,7 +165,10 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                 {t.publicProfile.stats.byFormatTitle}
               </h2>
               <span className="shrink-0 font-mono text-xs tabular-nums whitespace-nowrap text-ink-muted">
-                {stats.totalEntries} {t.publicProfile.stats.titlesCountLabel}
+                {stats.totalEntries}{' '}
+                {stats.totalEntries === 1
+                  ? t.publicProfile.stats.titlesCountSingular
+                  : t.publicProfile.stats.titlesCountLabel}
               </span>
             </div>
 
@@ -272,7 +275,10 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
               {t.publicProfile.stats.scoreDistTitle}
             </h2>
             <span className="shrink-0 font-mono text-xs tabular-nums whitespace-nowrap text-ink-muted">
-              {stats.ratedCount} {t.publicProfile.stats.ratingsCountLabel}
+              {stats.ratedCount}{' '}
+              {stats.ratedCount === 1
+                ? t.publicProfile.stats.ratingsCountSingular
+                : t.publicProfile.stats.ratingsCountLabel}
             </span>
           </div>
 

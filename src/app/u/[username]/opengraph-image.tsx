@@ -484,7 +484,7 @@ export default async function OpenGraphImage({
               }}
             >
               {stats.averageScore !== null
-                ? `★ ${stats.averageScore.toFixed(2)}`
+                ? `★ ${stats.averageScore.toFixed(1)}`
                 : '—'}
             </span>
           </div>

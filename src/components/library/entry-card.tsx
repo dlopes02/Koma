@@ -517,8 +517,8 @@ export function EntryCard({
             </span>
           ) : null}
           {entry.score !== null ? (
-            <span className="inline-flex shrink-0 items-center font-mono font-bold tabular-nums text-gold sm:hidden">
-              · ★ {entry.score}
+            <span className="inline-flex shrink-0 items-center rounded border border-gold/30 bg-gold-soft px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums text-gold sm:hidden">
+              ★ {entry.score}
             </span>
           ) : null}
           {hasReview ? (

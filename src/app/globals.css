@@ -344,6 +344,23 @@ input[type="search"]::-webkit-search-results-decoration {
   );
 }
 
+@media (min-width: 1024px) {
+  .hero-backdrop-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.45) 22%,
+      #000 46%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.45) 22%,
+      #000 46%
+    );
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -2475,18 +2475,25 @@ export function LibraryWorkspace({
               fill="none"
               className="h-5 w-5"
             >
-              <circle
-                cx="10"
-                cy="10"
-                r="2.75"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
               <path
-                d="M10 3.2v1.6M10 15.2v1.6M16.8 10h-1.6M4.8 10H3.2M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1M14.8 14.8l-1.1-1.1M6.3 6.3L5.2 5.2"
+                d="M3 6h7.5M15.5 6H17M3 14h1.5M9.5 14H17"
                 stroke="currentColor"
                 strokeWidth="1.6"
                 strokeLinecap="round"
+              />
+              <circle
+                cx="13"
+                cy="6"
+                r="2.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <circle
+                cx="7"
+                cy="14"
+                r="2.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
               />
             </svg>
             <span className="leading-none">{t.library.mobileNav.account}</span>

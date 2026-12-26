@@ -219,7 +219,7 @@ export function PublicProfileHeader({
                   </div>
 
                   {profile.bio && profile.bio.trim().length > 0 ? (
-                    <p className="max-w-2xl break-words pt-1 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                    <p className="max-w-2xl whitespace-pre-line break-words pt-1 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
                       {profile.bio}
                     </p>
                   ) : null}

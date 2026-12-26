@@ -12,6 +12,7 @@
 - **Cache Relacional Seletiva (`media_items`):** Persistência em PostgreSQL apenas das obras adicionadas pelos utilizadores, com hidratação automática de `totalEpisodes` em séries TMDB e chave composta `(source, external_id, type)`.
 - **Tracking Instantâneo e Sem Race Conditions:** Fila sequencial de mutações otimistas por entrada (`PATCH /api/entries/[id]`) apoiada no último estado confirmado pelo servidor, com transição automática para `completed` ao atingir o último episódio e rollback seguro em caso de falha.
 - **Modal de Detalhe, Notas e Reviews:** Edição acessível de estado, progresso por episódio, classificação `1–10` e críticas/apontamentos até 2000 caracteres.
+- **Temporadas de Séries de TV (TMDB):** No `EntryDetailModal`, o progresso de uma série TMDB é apresentado e editado por **temporada e episódio**, mantendo-se guardado como um único contador cumulativo (sem alterações ao esquema). Os dados vêm de `GET /api/media/tv-seasons/[externalId]` (validação Zod do ID numérico, *rate limit* por IP, cache `'use cache'` de dias e `Cache-Control` público longo); se o TMDB não responder, a rota devolve uma lista vazia com `no-store` e o modal mantém o controlo de episódios simples.
 - **Identidade Visual "Velvet Cinema" & Marca Koma (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Velvet Cinema* (`#080705`, `#40434E`, carmesim/vinho `#912F40` / `#702632`, `#FFFFFA` e dourado `#EAB34B`), tema claro **Gallery White** (`#EEF1F6` / `#FFFFFF` com tinta `#0F1117`, contornos nítidos e acentos `#9E2B40` / `#B46E09`), animações cinematográficas com `framer-motion`, logótipo SVG personalizado (`KomaLogo`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
 - **Vitrine Cinematográfica & Hero Rotativo de 5 Tendências (TMDB + AniList):** Serviço server-side `src/lib/showcase/showcase-media.ts` com `'use cache'`: `getShowcaseMedia()` (`cacheLife('days')`) carrega capas e *backdrops* oficiais da vitrine e do painel de autenticação, enquanto `getHeroShowcasePool()` (`cacheLife('hours')`) compõe um pool curado de filmes, séries e anime em tendência (TMDB + AniList, validação Zod e allowlist `image.tmdb.org` / `s4.anilist.co`), alimentando o Hero Stage rotativo de 5 destaques (rotação por lote ao recarregar, a cada 5 minutos ou manualmente via `↻`) com fallback automático para os SVGs/gradientes *Velvet Cinema*.
 - **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
@@ -54,6 +55,7 @@ src/
 │   │   ├── auth/[...all]/      # Better Auth handlers + rate limit & Turnstile guard
 │   │   ├── entries/            # GET/POST /api/entries, PATCH/DELETE /api/entries/[id] & GET /api/entries/export
 │   │   ├── health/             # GET /api/health (SELECT 1 + latência PostgreSQL)
+│   │   ├── media/tv-seasons/   # GET /api/media/tv-seasons/[externalId] (temporadas TMDB em cache)
 │   │   ├── profile/            # PATCH /api/profile (nome, avatar e bio até 160 chars)
 │   │   ├── search/             # GET /api/search (TMDB + AniList com rate limit)
 │   │   └── users/[username]/   # GET /api/users/[username] (perfil, stats, top 4 highlights e entradas)
@@ -77,6 +79,7 @@ src/
 │   └── shared/                 # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid & ThemeLocaleControls
 ├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL incrementais
 ├── lib/                        # Adaptadores, showcase cacheado (TMDB/AniList), auth + username, segurança, email, serviços e Zod v4
+│   └── media/                  # tv-seasons.ts (mapeamento temporada/episódio) e tv-seasons.service.ts (cache)
 └── types/                      # Contratos TypeScript partilhados (DTOs e erros de API)
 ```
 
