@@ -1220,7 +1220,7 @@ export function LandingView({
                 </CinemaStaggerItem>
 
                 <CinemaStaggerItem y={18} className="space-y-3.5">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-bright dark:text-[#DF5B72]">
+                  <p className="hero-text-halo font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-bright dark:text-[#DF5B72]">
                     {t.landing.eyebrow}
                   </p>
                   <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl xl:text-[64px] xl:leading-[1.01] dark:text-[#FFFFFA]">
@@ -1230,7 +1230,7 @@ export function LandingView({
                     </span>
                     {t.landing.titleAfter}
                   </h1>
-                  <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base dark:text-[#B4B6C2]">
+                  <p className="hero-text-halo max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base dark:text-[#B4B6C2]">
                     {t.landing.subtitle}
                   </p>
                 </CinemaStaggerItem>

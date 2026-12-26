@@ -344,6 +344,20 @@ input[type="search"]::-webkit-search-results-decoration {
   );
 }
 
+/* Keeps small hero text legible over dark artwork (light theme, below lg). */
+@media (max-width: 1023.98px) {
+  html:not(.dark) .hero-text-halo {
+    text-shadow:
+      0 0 2px var(--bg-canvas),
+      0 0 2px var(--bg-canvas),
+      0 0 4px var(--bg-canvas),
+      0 0 4px var(--bg-canvas),
+      0 0 6px var(--bg-canvas),
+      0 0 10px var(--bg-canvas),
+      0 0 16px var(--bg-canvas);
+  }
+}
+
 @media (min-width: 1024px) {
   .hero-backdrop-mask {
     mask-image: linear-gradient(
