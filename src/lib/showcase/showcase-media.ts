@@ -62,6 +62,7 @@ export interface HeroShowcaseItem {
 
 const HERO_POOL_MAX_PER_SOURCE = 10;
 const HERO_POOL_MAX_ITEMS = 25;
+const TRENDING_POOL_MAX_ITEMS = 30;
 const HERO_SYNOPSIS_MAX_LENGTH = 180;
 
 const ANILIST_HERO_TRENDING_QUERY = `
@@ -870,9 +871,9 @@ function interleaveHeroPools(
   return combined;
 }
 
-export async function fetchHeroShowcasePoolUncached(): Promise<
-  HeroShowcaseItem[]
-> {
+export async function fetchHeroShowcasePoolUncached(
+  maxItems = HERO_POOL_MAX_ITEMS,
+): Promise<HeroShowcaseItem[]> {
   const [moviesOutcome, tvOutcome, animeOutcome] = await Promise.allSettled([
     fetchTmdbTrendingMovies(),
     fetchTmdbTrendingTv(),
@@ -884,18 +885,29 @@ export async function fetchHeroShowcasePoolUncached(): Promise<
   const tv = tvOutcome.status === 'fulfilled' ? tvOutcome.value : [];
   const anime = animeOutcome.status === 'fulfilled' ? animeOutcome.value : [];
 
-  return interleaveHeroPools(movies, tv, anime, HERO_POOL_MAX_ITEMS);
+  return interleaveHeroPools(movies, tv, anime, maxItems);
 }
 
-export async function getHeroShowcasePool(): Promise<HeroShowcaseItem[]> {
+async function getTrendingPool(): Promise<HeroShowcaseItem[]> {
   'use cache';
   cacheLife('hours');
 
   try {
-    return await fetchHeroShowcasePoolUncached();
+    return await fetchHeroShowcasePoolUncached(TRENDING_POOL_MAX_ITEMS);
   } catch {
     return [];
   }
+}
+
+export async function getHeroShowcasePool(): Promise<HeroShowcaseItem[]> {
+  return (await getTrendingPool()).slice(0, HERO_POOL_MAX_ITEMS);
+}
+
+/** Up to 30 trending titles, alternating movie, TV and anime. */
+export async function getLandingSearchRecommendations(): Promise<
+  UnifiedMediaItem[]
+> {
+  return heroPoolToUnifiedMediaItems(await getTrendingPool());
 }
 
 export function heroPoolToUnifiedMediaItems(

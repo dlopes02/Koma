@@ -8,6 +8,7 @@ import {
 import { getSessionFromHeaders } from '@/lib/auth';
 import {
   getHeroShowcasePool,
+  getLandingSearchRecommendations,
   getShowcaseMedia,
 } from '@/lib/showcase/showcase-media';
 
@@ -39,15 +40,17 @@ async function ResolvedFinalActions() {
 }
 
 export default async function HomePage() {
-  const [showcaseMedia, heroPool] = await Promise.all([
+  const [showcaseMedia, heroPool, searchRecommendations] = await Promise.all([
     getShowcaseMedia(),
     getHeroShowcasePool(),
+    getLandingSearchRecommendations(),
   ]);
 
   return (
     <LandingView
       showcaseMedia={showcaseMedia}
       heroPool={heroPool}
+      searchRecommendations={searchRecommendations}
       headerNavSlot={
         <Suspense fallback={<LandingHeaderNav user={null} />}>
           <ResolvedHeaderNav />

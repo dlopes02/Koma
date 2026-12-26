@@ -31,6 +31,7 @@ import {
 } from '@/components/shared/motion-primitives';
 import { LocaleControls } from '@/components/shared/locale-controls';
 import { LandingSearch } from '@/components/home/landing-search';
+import type { UnifiedMediaItem } from '@/types/media';
 import type {
   HeroShowcaseItem,
   ShowcaseMediaId,
@@ -767,6 +768,7 @@ const RANKING_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
 interface LandingViewProps {
   showcaseMedia?: ShowcaseMediaMap;
   heroPool?: HeroShowcaseItem[];
+  searchRecommendations?: UnifiedMediaItem[];
   headerNavSlot: ReactNode;
   heroCtaSlot: ReactNode;
   finalCtaSlot: ReactNode;
@@ -809,6 +811,7 @@ function getCatalogProgressPct(progress: string): number {
 export function LandingView({
   showcaseMedia,
   heroPool,
+  searchRecommendations,
   headerNavSlot,
   heroCtaSlot,
   finalCtaSlot,
@@ -1120,7 +1123,10 @@ export function LandingView({
           </div>
 
           {/* Own row on phones, centred between logo and actions from md up */}
-          <LandingSearch className="order-last mb-2.5 w-full md:order-none md:mx-auto md:mb-0 md:max-w-xl md:flex-1" />
+          <LandingSearch
+            recommendations={searchRecommendations}
+            className="order-last mb-2.5 w-full md:order-none md:mx-auto md:mb-0 md:max-w-xl md:flex-1"
+          />
 
           <div className="flex h-16 shrink-0 items-center gap-1 sm:gap-2.5">
             <LocaleControls />

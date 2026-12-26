@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LandingMediaDetails } from '@/components/home/landing-media-details';
+import { useReloadRotation } from '@/components/home/use-reload-rotation';
 import { MEDIA_TYPE_BADGE_STYLES } from '@/components/library/entry-card';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
@@ -23,6 +24,7 @@ interface SearchOutcome {
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
+const RECOMMENDATION_SET_SIZE = 6;
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), input:not([disabled]), a[href], iframe';
 
@@ -49,8 +51,18 @@ function SearchIcon({ className }: { className: string }) {
  * Read-only catalog search for the landing page: it shows information about
  * movies, series and anime, and never touches a user's library.
  */
-export function LandingSearch({ className = '' }: { className?: string }) {
+export function LandingSearch({
+  recommendations = [],
+  className = '',
+}: {
+  recommendations?: UnifiedMediaItem[];
+  className?: string;
+}) {
   const { t } = useI18n();
+  const setIndex = useReloadRotation(
+    'koma:landing-search-set',
+    Math.ceil(recommendations.length / RECOMMENDATION_SET_SIZE),
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SearchFilter>('all');
@@ -65,6 +77,19 @@ export function LandingSearch({ className = '' }: { className?: string }) {
   const requestKey = trimmed.length >= 2 ? `${filter}:${trimmed}` : null;
   const current = outcome && outcome.key === requestKey ? outcome : null;
   const isSearching = requestKey !== null && current === null;
+
+  // A new set of six on each page load, following the active format filter.
+  const candidates =
+    filter === 'all'
+      ? recommendations
+      : recommendations.filter((item) => item.type === filter);
+  const recommended = Array.from(
+    { length: Math.min(RECOMMENDATION_SET_SIZE, candidates.length) },
+    (_, offset) =>
+      candidates[
+        (setIndex * RECOMMENDATION_SET_SIZE + offset) % candidates.length
+      ],
+  );
 
   const filterOptions: { value: SearchFilter; label: string }[] = [
     { value: 'all', label: t.common.formats.allShort },
@@ -193,6 +218,54 @@ export function LandingSearch({ className = '' }: { className?: string }) {
       controller.abort();
     };
   }, [filter, isOpen, outcome?.key, requestKey, trimmed]);
+
+  const renderGrid = (items: UnifiedMediaItem[]) => (
+    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      {items.map((item) => (
+        <li
+          key={`${item.source}:${item.type}:${item.externalId}`}
+          className="min-w-0"
+        >
+          <button
+            type="button"
+            onClick={() => setSelected(item)}
+            className="group flex w-full min-w-0 flex-col gap-1.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
+          >
+            <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition group-hover:border-accent-bright/70">
+              {item.posterUrl ? (
+                <Image
+                  src={item.posterUrl}
+                  alt=""
+                  fill
+                  sizes="(min-width: 768px) 140px, 30vw"
+                  className="object-cover transition duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <span className="flex h-full items-center justify-center px-2 text-center text-[10px] font-semibold uppercase text-ink-muted">
+                  {t.library.search.noPoster}
+                </span>
+              )}
+            </span>
+            <span className="line-clamp-2 break-words text-xs font-semibold leading-snug text-ink">
+              {item.title}
+            </span>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span
+                className={`inline-flex h-4 items-center rounded border px-1 text-[9px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
+              >
+                {t.common.formats[item.type]}
+              </span>
+              {item.releaseYear ? (
+                <span className="font-mono text-[10px] tabular-nums text-ink-muted">
+                  {item.releaseYear}
+                </span>
+              ) : null}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -338,51 +411,21 @@ export function LandingSearch({ className = '' }: { className?: string }) {
                             ))}
                           </div>
                         ) : current && current.items.length > 0 ? (
-                          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-                            {current.items.map((item) => (
-                              <li
-                                key={`${item.source}:${item.type}:${item.externalId}`}
-                                className="min-w-0"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => setSelected(item)}
-                                  className="group flex w-full min-w-0 flex-col gap-1.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
-                                >
-                                  <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition group-hover:border-accent-bright/70">
-                                    {item.posterUrl ? (
-                                      <Image
-                                        src={item.posterUrl}
-                                        alt=""
-                                        fill
-                                        sizes="(min-width: 768px) 140px, 30vw"
-                                        className="object-cover transition duration-300 group-hover:scale-105"
-                                      />
-                                    ) : (
-                                      <span className="flex h-full items-center justify-center px-2 text-center text-[10px] font-semibold uppercase text-ink-muted">
-                                        {t.library.search.noPoster}
-                                      </span>
-                                    )}
-                                  </span>
-                                  <span className="line-clamp-2 break-words text-xs font-semibold leading-snug text-ink">
-                                    {item.title}
-                                  </span>
-                                  <span className="flex flex-wrap items-center gap-1.5">
-                                    <span
-                                      className={`inline-flex h-4 items-center rounded border px-1 text-[9px] font-semibold ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
-                                    >
-                                      {t.common.formats[item.type]}
-                                    </span>
-                                    {item.releaseYear ? (
-                                      <span className="font-mono text-[10px] tabular-nums text-ink-muted">
-                                        {item.releaseYear}
-                                      </span>
-                                    ) : null}
-                                  </span>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
+                          renderGrid(current.items)
+                        ) : !current && recommended.length > 0 ? (
+                          <div className="min-w-0">
+                            <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-ink">
+                              <span
+                                aria-hidden="true"
+                                className="h-4 w-1 rounded-full bg-accent"
+                              />
+                              {t.library.search.recommendationsTitle}
+                            </h3>
+                            {renderGrid(recommended)}
+                            <p className="mt-4 border-t border-line pt-3 text-center text-[11px] leading-relaxed text-ink-muted">
+                              {t.landing.search.hint}
+                            </p>
+                          </div>
                         ) : (
                           <div className="flex flex-col items-center py-10 text-center">
                             <EmptyStateArt
