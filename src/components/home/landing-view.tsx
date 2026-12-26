@@ -892,19 +892,16 @@ export function LandingView({
           }}
           className="relative flex min-h-[76vh] w-full flex-col justify-end overflow-hidden border-b border-line bg-[#080705] text-[#FFFFFA] lg:min-h-[84vh]"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                'radial-gradient(840px circle at 16% 24%, rgba(112, 38, 50, 0.46), transparent 62%), radial-gradient(720px circle at 84% 28%, rgba(145, 47, 64, 0.34), transparent 64%), radial-gradient(520px circle at 64% 84%, rgba(234, 179, 75, 0.08), transparent 62%)',
-            }}
-          />
-
           {/* Crossfading Cinema Stage Backdrop with Ken Burns */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
+            style={{
+              maskImage:
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 28%, #000 65%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 28%, #000 65%)',
+            }}
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -933,11 +930,19 @@ export function LandingView({
               </motion.div>
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-r from-[#080705] via-[#080705]/78 to-[#080705]/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-[#080705]/25 to-[#080705]/60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-transparent to-[#080705]/55" />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-[1920px] flex-1 flex-col justify-end px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(840px circle at 16% 24%, rgba(112, 38, 50, 0.46), transparent 62%), radial-gradient(720px circle at 84% 28%, rgba(145, 47, 64, 0.34), transparent 64%), radial-gradient(520px circle at 64% 84%, rgba(234, 179, 75, 0.08), transparent 62%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto flex w-full max-w-[1920px] flex-1 flex-col justify-end px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
             <div className="grid min-w-0 items-end gap-10 lg:grid-cols-12">
               <CinemaStagger
                 immediate
