@@ -5,6 +5,10 @@ import { EntryCard } from '@/components/library/entry-card';
 import { EntryDetailModal } from '@/components/library/entry-detail-modal';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
+  EmptyStateArt,
+  SlidingTabPill,
+} from '@/components/shared/motion-primitives';
+import {
   VirtualizedMediaGrid,
   type MediaGridViewMode,
 } from '@/components/shared/virtualized-media-grid';
@@ -306,11 +310,12 @@ export function PublicLibrarySection({
         </span>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      {/* Unified Floating Toolbar */}
+      <div className="velvet-surface flex min-w-0 flex-col gap-3 rounded-2xl p-3 xl:flex-row xl:items-center xl:justify-between xl:px-4">
         <div
           role="tablist"
           aria-label={t.publicProfile.section.tabsAria}
-          className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto"
+          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto"
         >
           {statusTabs.map((tab) => {
             const active = statusFilter === tab.value;
@@ -321,20 +326,26 @@ export function PublicLibrarySection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.value)}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
+                className={`relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                   active
-                    ? 'bg-accent text-accent-ink shadow-xs'
-                    : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+                    ? 'text-accent-ink'
+                    : 'border border-transparent text-ink-secondary hover:bg-elevated/60 hover:text-ink'
                 }`}
               >
+                {active ? (
+                  <SlidingTabPill
+                    layoutId="public-profile-status-pill"
+                    className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                  />
+                ) : null}
                 <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  className={`relative z-10 h-1.5 w-1.5 shrink-0 rounded-full ${
                     active ? 'bg-accent-ink' : STATUS_DOT_CLASSES[tab.value]
                   }`}
                 />
-                <span>{tab.label}</span>
+                <span className="relative z-10">{tab.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                  className={`relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                     active
                       ? 'bg-black/20 text-accent-ink'
                       : 'bg-elevated text-ink-muted'
@@ -357,7 +368,7 @@ export function PublicLibrarySection({
               onChange={(event) => setLocalSearch(event.target.value)}
               placeholder={t.publicProfile.section.filterPlaceholder}
               aria-label={t.publicProfile.section.filterAria}
-              className={`h-9 w-full min-w-0 rounded-xl border border-line bg-surface pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+              className={`h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
                 localSearch.length > 0 ? 'pr-8' : 'pr-3'
               }`}
             />
@@ -393,7 +404,7 @@ export function PublicLibrarySection({
                 onChange={(event) =>
                   setTypeFilter(event.target.value as TypeFilter)
                 }
-                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {typeOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -411,7 +422,7 @@ export function PublicLibrarySection({
                 onChange={(event) =>
                   setSortOption(event.target.value as SortOption)
                 }
-                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -426,31 +437,43 @@ export function PublicLibrarySection({
           <div
             role="group"
             aria-label={t.common.views.label}
-            className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
+            className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold sm:self-auto"
           >
             <button
               type="button"
               aria-pressed={viewMode === 'gallery'}
               onClick={() => setViewMode('gallery')}
-              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
+              className={`relative inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                 viewMode === 'gallery'
-                  ? 'bg-accent text-accent-ink shadow-xs'
+                  ? 'text-accent-ink'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              {t.common.views.gallery}
+              {viewMode === 'gallery' ? (
+                <SlidingTabPill
+                  layoutId="public-profile-viewmode-pill"
+                  className="absolute inset-0 rounded-[9px] bg-accent shadow-xs"
+                />
+              ) : null}
+              <span className="relative z-10">{t.common.views.gallery}</span>
             </button>
             <button
               type="button"
               aria-pressed={viewMode === 'compact'}
               onClick={() => setViewMode('compact')}
-              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
+              className={`relative inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                 viewMode === 'compact'
-                  ? 'bg-accent text-accent-ink shadow-xs'
+                  ? 'text-accent-ink'
                   : 'text-ink-secondary hover:text-ink'
               }`}
             >
-              {t.common.views.compact}
+              {viewMode === 'compact' ? (
+                <SlidingTabPill
+                  layoutId="public-profile-viewmode-pill"
+                  className="absolute inset-0 rounded-[9px] bg-accent shadow-xs"
+                />
+              ) : null}
+              <span className="relative z-10">{t.common.views.compact}</span>
             </button>
           </div>
         </div>
@@ -468,20 +491,22 @@ export function PublicLibrarySection({
       {isLoadingFilter ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="aspect-[2/3] animate-pulse rounded-xl border border-line bg-surface"
-            />
+            <div key={idx} className="space-y-2">
+              <div className="velvet-shimmer aspect-[2/3] rounded-2xl border border-line" />
+              <div className="velvet-shimmer h-3.5 w-4/5 rounded-md" />
+              <div className="velvet-shimmer h-3 w-3/5 rounded-md" />
+            </div>
           ))}
         </div>
       ) : visibleEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
-          <p className="font-display text-base font-bold text-ink">
+        <div className="velvet-surface flex flex-col items-center justify-center rounded-3xl border-dashed border-line-strong px-6 py-16 text-center sm:py-20">
+          <EmptyStateArt variant="frame" className="h-24 w-24" />
+          <p className="mt-4 font-display text-base font-bold text-ink">
             {stats.totalEntries === 0
               ? t.publicProfile.section.emptyProfileTitle
               : t.publicProfile.section.emptyFilterTitle}
           </p>
-          <p className="mt-1.5 text-xs text-ink-secondary">
+          <p className="mt-1.5 max-w-md text-xs text-ink-secondary">
             {stats.totalEntries === 0
               ? t.publicProfile.section.emptyProfileHint
               : t.publicProfile.section.emptyFilterHint}

@@ -519,9 +519,19 @@ export const dictionaries: Record<Locale, Dictionary> = {
       typeFilterAria: 'Filtrar por formato',
       sortAria: 'Ordenar biblioteca',
       showingCountLabel: 'obras em vista',
+      filtersButton: 'Filtros',
+      filtersSheetTitle: 'Filtrar & Ordenar',
+      filtersApply: 'Aplicar',
+      filtersReset: 'Limpar filtros',
       search: {
         placeholder:
           'Adicionar ao catálogo — pesquisar filmes, séries ou anime (TMDB + AniList)…',
+        triggerPlaceholder: 'Pesquisar filmes, séries ou anime…',
+        spotlightTitle: 'Pesquisa Spotlight',
+        emptyTitle: 'Explora TMDB & AniList em paralelo',
+        emptyHint:
+          'Escreve pelo menos 2 caracteres para procurar filmes, séries ou anime e adicionar diretamente à tua biblioteca.',
+        quickTipsLabel: 'Sugestões rápidas',
         inputAria: 'Pesquisar obras no catálogo global',
         shortcutHint: 'Atalho rápido de pesquisa',
         searching: 'A pesquisar…',
@@ -563,6 +573,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         filteredTitle: 'Nenhuma obra corresponde aos filtros ativos.',
         filteredHint:
           'Experimenta mudar o estado, o formato ou limpar a filtragem por título.',
+        ctaSearch: 'Pesquisar no catálogo',
       },
       messages: {
         copyFailed: 'Não foi possível copiar o link do perfil.',
@@ -1380,9 +1391,19 @@ export const dictionaries: Record<Locale, Dictionary> = {
       typeFilterAria: 'Filter by format',
       sortAria: 'Sort library',
       showingCountLabel: 'titles in view',
+      filtersButton: 'Filters',
+      filtersSheetTitle: 'Filter & Sort',
+      filtersApply: 'Apply',
+      filtersReset: 'Reset filters',
       search: {
         placeholder:
           'Add to catalog — search movies, TV series, or anime (TMDB + AniList)…',
+        triggerPlaceholder: 'Search movies, TV series, or anime…',
+        spotlightTitle: 'Spotlight Search',
+        emptyTitle: 'Explore TMDB & AniList in parallel',
+        emptyHint:
+          'Type at least 2 characters to search movies, TV series, or anime and add them straight to your library.',
+        quickTipsLabel: 'Quick suggestions',
         inputAria: 'Search titles in global catalog',
         shortcutHint: 'Quick search shortcut',
         searching: 'Searching…',
@@ -1424,6 +1445,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         filteredTitle: 'No titles match the active filters.',
         filteredHint:
           'Try switching status, format, or clearing the local title filter.',
+        ctaSearch: 'Search catalog',
       },
       messages: {
         copyFailed: 'Could not copy profile link.',

@@ -91,31 +91,29 @@ function PublicProfileSkeleton() {
     <div className="flex min-h-screen flex-1 flex-col bg-canvas text-ink">
       <div className="border-b border-line">
         <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between px-4 sm:px-6 lg:px-10">
-          <div className="h-7 w-28 animate-pulse rounded-lg bg-surface" />
-          <div className="h-9 w-36 animate-pulse rounded-xl bg-surface" />
+          <div className="velvet-shimmer h-7 w-28 rounded-lg" />
+          <div className="velvet-shimmer h-9 w-36 rounded-xl" />
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-[1920px] space-y-6 px-4 py-6 sm:px-6 lg:px-10">
-        <div className="h-40 animate-pulse rounded-3xl border border-line bg-surface" />
-        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="velvet-shimmer h-48 rounded-3xl border border-line" />
+        <div className="velvet-shimmer h-72 rounded-3xl border border-line" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-28 animate-pulse rounded-2xl border border-line bg-surface"
+              className="velvet-shimmer aspect-[2/3] rounded-2xl border border-line"
             />
           ))}
         </div>
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-60 animate-pulse rounded-3xl border border-line bg-surface lg:col-span-7" />
-          <div className="h-60 animate-pulse rounded-3xl border border-line bg-surface lg:col-span-5" />
-        </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="aspect-[2/3] animate-pulse rounded-2xl border border-line bg-surface"
-            />
+            <div key={idx} className="space-y-2">
+              <div className="velvet-shimmer aspect-[2/3] rounded-2xl border border-line" />
+              <div className="velvet-shimmer h-3.5 w-4/5 rounded-md" />
+              <div className="velvet-shimmer h-3 w-3/5 rounded-md" />
+            </div>
           ))}
         </div>
       </div>
@@ -159,6 +157,7 @@ async function PublicProfileContent({
       <PublicProfileHeader
         profile={data.profile}
         viewerUsername={session?.user.username ?? null}
+        featuredPosterUrl={data.highlights[0]?.media.posterUrl ?? null}
       />
 
       <main className="mx-auto mt-6 flex w-full min-w-0 max-w-[1920px] flex-1 flex-col gap-6 px-4 sm:px-6 lg:px-10">

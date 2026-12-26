@@ -1,8 +1,11 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import { SPRING_SNAPPY } from '@/components/shared/motion-primitives';
 import type { MediaGridViewMode } from '@/components/shared/virtualized-media-grid';
 import type { EntryStatus, MediaType, UserEntryDTO } from '@/types/media';
 
@@ -38,10 +41,10 @@ export const MEDIA_TYPE_BADGE_STYLES: Record<MediaType, string> = {
   anime: 'border-format-anime/35 bg-format-anime-soft text-format-anime',
 };
 
-const POSTER_OVERLAY_TYPE_ACCENTS: Record<MediaType, string> = {
-  movie: 'border-[#DF5B72]/45 text-[#F69AA9]',
-  tv: 'border-[#63B3ED]/45 text-[#9CD3F8]',
-  anime: 'border-[#C084FC]/45 text-[#DFB8FE]',
+const FORMAT_DOT_CLASSES: Record<MediaType, string> = {
+  movie: 'bg-format-movie',
+  tv: 'bg-format-tv',
+  anime: 'bg-format-anime',
 };
 
 const STATUS_DOT_CLASSES: Record<EntryStatus, string> = {
@@ -50,29 +53,6 @@ const STATUS_DOT_CLASSES: Record<EntryStatus, string> = {
   planned: 'bg-status-planned',
   dropped: 'bg-status-dropped',
 };
-
-const SCORE_OPTIONS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-
-function SelectChevron({ compact = false }: { compact?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      className={`pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted ${
-        compact ? 'right-1.5 sm:right-2' : 'right-2'
-      }`}
-    >
-      <path
-        d="M4.5 6.25L8 9.75l3.5-3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export function EntryCard({
   entry,
@@ -87,11 +67,51 @@ export function EntryCard({
   const canDecrement = entry.progress > 0;
   const canIncrement = maxEpisodes === null || entry.progress < maxEpisodes;
   const hasReview = Boolean(entry.review && entry.review.trim().length > 0);
+  const isCompleted = entry.status === 'completed';
+
+  const [justCompleted, setJustCompleted] = useState(false);
+  const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (completionTimerRef.current) {
+        clearTimeout(completionTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerCompletionPulse = () => {
+    setJustCompleted(true);
+    if (completionTimerRef.current) {
+      clearTimeout(completionTimerRef.current);
+    }
+    completionTimerRef.current = setTimeout(() => {
+      setJustCompleted(false);
+    }, 950);
+  };
+
+  const handleIncrement = () => {
+    if (!canIncrement || !onUpdate) {
+      return;
+    }
+    const nextProgress = entry.progress + 1;
+    if (maxEpisodes !== null && nextProgress === maxEpisodes) {
+      triggerCompletionPulse();
+    }
+    onUpdate(entry.id, { progress: nextProgress });
+  };
+
+  const handleDecrement = () => {
+    if (!canDecrement || !onUpdate) {
+      return;
+    }
+    onUpdate(entry.id, { progress: Math.max(0, entry.progress - 1) });
+  };
 
   const progressPercentage =
     maxEpisodes && maxEpisodes > 0
       ? Math.min(100, Math.round((entry.progress / maxEpisodes) * 100))
-      : entry.status === 'completed'
+      : isCompleted
         ? 100
         : null;
 
@@ -117,23 +137,44 @@ export function EntryCard({
     dropped: t.common.statuses.dropped,
   };
 
-  const statusOptions: { value: EntryStatus; label: string }[] = [
-    { value: 'watching', label: statusLabels.watching },
-    { value: 'completed', label: statusLabels.completed },
-    { value: 'planned', label: statusLabels.planned },
-    { value: 'dropped', label: statusLabels.dropped },
-  ];
-
   const posterAriaLabel = canOpenDetail
     ? readOnly
       ? `${t.library.card.readNoteAriaPrefix} ${media.title}`
       : `${t.library.card.viewDetailsAriaPrefix} ${media.title}`
     : media.title;
 
+  const progressText =
+    maxEpisodes !== null
+      ? `${entry.progress}/${maxEpisodes}`
+      : `${entry.progress} ${t.library.card.episodesShort}`;
+
   if (variant === 'gallery') {
     return (
       <article className="group flex min-w-0 flex-col gap-2">
-        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition duration-300 group-hover:border-accent-bright/60 group-hover:shadow-lg">
+        <div
+          className={`relative aspect-[2/3] w-full overflow-hidden rounded-2xl border bg-surface transition-all duration-300 group-hover:-translate-y-1 ${
+            justCompleted
+              ? 'border-[#EAB34B] ring-2 ring-[#EAB34B]/70 shadow-[0_0_28px_-4px_rgba(234,179,75,0.55)]'
+              : 'border-line/80 shadow-xs group-hover:border-accent-bright/50 group-hover:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.65)]'
+          }`}
+        >
+          {/* Specular top edge highlight on hover */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
+
+          {/* Completion celebratory pulse veil */}
+          {justCompleted ? (
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.55 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 0.9, ease: 'easeOut' }}
+              className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#34D399]/35 via-[#EAB34B]/20 to-transparent"
+            />
+          ) : null}
+
           <button
             type="button"
             disabled={!canOpenDetail}
@@ -151,7 +192,7 @@ export function EntryCard({
                 alt={media.title}
                 fill
                 sizes="(min-width: 1680px) 16vw, (min-width: 1360px) 19vw, (min-width: 1040px) 23vw, (min-width: 740px) 31vw, 48vw"
-                className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
               />
             ) : (
               <div className="bg-koma-grid flex h-full w-full flex-col items-center justify-center gap-2 bg-elevated px-3 text-center">
@@ -161,57 +202,363 @@ export function EntryCard({
                 </span>
               </div>
             )}
+
+            {/* Subtle bottom vignette for legibility */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/20 to-transparent"
+            />
           </button>
 
-          {/* Top-left score + format pill */}
-          <div className="pointer-events-none absolute left-2 top-2 z-10 flex max-w-[calc(100%-3rem)] flex-wrap items-center gap-1">
-            {entry.score !== null ? (
-              <span className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-lg border border-[#EAB34B]/45 bg-black/75 px-1.5 font-mono text-[11px] font-bold leading-none tabular-nums text-[#EAB34B] backdrop-blur-md">
-                ★ {entry.score}
-              </span>
-            ) : null}
-            <span
-              className={`inline-flex h-6 shrink-0 items-center rounded-lg border bg-black/75 px-1.5 text-[10px] font-semibold uppercase leading-none tracking-wide backdrop-blur-md ${POSTER_OVERLAY_TYPE_ACCENTS[media.type]}`}
-            >
-              {typeLabels[media.type]}
+          {/* Top-left: ultra-clean format badge in dark velvet glass */}
+          <div className="pointer-events-none absolute left-2 top-2 z-10 flex items-center">
+            <span className="velvet-glass-dark inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2 text-[10px] font-semibold tracking-wide text-[#FFFFFA]/95">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[media.type]}`}
+              />
+              <span>{typeLabels[media.type]}</span>
             </span>
           </div>
 
-          {/* Top-right details / review indicator button */}
-          <div className="absolute right-2 top-2 z-10 flex items-center gap-1">
-            {!readOnly && onOpenDetail ? (
+          {/* Top-right: Champagne Gold score seal + subtle review micro-icon */}
+          <div className="pointer-events-none absolute right-2 top-2 z-10 flex items-center gap-1">
+            {entry.score !== null ? (
+              <span className="velvet-glass-dark inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full border-[#EAB34B]/40 px-2 font-mono text-[11px] font-bold leading-none tabular-nums text-[#EAB34B]">
+                ★ {entry.score}
+              </span>
+            ) : null}
+
+            {hasReview ? (
+              readOnly && onOpenDetail ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenDetail(entry)}
+                  aria-label={`${t.library.card.readNoteAriaPrefix} ${media.title}`}
+                  title={t.library.card.hasReviewTooltip}
+                  className="velvet-glass-dark pointer-events-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[#DF5B72]/45 text-[#F69AA9] transition hover:border-[#DF5B72] hover:text-[#FFFFFA]"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="h-3 w-3"
+                  >
+                    <path
+                      d="M3.5 4.75h9M3.5 8h9M3.5 11.25h5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              ) : (
+                <span
+                  title={t.library.card.hasReviewTooltip}
+                  className="velvet-glass-dark inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#FFFFFA]/85"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="h-3 w-3"
+                  >
+                    <path
+                      d="M3.5 4.75h9M3.5 8h9M3.5 11.25h5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              )
+            ) : null}
+          </div>
+
+          {/* Editable Quick Controls */}
+          {!readOnly ? (
+            <>
+              {/* Desktop: slides up smoothly on hover / focus-within */}
+              <div className="pointer-events-none absolute inset-x-2 bottom-2.5 z-20 hidden translate-y-2 opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 md:block">
+                <div className="velvet-glass-dark pointer-events-auto flex h-9 items-center justify-between gap-1 rounded-xl px-1.5">
+                  <button
+                    type="button"
+                    disabled={!canDecrement}
+                    onClick={handleDecrement}
+                    aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-[#FFFFFA]/90 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    −
+                  </button>
+
+                  <motion.span
+                    key={entry.progress}
+                    initial={{ y: -3, opacity: 0.65 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={SPRING_SNAPPY}
+                    className="min-w-0 truncate px-1 font-mono text-[11px] font-semibold tabular-nums text-[#FFFFFA]"
+                  >
+                    {progressText}
+                  </motion.span>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={!canIncrement}
+                      onClick={handleIncrement}
+                      aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
+                      className="inline-flex h-6 shrink-0 items-center justify-center rounded-lg bg-[#912F40] px-2 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-xs transition hover:bg-[#A9394C] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      +1
+                    </button>
+
+                    {onOpenDetail ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(entry)}
+                        aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
+                        title={t.library.card.detailsTooltip}
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#FFFFFA]/85 transition hover:bg-white/15 hover:text-[#FFFFFA]"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          className="h-3.5 w-3.5"
+                        >
+                          <path
+                            d="M11.3 2.7a1.5 1.5 0 0 1 2.12 2.12L6.2 12.05l-3.1.85.85-3.1L11.3 2.7Z"
+                            stroke="currentColor"
+                            strokeWidth="1.35"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              {/* Mobile / Touch (< md): compact tactile +1 button or discrete progress badge */}
+              <div className="absolute bottom-2.5 right-2 z-20 flex items-center gap-1 md:hidden">
+                {canIncrement && !isCompleted ? (
+                  <button
+                    type="button"
+                    onClick={handleIncrement}
+                    aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
+                    className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#912F40]/95 px-2.5 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-md backdrop-blur-md active:scale-95"
+                  >
+                    +1
+                  </button>
+                ) : (
+                  <span className="velvet-glass-dark pointer-events-none inline-flex h-6 items-center rounded-lg px-2 font-mono text-[10px] font-semibold tabular-nums text-[#FFFFFA]/90">
+                    {progressText}
+                  </span>
+                )}
+              </div>
+            </>
+          ) : null}
+
+          {/* Continuous flush bottom progress track */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/15">
+            <div
+              className={`h-full transition-all duration-500 ease-out ${
+                isCompleted
+                  ? 'bg-gradient-to-r from-[#912F40] via-[#DF5B72] to-[#EAB34B]'
+                  : 'bg-gradient-to-r from-[#912F40] to-[#DF5B72]'
+              }`}
+              style={{ width: `${progressBarWidth}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Clean 2-line minimalist editorial footer (zero form controls) */}
+        <div className="flex min-w-0 flex-col gap-0.5 px-0.5">
+          {canOpenDetail ? (
+            <button
+              type="button"
+              onClick={() => onOpenDetail?.(entry)}
+              title={media.title}
+              className="line-clamp-1 min-w-0 text-left font-display text-sm font-semibold leading-snug text-ink transition hover:text-accent-bright focus-visible:outline-none focus-visible:underline"
+            >
+              {media.title}
+            </button>
+          ) : (
+            <h3
+              title={media.title}
+              className="line-clamp-1 min-w-0 font-display text-sm font-semibold leading-snug text-ink"
+            >
+              {media.title}
+            </h3>
+          )}
+
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
+            />
+            <span className="min-w-0 truncate">
+              {statusLabels[entry.status]}
+              {media.releaseYear ? ` · ${media.releaseYear}` : ''}
+              {maxEpisodes !== null || entry.progress > 0
+                ? ` · ${progressText}`
+                : ''}
+            </span>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  // Editorial Strip (Compact Mode)
+  return (
+    <article
+      className={`velvet-surface group flex h-full min-w-0 items-center gap-3 rounded-2xl p-2.5 transition-all duration-200 sm:gap-3.5 sm:p-3 ${
+        justCompleted
+          ? 'border-[#EAB34B] ring-2 ring-[#EAB34B]/55'
+          : 'hover:border-line-strong'
+      }`}
+    >
+      {/* Crisp compact poster */}
+      <button
+        type="button"
+        disabled={!canOpenDetail}
+        onClick={() => onOpenDetail?.(entry)}
+        aria-label={posterAriaLabel}
+        className={`relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated text-left sm:w-12 ${
+          canOpenDetail
+            ? 'cursor-pointer transition group-hover:border-accent-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+            : 'cursor-default'
+        }`}
+      >
+        {media.posterUrl ? (
+          <Image
+            src={media.posterUrl}
+            alt={media.title}
+            fill
+            sizes="48px"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center px-1 text-center">
+            <KomaLogo
+              variant="mark"
+              size="sm"
+              className="scale-75 opacity-55"
+            />
+          </div>
+        )}
+      </button>
+
+      {/* Center info + thin progress bar */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
+          />
+          {canOpenDetail ? (
+            <button
+              type="button"
+              onClick={() => onOpenDetail?.(entry)}
+              title={media.title}
+              className="min-w-0 flex-1 truncate text-left font-display text-sm font-semibold leading-tight text-ink transition hover:text-accent-bright focus-visible:outline-none focus-visible:underline"
+            >
+              {media.title}
+            </button>
+          ) : (
+            <h3
+              title={media.title}
+              className="min-w-0 flex-1 truncate font-display text-sm font-semibold leading-tight text-ink"
+            >
+              {media.title}
+            </h3>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink-muted">
+          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-ink-secondary">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${FORMAT_DOT_CLASSES[media.type]}`}
+            />
+            {typeLabels[media.type]}
+          </span>
+          <span className="truncate">{statusLabels[entry.status]}</span>
+          {media.releaseYear ? (
+            <span className="shrink-0 font-mono tabular-nums">
+              · {media.releaseYear}
+            </span>
+          ) : null}
+          {entry.score !== null ? (
+            <span className="inline-flex shrink-0 items-center font-mono font-bold tabular-nums text-gold sm:hidden">
+              · ★ {entry.score}
+            </span>
+          ) : null}
+          {hasReview ? (
+            <span
+              title={t.library.card.hasReviewTooltip}
+              className="inline-flex shrink-0 items-center rounded border border-accent/30 bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent-bright"
+            >
+              {t.library.card.reviewBadge}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-subtle">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ease-out ${
+                isCompleted
+                  ? 'bg-gradient-to-r from-[#912F40] via-[#DF5B72] to-[#EAB34B]'
+                  : 'bg-gradient-to-r from-[#912F40] to-[#DF5B72]'
+              }`}
+              style={{ width: `${progressBarWidth}%` }}
+            />
+          </div>
+          <motion.span
+            key={entry.progress}
+            initial={{ opacity: 0.6 }}
+            animate={{ opacity: 1 }}
+            className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-ink-secondary"
+          >
+            {progressText}
+          </motion.span>
+        </div>
+      </div>
+
+      {/* Right actions block (well-aligned, never cramped at 360px) */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {entry.score !== null ? (
+          <span className="hidden h-8 shrink-0 items-center rounded-xl border border-gold/30 bg-gold-soft px-2.5 font-mono text-xs font-bold leading-none tabular-nums text-gold sm:inline-flex">
+            ★ {entry.score}
+          </span>
+        ) : null}
+
+        {!readOnly ? (
+          <>
+            <button
+              type="button"
+              disabled={!canDecrement}
+              onClick={handleDecrement}
+              aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated font-mono text-xs font-bold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              disabled={!canIncrement}
+              onClick={handleIncrement}
+              aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl bg-accent px-2.5 font-mono text-xs font-bold leading-none text-accent-ink shadow-xs transition hover:bg-accent-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              +1
+            </button>
+            {onOpenDetail ? (
               <button
                 type="button"
                 onClick={() => onOpenDetail(entry)}
                 aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
-                title={
-                  hasReview
-                    ? t.library.card.hasReviewTooltip
-                    : t.library.card.detailsTooltip
-                }
-                className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-black/75 text-[#FFFFFA] backdrop-blur-md transition hover:border-[#DF5B72]/70 hover:bg-black/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  className="h-3.5 w-3.5"
-                >
-                  <circle cx="3.5" cy="8" r="1.25" />
-                  <circle cx="8" cy="8" r="1.25" />
-                  <circle cx="12.5" cy="8" r="1.25" />
-                </svg>
-                {hasReview ? (
-                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#DF5B72] ring-2 ring-black/80" />
-                ) : null}
-              </button>
-            ) : hasReview && onOpenDetail ? (
-              <button
-                type="button"
-                onClick={() => onOpenDetail(entry)}
-                aria-label={`${t.library.card.readNoteAriaPrefix} ${media.title}`}
-                title={t.library.card.hasReviewTooltip}
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#DF5B72]/45 bg-black/75 text-[#DF5B72] backdrop-blur-md transition hover:bg-black/90"
+                title={t.library.card.detailsTooltip}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/70 text-ink-secondary transition hover:border-line-strong hover:text-ink"
               >
                 <svg
                   aria-hidden="true"
@@ -220,390 +567,27 @@ export function EntryCard({
                   className="h-3.5 w-3.5"
                 >
                   <path
-                    d="M3 4.5h10M3 8h10M3 11.5h6"
+                    d="M11.3 2.7a1.5 1.5 0 0 1 2.12 2.12L6.2 12.05l-3.1.85.85-3.1L11.3 2.7Z"
                     stroke="currentColor"
-                    strokeWidth="1.6"
+                    strokeWidth="1.35"
                     strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
               </button>
             ) : null}
-          </div>
-
-          {/* Bottom gradient bar: progress + inline -/+ stepper */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2.5 pt-10">
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <span className="min-w-0 truncate font-mono text-[11px] font-semibold leading-none tabular-nums text-[#FFFFFA]">
-                {entry.progress}
-                {maxEpisodes !== null
-                  ? ` / ${maxEpisodes}`
-                  : ` ${t.library.card.episodesShort}`}
-              </span>
-
-              {!readOnly ? (
-                <div className="pointer-events-auto flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={!canDecrement}
-                    onClick={() =>
-                      onUpdate?.(entry.id, {
-                        progress: Math.max(0, entry.progress - 1),
-                      })
-                    }
-                    aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/20 bg-black/70 font-mono text-xs font-bold leading-none text-[#FFFFFA] backdrop-blur-md transition hover:border-white/40 hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!canIncrement}
-                    onClick={() =>
-                      onUpdate?.(entry.id, { progress: entry.progress + 1 })
-                    }
-                    aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
-                    className="inline-flex h-6 shrink-0 items-center justify-center rounded-md bg-[#912F40] px-2 font-mono text-xs font-bold leading-none text-[#FFFFFA] shadow-xs transition hover:bg-[#A9394C] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    +1
-                  </button>
-                </div>
-              ) : (
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#B4B6C2]">
-                  {media.source}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Flush bottom progress track */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1 bg-white/15">
-            <div
-              className={`h-full transition-all duration-200 ${
-                entry.status === 'completed' ? 'bg-[#34D399]' : 'bg-[#DF5B72]'
-              }`}
-              style={{ width: `${progressBarWidth}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Minimalist uniform-height metadata block below poster */}
-        <div className="flex min-w-0 flex-col gap-1.5 px-0.5">
-          <div className="flex h-5 min-w-0 items-center gap-1.5">
-            <span
-              className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
-            />
-            {canOpenDetail ? (
-              <button
-                type="button"
-                onClick={() => onOpenDetail?.(entry)}
-                className="min-w-0 flex-1 truncate text-left font-display text-sm font-semibold leading-tight text-ink transition hover:text-accent-bright focus-visible:outline-none focus-visible:underline"
-              >
-                {media.title}
-              </button>
-            ) : (
-              <h3 className="min-w-0 flex-1 truncate font-display text-sm font-semibold leading-tight text-ink">
-                {media.title}
-              </h3>
-            )}
-          </div>
-
-          {readOnly ? (
-            <div className="flex h-7 min-w-0 items-center justify-between gap-2">
-              <span className="min-w-0 truncate font-mono text-[11px] tabular-nums text-ink-muted">
-                {typeLabels[media.type]}
-                {media.releaseYear ? ` · ${media.releaseYear}` : ''}
-              </span>
-
-              {hasReview && onOpenDetail ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenDetail(entry)}
-                  className="inline-flex h-6 shrink-0 items-center justify-center rounded-md border border-accent/35 bg-accent-soft px-2 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright transition hover:border-accent-bright"
-                >
-                  {t.library.card.reviewBadge}
-                </button>
-              ) : (
-                <span
-                  className={`inline-flex h-6 shrink-0 items-center rounded-md border px-2 text-[10px] font-semibold leading-none whitespace-nowrap ${ENTRY_STATUS_STYLES[entry.status]}`}
-                >
-                  {statusLabels[entry.status]}
-                </span>
-              )}
-            </div>
-          ) : (
-            <div className="flex h-7 min-w-0 items-center justify-between gap-1 sm:gap-1.5">
-              <div className="relative min-w-0 flex-1">
-                <select
-                  aria-label={`${t.library.card.statusSelectAriaPrefix} ${media.title}`}
-                  value={entry.status}
-                  onChange={(event) =>
-                    onUpdate?.(entry.id, {
-                      status: event.target.value as EntryStatus,
-                    })
-                  }
-                  className="h-7 w-full min-w-0 appearance-none truncate rounded-lg border border-line bg-surface pl-2 pr-5 text-[11px] font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-6"
-                >
-                  {statusOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <SelectChevron compact />
-              </div>
-
-              <div className="relative w-[64px] shrink-0 sm:w-[72px]">
-                <select
-                  aria-label={`${t.library.card.scoreSelectAriaPrefix} ${media.title}`}
-                  value={entry.score === null ? '' : String(entry.score)}
-                  onChange={(event) => {
-                    const rawValue = event.target.value;
-                    onUpdate?.(entry.id, {
-                      score: rawValue === '' ? null : Number(rawValue),
-                    });
-                  }}
-                  className="h-7 w-full appearance-none rounded-lg border border-line bg-surface pl-2 pr-5 font-mono text-[11px] font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pr-6"
-                >
-                  <option value="">{t.library.card.scorePlaceholder}</option>
-                  {SCORE_OPTIONS.map((scoreValue) => (
-                    <option key={scoreValue} value={String(scoreValue)}>
-                      ★ {scoreValue}
-                    </option>
-                  ))}
-                </select>
-                <SelectChevron compact />
-              </div>
-            </div>
-          )}
-        </div>
-      </article>
-    );
-  }
-
-  return (
-    <article className="group flex h-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-xs transition duration-150 hover:border-line-strong">
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          disabled={!canOpenDetail}
-          onClick={() => onOpenDetail?.(entry)}
-          aria-label={posterAriaLabel}
-          className={`relative aspect-[2/3] w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated text-left ${
-            canOpenDetail
-              ? 'cursor-pointer transition group-hover:border-accent-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-              : 'cursor-default'
-          }`}
-        >
-          {media.posterUrl ? (
-            <Image
-              src={media.posterUrl}
-              alt={media.title}
-              fill
-              sizes="64px"
-              className="object-cover transition duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
-              <KomaLogo
-                variant="mark"
-                size="sm"
-                className="scale-75 opacity-55"
-              />
-              <span className="text-[8px]">{t.library.card.noPoster}</span>
-            </div>
-          )}
-
-          {entry.score !== null ? (
-            <span className="absolute bottom-1 right-1 inline-flex items-center rounded border border-[#EAB34B]/45 bg-black/80 px-1 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums text-[#EAB34B] backdrop-blur-md">
-              ★{entry.score}
-            </span>
-          ) : null}
-        </button>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 overflow-hidden">
-          <div className="min-w-0 space-y-1">
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
-                />
-                {canOpenDetail ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail?.(entry)}
-                    className="min-w-0 flex-1 truncate text-left font-display text-sm font-bold leading-snug text-ink transition hover:text-accent-bright focus-visible:outline-none focus-visible:underline"
-                  >
-                    {media.title}
-                  </button>
-                ) : (
-                  <h3 className="min-w-0 flex-1 truncate font-display text-sm font-bold leading-snug text-ink">
-                    {media.title}
-                  </h3>
-                )}
-              </div>
-
-              {!readOnly && onOpenDetail ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenDetail(entry)}
-                  aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
-                  title={t.library.card.detailsTooltip}
-                  className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated/80 px-2 text-[11px] font-medium leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink"
-                >
-                  {t.library.card.details}
-                </button>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span
-                className={`inline-flex h-5 items-center rounded-md border px-1.5 text-[10px] font-semibold leading-none ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
-              >
-                {typeLabels[media.type]}
-              </span>
-
-              {readOnly ? (
-                <span
-                  className={`inline-flex h-5 items-center rounded-md border px-1.5 text-[10px] font-semibold leading-none ${ENTRY_STATUS_STYLES[entry.status]}`}
-                >
-                  {statusLabels[entry.status]}
-                </span>
-              ) : null}
-
-              {media.releaseYear ? (
-                <span className="font-mono text-[11px] tabular-nums text-ink-secondary">
-                  {media.releaseYear}
-                </span>
-              ) : null}
-
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                · {media.source}
-              </span>
-
-              {hasReview ? (
-                <span
-                  title={t.library.card.hasReviewTooltip}
-                  className="inline-flex h-5 items-center gap-1 rounded-md border border-accent/30 bg-accent-soft px-1.5 text-[10px] font-semibold leading-none text-accent-bright"
-                >
-                  {t.library.card.reviewBadge}
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] text-ink-secondary">
-              <span>{t.library.card.progressLabel}</span>
-              <span className="font-mono font-semibold tabular-nums text-ink">
-                {entry.progress}
-                {maxEpisodes !== null
-                  ? ` / ${maxEpisodes}`
-                  : ` ${t.library.card.episodesShort}`}
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
-              <div
-                className={`h-full rounded-full transition-all duration-200 ${
-                  entry.status === 'completed'
-                    ? 'bg-status-completed'
-                    : 'bg-accent'
-                }`}
-                style={{ width: `${progressBarWidth}%` }}
-              />
-            </div>
-          </div>
-        </div>
+          </>
+        ) : hasReview && onOpenDetail ? (
+          <button
+            type="button"
+            onClick={() => onOpenDetail(entry)}
+            aria-label={`${t.library.card.readNoteAriaPrefix} ${media.title}`}
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright transition hover:border-accent-bright"
+          >
+            {t.library.card.readReview}
+          </button>
+        ) : null}
       </div>
-
-      {readOnly ? (
-        hasReview ? (
-          <div className="flex min-w-0 items-center justify-between gap-3 border-t border-line pt-2.5">
-            <p className="line-clamp-1 min-w-0 flex-1 text-xs italic text-ink-secondary">
-              &ldquo;{entry.review}&rdquo;
-            </p>
-            {onOpenDetail ? (
-              <button
-                type="button"
-                onClick={() => onOpenDetail(entry)}
-                className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-accent-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright transition hover:border-accent-bright"
-              >
-                {t.library.card.readReview}
-              </button>
-            ) : null}
-          </div>
-        ) : null
-      ) : (
-        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 border-t border-line pt-2.5 sm:gap-2">
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              disabled={!canDecrement}
-              onClick={() =>
-                onUpdate?.(entry.id, {
-                  progress: Math.max(0, entry.progress - 1),
-                })
-              }
-              aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated font-mono text-xs font-bold leading-none tabular-nums text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              −1
-            </button>
-            <button
-              type="button"
-              disabled={!canIncrement}
-              onClick={() =>
-                onUpdate?.(entry.id, { progress: entry.progress + 1 })
-              }
-              aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-accent px-2.5 font-mono text-xs font-bold leading-none tabular-nums text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              +1
-            </button>
-          </div>
-
-          <div className="relative min-w-0">
-            <select
-              aria-label={`${t.library.card.statusSelectAriaPrefix} ${media.title}`}
-              value={entry.status}
-              onChange={(event) =>
-                onUpdate?.(entry.id, {
-                  status: event.target.value as EntryStatus,
-                })
-              }
-              className="h-8 w-full min-w-0 appearance-none truncate rounded-lg border border-line bg-canvas pl-2 pr-6 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-7"
-            >
-              {statusOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <SelectChevron />
-          </div>
-
-          <div className="relative w-[70px] shrink-0 sm:w-[78px]">
-            <select
-              aria-label={`${t.library.card.scoreSelectAriaPrefix} ${media.title}`}
-              value={entry.score === null ? '' : String(entry.score)}
-              onChange={(event) => {
-                const rawValue = event.target.value;
-                onUpdate?.(entry.id, {
-                  score: rawValue === '' ? null : Number(rawValue),
-                });
-              }}
-              className="h-8 w-full appearance-none rounded-lg border border-line bg-canvas pl-2 pr-5 font-mono text-xs font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-6"
-            >
-              <option value="">{t.library.card.scorePlaceholder}</option>
-              {SCORE_OPTIONS.map((scoreValue) => (
-                <option key={scoreValue} value={String(scoreValue)}>
-                  ★ {scoreValue}
-                </option>
-              ))}
-            </select>
-            <SelectChevron compact />
-          </div>
-        </div>
-      )}
     </article>
   );
 }

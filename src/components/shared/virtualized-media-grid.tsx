@@ -77,7 +77,7 @@ export function VirtualizedMediaGrid<T>({
   const [scrollMargin, setScrollMargin] = useState<number>(0);
 
   const effectiveRowEstimate =
-    estimateRowHeight ?? (viewMode === 'gallery' ? 378 : 168);
+    estimateRowHeight ?? (viewMode === 'gallery' ? 336 : 104);
 
   useIsomorphicLayoutEffect(() => {
     const element = containerRef.current;

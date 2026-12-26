@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -12,6 +13,11 @@ import {
 } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import {
+  EmptyStateArt,
+  SPRING_MODAL,
+  SlidingTabPill,
+} from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import {
   VirtualizedMediaGrid,
@@ -27,7 +33,11 @@ import type {
 } from '@/types/media';
 import { EntryCard, type EntryOptimisticPatch } from './entry-card';
 import { EntryDetailModal } from './entry-detail-modal';
-import { buildMediaKey, MediaSearchBar } from './media-search-bar';
+import {
+  buildMediaKey,
+  MediaSearchBar,
+  SpotlightSearchTrigger,
+} from './media-search-bar';
 import {
   computeUserInitials,
   ProfileSettingsModal,
@@ -307,6 +317,8 @@ export function LibraryWorkspace({
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [profileUser, setProfileUser] = useState<EditableUserProfile>(user);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  const [isMobileFilterSheetOpen, setIsMobileFilterSheetOpen] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [addingKeys, setAddingKeys] = useState<Set<string>>(() => new Set());
   const [toastError, setToastError] = useState<string | null>(null);
@@ -332,7 +344,6 @@ export function LibraryWorkspace({
   const trackedScoreRef = useRef<Map<string, number | null>>(
     new Map(initialEntries.map((entry) => [entry.id, entry.score])),
   );
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const localFilterInputRef = useRef<HTMLInputElement | null>(null);
   const patchQueuesRef = useRef<Map<string, Promise<void>>>(new Map());
   const pendingMutationsCountRef = useRef<Map<string, number>>(new Map());
@@ -357,7 +368,11 @@ export function LibraryWorkspace({
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
-      if (selectedEntryId !== null || isProfileModalOpen) {
+      if (
+        selectedEntryId !== null ||
+        isProfileModalOpen ||
+        isMobileFilterSheetOpen
+      ) {
         return;
       }
 
@@ -367,8 +382,11 @@ export function LibraryWorkspace({
         event.key.toLowerCase() === 'k'
       ) {
         event.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
+        setIsSpotlightOpen((prev) => !prev);
+        return;
+      }
+
+      if (isSpotlightOpen) {
         return;
       }
 
@@ -388,7 +406,30 @@ export function LibraryWorkspace({
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown);
     };
-  }, [isProfileModalOpen, selectedEntryId]);
+  }, [
+    isMobileFilterSheetOpen,
+    isProfileModalOpen,
+    isSpotlightOpen,
+    selectedEntryId,
+  ]);
+
+  useEffect(() => {
+    if (!isMobileFilterSheetOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileFilterSheetOpen(false);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMobileFilterSheetOpen]);
 
   useEffect(() => {
     return () => {
@@ -1258,10 +1299,7 @@ export function LibraryWorkspace({
   }
 
   function handleFocusSearchMobile() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 120);
+    setIsSpotlightOpen(true);
   }
 
   const statusTabs: { value: StatusFilter; label: string }[] = [
@@ -1309,13 +1347,17 @@ export function LibraryWorkspace({
   const hasAnyEntries = statusCounts.all > 0;
   const hasAvatarImage =
     Boolean(profileUser.avatarUrl) && failedAvatarUrl !== profileUser.avatarUrl;
+  const activeMobileFiltersCount =
+    (typeFilter !== 'all' ? 1 : 0) +
+    (sortOption !== 'updated_desc' ? 1 : 0) +
+    (viewMode !== 'gallery' ? 1 : 0);
 
   return (
     <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-12">
       {/* Unified Sticky Command Header */}
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:h-16 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className="velvet-glass sticky top-0 z-30 border-b border-line">
+        <div className="mx-auto flex h-14 w-full max-w-[1920px] items-center justify-between gap-3 px-3 sm:px-6 lg:h-16 lg:px-8">
+          <div className="flex min-w-0 shrink-0 items-center gap-3">
             <Link
               href="/"
               aria-label="Koma"
@@ -1333,36 +1375,25 @@ export function LibraryWorkspace({
             </span>
           </div>
 
+          {/* Desktop Center-Left Spotlight Trigger (zero duplicate profile links) */}
+          <div className="hidden min-w-0 flex-1 items-center justify-start pl-4 lg:flex">
+            <div className="w-full max-w-xl">
+              <SpotlightSearchTrigger
+                onClick={() => setIsSpotlightOpen(true)}
+              />
+            </div>
+          </div>
+
           <div className="flex shrink-0 items-center gap-2">
             <ThemeLocaleControls compact />
 
-            <Link
-              href={`/u/${profileUser.username}`}
-              className="hidden h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-line-strong hover:text-accent-bright sm:inline-flex"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                fill="none"
-                className="h-3.5 w-3.5 shrink-0 text-ink-muted"
-              >
-                <path
-                  d="M6.5 3.5H3.75A1.25 1.25 0 0 0 2.5 4.75v7.5A1.25 1.25 0 0 0 3.75 13.5h7.5a1.25 1.25 0 0 0 1.25-1.25V9.5M9.5 2.5h4v4M13.25 2.75L7 9"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>{t.library.publicProfile}</span>
-            </Link>
-
+            {/* Mobile-only quick profile & sign-out controls (in sidebar on lg+) */}
             <button
               type="button"
               onClick={() => setIsProfileModalOpen(true)}
               aria-label={t.library.editProfile}
               title={t.library.editProfile}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-surface p-1 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-line-strong md:pr-3"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface p-1 text-xs font-semibold text-ink transition hover:border-line-strong lg:hidden"
             >
               {hasAvatarImage && profileUser.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -1378,9 +1409,6 @@ export function LibraryWorkspace({
                   {initials}
                 </span>
               )}
-              <span className="hidden max-w-[110px] truncate font-mono text-[11px] text-ink-secondary md:inline">
-                @{profileUser.username}
-              </span>
             </button>
 
             <button
@@ -1389,7 +1417,7 @@ export function LibraryWorkspace({
               onClick={() => void handleSignOut()}
               aria-label={t.library.signOut}
               title={t.library.signOut}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface text-xs font-medium leading-none whitespace-nowrap text-ink-secondary transition hover:border-status-dropped/45 hover:text-status-dropped disabled:opacity-60 md:w-auto md:px-3"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink-secondary transition hover:border-status-dropped/45 hover:text-status-dropped disabled:opacity-60 lg:hidden"
             >
               <svg
                 aria-hidden="true"
@@ -1405,22 +1433,19 @@ export function LibraryWorkspace({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="hidden md:inline">
-                {isSigningOut ? t.library.signingOut : t.library.signOut}
-              </span>
             </button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto flex w-full min-w-0 max-w-[1920px] flex-1">
-        {/* Desktop Slim Minimalist Rail Sidebar */}
-        <aside className="hidden w-[228px] shrink-0 border-r border-line lg:block">
-          <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto px-3.5 py-5">
+        {/* Desktop Refined Editorial Sidebar (256px) */}
+        <aside className="hidden w-[256px] shrink-0 border-r border-line lg:block">
+          <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto px-4 py-5">
             <div className="space-y-6">
-              {/* Compact Profile Block */}
-              <div className="space-y-3 border-b border-line pb-5">
-                <div className="flex items-center gap-2.5">
+              {/* Clean User Card with Iconic Actions */}
+              <div className="velvet-surface space-y-3 rounded-2xl p-3.5">
+                <div className="flex min-w-0 items-center gap-3">
                   {hasAvatarImage && profileUser.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -1428,10 +1453,10 @@ export function LibraryWorkspace({
                       alt={profileUser.name}
                       referrerPolicy="no-referrer"
                       onError={() => setFailedAvatarUrl(profileUser.avatarUrl)}
-                      className="h-10 w-10 shrink-0 rounded-xl border border-line-strong object-cover"
+                      className="h-11 w-11 shrink-0 rounded-xl border border-line-strong object-cover shadow-xs"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent-soft font-display text-sm font-bold text-accent-bright">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent-soft font-display text-sm font-bold text-accent-bright">
                       {initials}
                     </div>
                   )}
@@ -1445,37 +1470,114 @@ export function LibraryWorkspace({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   <Link
                     href={`/u/${profileUser.username}`}
-                    className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface px-2 text-[11px] font-semibold leading-none whitespace-nowrap text-ink transition hover:border-line-strong hover:text-accent-bright"
+                    aria-label={t.library.publicProfile}
+                    title={t.library.publicProfile}
+                    className="inline-flex h-8 items-center justify-center rounded-xl border border-line bg-elevated/60 text-ink-secondary transition hover:border-line-strong hover:text-accent-bright"
                   >
-                    {t.library.mobileNav.profile}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path
+                        d="M6.5 3.5H3.75A1.25 1.25 0 0 0 2.5 4.75v7.5A1.25 1.25 0 0 0 3.75 13.5h7.5a1.25 1.25 0 0 0 1.25-1.25V9.5M9.5 2.5h4v4M13.25 2.75L7 9"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </Link>
+
                   <button
                     type="button"
                     onClick={() => void handleCopyPublicUrl()}
                     aria-label={t.library.copyLinkAria}
-                    className={`inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
+                    title={
+                      copiedProfileLink ? t.library.copied : t.library.copyLink
+                    }
+                    className={`inline-flex h-8 items-center justify-center rounded-xl border transition ${
                       copiedProfileLink
                         ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
-                        : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+                        : 'border-line bg-elevated/60 text-ink-secondary hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    {copiedProfileLink ? t.library.copied : t.library.copyLink}
+                    {copiedProfileLink ? (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        className="h-3.5 w-3.5"
+                      >
+                        <path
+                          d="M3.5 8.5l3 3 6-6.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        className="h-3.5 w-3.5"
+                      >
+                        <rect
+                          x="5.5"
+                          y="5.5"
+                          width="7.5"
+                          height="7.5"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                        />
+                        <path
+                          d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                        />
+                      </svg>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsProfileModalOpen(true)}
+                    aria-label={t.library.editProfile}
+                    title={t.library.editProfile}
+                    className="inline-flex h-8 items-center justify-center rounded-xl border border-line bg-elevated/60 text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="h-3.5 w-3.5"
+                    >
+                      <circle
+                        cx="8"
+                        cy="8"
+                        r="2.2"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      />
+                      <path
+                        d="M8 2.4v1.3M8 12.3v1.3M13.6 8h-1.3M3.7 8H2.4M11.9 4.1l-.9.9M5 11l-.9.9M11.9 11.9l-.9-.9M5 5l-.9-.9"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsProfileModalOpen(true)}
-                  className="inline-flex h-8 w-full items-center justify-center rounded-lg border border-line bg-elevated/60 px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-accent-bright/45 hover:text-ink"
-                >
-                  {t.library.editProfile}
-                </button>
               </div>
 
-              {/* Status Navigation */}
+              {/* Status Navigation with SlidingTabPill */}
               <nav
                 aria-label={t.library.statusSectionTitle}
                 className="space-y-1"
@@ -1493,26 +1595,30 @@ export function LibraryWorkspace({
                       onClick={() => setStatusFilter(tab.value)}
                       className={`relative flex h-9 w-full items-center justify-between rounded-xl px-2.5 text-xs font-medium leading-none transition ${
                         isActive
-                          ? 'bg-accent-soft font-semibold text-ink'
+                          ? 'font-semibold text-accent-ink'
                           : 'text-ink-secondary hover:bg-surface hover:text-ink'
                       }`}
                     >
                       {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-accent-bright"
+                        <SlidingTabPill
+                          layoutId="library-sidebar-status-pill"
+                          className="absolute inset-0 rounded-xl bg-accent shadow-xs"
                         />
                       ) : null}
-                      <span className="inline-flex items-center gap-2.5 truncate">
+                      <span className="relative z-10 inline-flex items-center gap-2.5 truncate">
                         <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[tab.value]}`}
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            isActive
+                              ? 'bg-accent-ink'
+                              : STATUS_DOT_CLASSES[tab.value]
+                          }`}
                         />
                         <span className="truncate">{tab.label}</span>
                       </span>
                       <span
-                        className={`font-mono text-[11px] tabular-nums ${
+                        className={`relative z-10 font-mono text-[11px] tabular-nums ${
                           isActive
-                            ? 'font-bold text-accent-bright'
+                            ? 'font-bold text-accent-ink/90'
                             : 'text-ink-muted'
                         }`}
                       >
@@ -1560,10 +1666,10 @@ export function LibraryWorkspace({
               </nav>
             </div>
 
-            {/* Compact Summary Footer */}
+            {/* Compact Summary + Discrete Sign-Out Footer */}
             <div className="mt-6 space-y-3 border-t border-line pt-4">
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-line bg-surface px-2.5 py-2">
+                <div className="velvet-surface rounded-xl px-2.5 py-2">
                   <p className="truncate text-[10px] text-ink-muted">
                     {t.library.episodesAccumulated}
                   </p>
@@ -1573,7 +1679,7 @@ export function LibraryWorkspace({
                     )}
                   </p>
                 </div>
-                <div className="rounded-xl border border-line bg-surface px-2.5 py-2">
+                <div className="velvet-surface rounded-xl px-2.5 py-2">
                   <p className="truncate text-[10px] text-ink-muted">
                     {t.library.averageScoreLabel}
                   </p>
@@ -1615,21 +1721,44 @@ export function LibraryWorkspace({
                   </>
                 ) : null}
               </div>
+
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => void handleSignOut()}
+                className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-transparent px-2.5 text-xs font-medium text-ink-muted transition hover:border-status-dropped/35 hover:bg-status-dropped-soft/40 hover:text-status-dropped disabled:opacity-60"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-3.5 w-3.5 shrink-0"
+                >
+                  <path
+                    d="M8 4H5.2A1.2 1.2 0 0 0 4 5.2v9.6A1.2 1.2 0 0 0 5.2 16H8M13 13.5L16.5 10 13 6.5M16 10H8"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>
+                  {isSigningOut ? t.library.signingOut : t.library.signOut}
+                </span>
+              </button>
             </div>
           </div>
         </aside>
 
         {/* Main Workspace Canvas */}
-        <main className="flex min-w-0 w-full flex-1 flex-col gap-5 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
-          <MediaSearchBar
-            inputRef={searchInputRef}
-            existingMediaKeys={knownMediaKeys}
-            addingKeys={addingKeys}
-            onAddMedia={handleAddMedia}
-          />
+        <main className="flex min-w-0 w-full flex-1 flex-col gap-4 px-4 pt-4 sm:px-6 lg:gap-5 lg:px-8 lg:pt-6">
+          {/* Mobile Spotlight Search Trigger */}
+          <div className="lg:hidden">
+            <SpotlightSearchTrigger onClick={() => setIsSpotlightOpen(true)} />
+          </div>
 
           {/* Mobile Compact Summary & Share Strip */}
-          <div className="flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-line bg-surface/80 px-3 py-2 lg:hidden">
+          <div className="velvet-surface flex min-w-0 items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 lg:hidden">
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className="inline-flex min-w-0 items-baseline gap-1.5">
                 <span className="text-ink-muted">
@@ -1655,7 +1784,7 @@ export function LibraryWorkspace({
               type="button"
               onClick={() => void handleCopyPublicUrl()}
               aria-label={t.library.copyLinkAria}
-              className={`inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
+              className={`inline-flex h-8 shrink-0 items-center justify-center rounded-xl border px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
                 copiedProfileLink
                   ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
                   : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink'
@@ -1666,11 +1795,11 @@ export function LibraryWorkspace({
           </div>
 
           <section className="min-w-0 space-y-4">
-            {/* Mobile Horizontal Scrollable Status Strip */}
+            {/* Mobile Horizontal Scrollable Status Strip with SlidingTabPill */}
             <div
               role="tablist"
               aria-label={t.library.statusSectionTitle}
-              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto lg:hidden"
+              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:hidden"
             >
               {statusTabs.map((tab) => {
                 const isActive = statusFilter === tab.value;
@@ -1681,22 +1810,28 @@ export function LibraryWorkspace({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setStatusFilter(tab.value)}
-                    className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
+                    className={`relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                       isActive
-                        ? 'bg-accent text-accent-ink shadow-xs'
+                        ? 'text-accent-ink'
                         : 'border border-line bg-surface text-ink-secondary hover:text-ink'
                     }`}
                   >
+                    {isActive ? (
+                      <SlidingTabPill
+                        layoutId="library-mobile-status-pill"
+                        className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                      />
+                    ) : null}
                     <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      className={`relative z-10 h-1.5 w-1.5 shrink-0 rounded-full ${
                         isActive
                           ? 'bg-accent-ink'
                           : STATUS_DOT_CLASSES[tab.value]
                       }`}
                     />
-                    <span>{tab.label}</span>
+                    <span className="relative z-10">{tab.label}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                      className={`relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                         isActive
                           ? 'bg-black/20 text-accent-ink'
                           : 'bg-elevated text-ink-muted'
@@ -1709,18 +1844,18 @@ export function LibraryWorkspace({
               })}
             </div>
 
-            {/* Aligned Library Toolbar */}
-            <div className="flex min-w-0 flex-col gap-3 border-b border-line pb-4 xl:flex-row xl:items-center xl:justify-between">
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
+            {/* Single Floating Toolbar above the Grid */}
+            <div className="velvet-surface flex min-w-0 flex-col gap-3 rounded-2xl px-3.5 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-4">
+              <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     aria-hidden="true"
                     className="h-5 w-1 shrink-0 rounded-full bg-accent"
                   />
-                  <h1 className="truncate font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                  <h1 className="truncate font-display text-base font-extrabold tracking-tight text-ink sm:text-lg">
                     {t.library.sectionTitle}
                   </h1>
-                  <span className="inline-flex h-6 shrink-0 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
+                  <span className="inline-flex h-6 shrink-0 items-center rounded-lg border border-line bg-elevated/70 px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
                     {visibleEntries.length}
                   </span>
                 </div>
@@ -1737,10 +1872,10 @@ export function LibraryWorkspace({
                 ) : null}
               </div>
 
-              <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-                <div className="relative min-w-0 w-full sm:w-56">
+              {/* Mobile: Local filter + Tactile Filters Bottom-Sheet trigger */}
+              <div className="flex min-w-0 items-center gap-2 lg:hidden">
+                <div className="relative min-w-0 flex-1">
                   <input
-                    ref={localFilterInputRef}
                     type="text"
                     inputMode="search"
                     enterKeyHint="search"
@@ -1748,7 +1883,7 @@ export function LibraryWorkspace({
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className={`h-9 w-full min-w-0 rounded-xl border border-line bg-surface pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+                    className={`h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
                       localQuery.length > 0 ? 'pr-8' : 'pr-3'
                     }`}
                   />
@@ -1776,64 +1911,126 @@ export function LibraryWorkspace({
                   ) : null}
                 </div>
 
-                <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:flex sm:items-center">
-                  <div className="relative min-w-0 lg:hidden">
-                    <select
-                      aria-label={t.library.typeFilterAria}
-                      value={typeFilter}
-                      onChange={(event) =>
-                        setTypeFilter(event.target.value as TypeFilter)
-                      }
-                      className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
-                    >
-                      {typeFilters.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label} ({option.count})
-                        </option>
-                      ))}
-                    </select>
-                    <ToolbarSelectChevron />
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterSheetOpen(true)}
+                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
+                    activeMobileFiltersCount > 0
+                      ? 'border-accent/45 bg-accent-soft text-accent-bright'
+                      : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink'
+                  }`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="h-3.5 w-3.5 shrink-0"
+                  >
+                    <path
+                      d="M2.5 4h11M4.5 8h7M6.5 12h3"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span>{t.library.filtersButton}</span>
+                  {activeMobileFiltersCount > 0 ? (
+                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-accent-ink">
+                      {activeMobileFiltersCount}
+                    </span>
+                  ) : null}
+                </button>
+              </div>
 
-                  <div className="relative min-w-0">
-                    <select
-                      aria-label={t.library.sortAria}
-                      value={sortOption}
-                      onChange={(event) =>
-                        setSortOption(event.target.value as SortOption)
-                      }
-                      className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+              {/* Desktop: Single compact row with quick filter (/), sort & sliding view toggle */}
+              <div className="hidden min-w-0 items-center gap-2 lg:flex">
+                <div className="relative min-w-0 w-56">
+                  <input
+                    ref={localFilterInputRef}
+                    type="text"
+                    inputMode="search"
+                    enterKeyHint="search"
+                    value={localQuery}
+                    onChange={(event) => setLocalQuery(event.target.value)}
+                    placeholder={t.library.filterPlaceholder}
+                    aria-label={t.library.filterAria}
+                    className="h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                  />
+                  {localQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setLocalQuery('')}
+                      aria-label={t.library.search.closeSearch}
+                      className="absolute right-1.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition hover:bg-elevated hover:text-ink"
                     >
-                      {sortOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ToolbarSelectChevron />
-                  </div>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        className="h-3 w-3"
+                      >
+                        <path
+                          d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  ) : (
+                    <kbd
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md border border-line bg-elevated font-mono text-[10px] font-semibold text-ink-muted"
+                    >
+                      /
+                    </kbd>
+                  )}
+                </div>
+
+                <div className="relative min-w-0 shrink-0">
+                  <select
+                    aria-label={t.library.sortAria}
+                    value={sortOption}
+                    onChange={(event) =>
+                      setSortOption(event.target.value as SortOption)
+                    }
+                    className="h-9 w-auto appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+                  >
+                    {sortOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ToolbarSelectChevron />
                 </div>
 
                 <div
                   role="group"
                   aria-label={t.common.views.label}
-                  className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
+                  className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold"
                 >
                   <button
                     type="button"
                     aria-pressed={viewMode === 'gallery'}
                     onClick={() => handleViewModeChange('gallery')}
-                    className={`inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
+                    className={`relative inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                       viewMode === 'gallery'
-                        ? 'bg-accent text-accent-ink shadow-xs'
+                        ? 'text-accent-ink'
                         : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
+                    {viewMode === 'gallery' ? (
+                      <SlidingTabPill
+                        layoutId="library-viewmode-pill"
+                        className="absolute inset-0 rounded-[9px] bg-accent shadow-xs"
+                      />
+                    ) : null}
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="h-3.5 w-3.5 shrink-0"
+                      className="relative z-10 h-3.5 w-3.5 shrink-0"
                     >
                       <rect
                         x="2"
@@ -1872,23 +2069,31 @@ export function LibraryWorkspace({
                         strokeWidth="1.4"
                       />
                     </svg>
-                    <span>{t.common.views.gallery}</span>
+                    <span className="relative z-10">
+                      {t.common.views.gallery}
+                    </span>
                   </button>
                   <button
                     type="button"
                     aria-pressed={viewMode === 'compact'}
                     onClick={() => handleViewModeChange('compact')}
-                    className={`inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
+                    className={`relative inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2.5 leading-none whitespace-nowrap transition ${
                       viewMode === 'compact'
-                        ? 'bg-accent text-accent-ink shadow-xs'
+                        ? 'text-accent-ink'
                         : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
+                    {viewMode === 'compact' ? (
+                      <SlidingTabPill
+                        layoutId="library-viewmode-pill"
+                        className="absolute inset-0 rounded-[9px] bg-accent shadow-xs"
+                      />
+                    ) : null}
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="h-3.5 w-3.5 shrink-0"
+                      className="relative z-10 h-3.5 w-3.5 shrink-0"
                     >
                       <path
                         d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"
@@ -1897,7 +2102,9 @@ export function LibraryWorkspace({
                         strokeLinecap="round"
                       />
                     </svg>
-                    <span>{t.common.views.compact}</span>
+                    <span className="relative z-10">
+                      {t.common.views.compact}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1908,13 +2115,14 @@ export function LibraryWorkspace({
                 {Array.from({ length: 10 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="aspect-[2/3] animate-pulse rounded-xl border border-line bg-surface"
+                    className="velvet-shimmer aspect-[2/3] rounded-2xl border border-line"
                   />
                 ))}
               </div>
             ) : visibleEntries.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
-                <p className="font-display text-base font-bold text-ink">
+              <div className="velvet-surface flex flex-col items-center justify-center rounded-3xl border-dashed border-line-strong px-6 py-16 text-center sm:py-20">
+                <EmptyStateArt variant="frame" className="h-24 w-24" />
+                <p className="mt-4 font-display text-base font-bold text-ink sm:text-lg">
                   {!hasAnyEntries
                     ? t.library.empty.libraryTitle
                     : t.library.empty.filteredTitle}
@@ -1924,6 +2132,53 @@ export function LibraryWorkspace({
                     ? t.library.empty.libraryHint
                     : t.library.empty.filteredHint}
                 </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsSpotlightOpen(true)}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-xs font-semibold text-accent-ink shadow-xs transition hover:bg-accent-hover"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      className="h-4 w-4 shrink-0"
+                    >
+                      <circle
+                        cx="9"
+                        cy="9"
+                        r="5.5"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                      />
+                      <path
+                        d="M13.5 13.5L17 17"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span>{t.library.empty.ctaSearch}</span>
+                  </button>
+
+                  {hasAnyEntries &&
+                  (statusFilter !== 'all' ||
+                    typeFilter !== 'all' ||
+                    localQuery.trim().length > 0) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter('all');
+                        setTypeFilter('all');
+                        setLocalQuery('');
+                      }}
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-elevated/70 px-4 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                    >
+                      {t.library.filtersReset}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             ) : (
               <div
@@ -1955,10 +2210,189 @@ export function LibraryWorkspace({
         </main>
       </div>
 
+      {/* Mobile Filters Bottom Sheet */}
+      <AnimatePresence>
+        {isMobileFilterSheetOpen ? (
+          <motion.div
+            key="mobile-filter-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.library.filtersSheetTitle}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setIsMobileFilterSheetOpen(false);
+              }
+            }}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md lg:hidden"
+          >
+            <motion.div
+              key="mobile-filter-sheet"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={SPRING_MODAL}
+              className="velvet-surface w-full max-w-lg space-y-5 rounded-t-3xl border-line-strong px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4 text-ink shadow-2xl"
+            >
+              <div className="mx-auto h-1 w-10 rounded-full bg-line-strong" />
+
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-base font-extrabold text-ink">
+                  {t.library.filtersSheetTitle}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterSheetOpen(false)}
+                  aria-label={t.detailModal.close}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-elevated text-ink-secondary"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path
+                      d="M4 4l8 8M12 4l-8 8"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Format selection */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {t.library.formatSectionTitle}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {typeFilters.map((format) => {
+                    const isActive = typeFilter === format.value;
+                    return (
+                      <button
+                        key={format.value}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setTypeFilter(format.value)}
+                        className={`flex h-10 items-center justify-between rounded-xl border px-3 text-xs font-semibold transition ${
+                          isActive
+                            ? 'border-accent bg-accent text-accent-ink'
+                            : 'border-line bg-canvas text-ink-secondary'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2 truncate">
+                          <span
+                            className={`h-2 w-2 shrink-0 rounded-full ${
+                              isActive
+                                ? 'bg-accent-ink'
+                                : FORMAT_DOT_CLASSES[format.value]
+                            }`}
+                          />
+                          <span className="truncate">{format.label}</span>
+                        </span>
+                        <span className="font-mono text-[11px] tabular-nums opacity-80">
+                          {format.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sort selection */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {t.library.sortAria}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {sortOptions.map((option) => {
+                    const isActive = sortOption === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setSortOption(option.value)}
+                        className={`inline-flex h-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold leading-none transition ${
+                          isActive
+                            ? 'border-accent bg-accent text-accent-ink'
+                            : 'border-line bg-canvas text-ink-secondary'
+                        }`}
+                      >
+                        <span className="truncate">{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* View Mode selection */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {t.common.views.label}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === 'gallery'}
+                    onClick={() => handleViewModeChange('gallery')}
+                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
+                      viewMode === 'gallery'
+                        ? 'border-accent bg-accent text-accent-ink'
+                        : 'border-line bg-canvas text-ink-secondary'
+                    }`}
+                  >
+                    {t.common.views.gallery}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === 'compact'}
+                    onClick={() => handleViewModeChange('compact')}
+                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
+                      viewMode === 'compact'
+                        ? 'border-accent bg-accent text-accent-ink'
+                        : 'border-line bg-canvas text-ink-secondary'
+                    }`}
+                  >
+                    {t.common.views.compact}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTypeFilter('all');
+                    setSortOption('updated_desc');
+                    handleViewModeChange('gallery');
+                  }}
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-elevated text-xs font-semibold text-ink-secondary"
+                >
+                  {t.library.filtersReset}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterSheetOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-accent text-xs font-semibold text-accent-ink"
+                >
+                  {t.library.filtersApply}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label={t.library.mobileNav.ariaLabel}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="velvet-glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-4 px-2">
           <button
@@ -2096,6 +2530,16 @@ export function LibraryWorkspace({
           </button>
         </div>
       </nav>
+
+      {/* Global Spotlight Search Modal */}
+      <MediaSearchBar
+        hideTrigger
+        isOpen={isSpotlightOpen}
+        onOpenChange={setIsSpotlightOpen}
+        existingMediaKeys={knownMediaKeys}
+        addingKeys={addingKeys}
+        onAddMedia={handleAddMedia}
+      />
 
       <EntryDetailModal
         entry={selectedEntry}

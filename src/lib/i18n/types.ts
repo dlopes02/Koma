@@ -347,8 +347,17 @@ export interface Dictionary {
     typeFilterAria: string;
     sortAria: string;
     showingCountLabel: string;
+    filtersButton: string;
+    filtersSheetTitle: string;
+    filtersApply: string;
+    filtersReset: string;
     search: {
       placeholder: string;
+      triggerPlaceholder: string;
+      spotlightTitle: string;
+      emptyTitle: string;
+      emptyHint: string;
+      quickTipsLabel: string;
       inputAria: string;
       shortcutHint: string;
       searching: string;
@@ -388,6 +397,7 @@ export interface Dictionary {
       libraryHint: string;
       filteredTitle: string;
       filteredHint: string;
+      ctaSearch: string;
     };
     messages: {
       copyFailed: string;
