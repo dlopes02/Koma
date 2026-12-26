@@ -2,6 +2,7 @@
 
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -132,16 +133,22 @@ export function VirtualizedMediaGrid<T>({
     return grouped;
   }, [items, columns]);
 
+  // Row heights are cached per layout, so a change of view or column count
+  // never reuses stale sizes. Do not call `virtualizer.measure()` here: it
+  // forgets mounted rows too, and they are not measured again until they
+  // resize, which leaves them overlapping at the estimated height.
+  const getRowKey = useCallback(
+    (index: number) => `${viewMode}:${Math.max(1, columns)}:${index}`,
+    [columns, viewMode],
+  );
+
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
     estimateSize: () => effectiveRowEstimate,
+    getItemKey: getRowKey,
     overscan: 4,
     scrollMargin,
   });
-
-  useEffect(() => {
-    virtualizer.measure();
-  }, [columns, effectiveRowEstimate, viewMode, virtualizer]);
 
   const virtualRows = virtualizer.getVirtualItems();
   const lastVirtualRowIndex =
@@ -188,7 +195,7 @@ export function VirtualizedMediaGrid<T>({
 
           return (
             <div
-              key={`${viewMode}:${safeColumns}:${virtualRow.index}`}
+              key={getRowKey(virtualRow.index)}
               data-index={virtualRow.index}
               ref={virtualizer.measureElement}
               className="absolute left-0 top-0 min-w-0 w-full pb-4"
