@@ -292,25 +292,25 @@ export function PublicLibrarySection({
   };
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center gap-2.5 border-b border-line pb-3">
+    <section className="min-w-0 space-y-4">
+      <div className="flex min-w-0 items-center gap-2.5 border-b border-line pb-3">
         <span
           aria-hidden="true"
           className="h-5 w-1 shrink-0 rounded-full bg-accent"
         />
-        <h2 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+        <h2 className="truncate font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
           {t.publicProfile.librarySectionTitle}
         </h2>
-        <span className="inline-flex h-6 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
+        <span className="inline-flex h-6 shrink-0 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
           {visibleEntries.length}
         </span>
       </div>
 
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div
           role="tablist"
           aria-label={t.publicProfile.section.tabsAria}
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+          className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto"
         >
           {statusTabs.map((tab) => {
             const active = statusFilter === tab.value;
@@ -347,25 +347,53 @@ export function PublicLibrarySection({
           })}
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <input
-            type="search"
-            value={localSearch}
-            onChange={(event) => setLocalSearch(event.target.value)}
-            placeholder={t.publicProfile.section.filterPlaceholder}
-            aria-label={t.publicProfile.section.filterAria}
-            className="h-9 w-full rounded-xl border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:w-48"
-          />
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative min-w-0 w-full sm:w-48">
+            <input
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              value={localSearch}
+              onChange={(event) => setLocalSearch(event.target.value)}
+              placeholder={t.publicProfile.section.filterPlaceholder}
+              aria-label={t.publicProfile.section.filterAria}
+              className={`h-9 w-full min-w-0 rounded-xl border border-line bg-surface pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+                localSearch.length > 0 ? 'pr-8' : 'pr-3'
+              }`}
+            />
+            {localSearch.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setLocalSearch('')}
+                aria-label={t.library.search.closeSearch}
+                className="absolute right-1.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition hover:bg-elevated hover:text-ink"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  className="h-3 w-3"
+                >
+                  <path
+                    d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            ) : null}
+          </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-            <div className="relative">
+          <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:flex sm:items-center">
+            <div className="relative min-w-0">
               <select
                 aria-label={t.publicProfile.section.typeAria}
                 value={typeFilter}
                 onChange={(event) =>
                   setTypeFilter(event.target.value as TypeFilter)
                 }
-                className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {typeOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -376,14 +404,14 @@ export function PublicLibrarySection({
               <SelectChevron />
             </div>
 
-            <div className="relative">
+            <div className="relative min-w-0">
               <select
                 aria-label={t.publicProfile.section.sortAria}
                 value={sortOption}
                 onChange={(event) =>
                   setSortOption(event.target.value as SortOption)
                 }
-                className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -398,7 +426,7 @@ export function PublicLibrarySection({
           <div
             role="group"
             aria-label={t.common.views.label}
-            className="inline-flex h-9 shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
+            className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
           >
             <button
               type="button"

@@ -9,25 +9,30 @@ export default function PublicProfileNotFound() {
   const { t } = useI18n();
 
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col bg-canvas text-ink">
+    <div className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
       <div className="bg-koma-glow pointer-events-none absolute inset-0" />
       <div className="bg-koma-grid pointer-events-none absolute inset-0 opacity-65" />
 
       <header className="relative z-10 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-10">
           <Link
             href="/"
             aria-label="Koma"
             className="group inline-flex h-9 shrink-0 items-center"
           >
-            <KomaLogo variant="full" size="md" />
+            <span className="inline-flex sm:hidden">
+              <KomaLogo variant="full" size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <KomaLogo variant="full" size="md" />
+            </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeLocaleControls compact />
             <Link
               href="/library"
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:text-accent-bright"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:text-accent-bright sm:px-3.5 sm:text-xs"
             >
               {t.publicProfile.notFound.goToLibrary}
             </Link>

@@ -184,9 +184,9 @@ function EntryDetailModalContent({
         }
       }}
     >
-      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
+      <div className="koma-modal-panel flex max-h-[92vh] w-full min-w-0 max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
         {/* Ambient Blur Cinema Header */}
-        <div className="relative overflow-hidden border-b border-line bg-elevated/60 p-5 sm:p-6">
+        <div className="relative overflow-hidden border-b border-line bg-elevated/60 p-4 sm:p-6">
           {media.posterUrl ? (
             <div
               aria-hidden="true"
@@ -205,9 +205,9 @@ function EntryDetailModalContent({
             <div className="bg-koma-glow pointer-events-none absolute inset-0 opacity-70" />
           )}
 
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex min-w-0 gap-4">
-              <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-elevated shadow-lg sm:w-22">
+          <div className="relative flex min-w-0 items-start justify-between gap-3 sm:gap-4">
+            <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
+              <div className="relative aspect-[2/3] w-16 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-elevated shadow-lg sm:w-22">
                 {media.posterUrl ? (
                   <Image
                     src={media.posterUrl}
@@ -223,7 +223,7 @@ function EntryDetailModalContent({
                 )}
               </div>
 
-              <div className="min-w-0 space-y-2 pt-0.5">
+              <div className="min-w-0 flex-1 space-y-1.5 pt-0.5 sm:space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`inline-flex h-5 items-center rounded-md border px-2 text-[10px] font-semibold leading-none ${MEDIA_TYPE_BADGE_STYLES[media.type]}`}
@@ -242,7 +242,7 @@ function EntryDetailModalContent({
 
                 <h2
                   id="entry-detail-modal-title"
-                  className="font-display text-lg font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
+                  className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
                 >
                   {media.title}
                 </h2>
@@ -272,26 +272,26 @@ function EntryDetailModalContent({
           </div>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div className="min-w-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
           {readOnly ? (
             <>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <div className="grid min-w-0 grid-cols-[repeat(3,minmax(0,1fr))] gap-2 sm:gap-3">
+                <div className="min-w-0 rounded-2xl border border-line bg-elevated/55 p-2.5 sm:p-3.5">
+                  <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     {t.detailModal.statusLabel}
                   </p>
                   <span
-                    className={`mt-2 inline-flex h-6 items-center rounded-md border px-2 text-xs font-semibold leading-none ${ENTRY_STATUS_STYLES[entry.status]}`}
+                    className={`mt-2 inline-flex h-6 max-w-full items-center truncate rounded-md border px-1.5 text-[11px] font-semibold leading-none sm:px-2 sm:text-xs ${ENTRY_STATUS_STYLES[entry.status]}`}
                   >
                     {statusLabels[entry.status]}
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-line bg-elevated/55 p-3.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                <div className="min-w-0 rounded-2xl border border-line bg-elevated/55 p-2.5 sm:p-3.5">
+                  <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     {t.library.card.progressLabel}
                   </p>
-                  <p className="mt-2 font-mono text-sm font-bold tabular-nums text-ink">
+                  <p className="mt-2 truncate font-mono text-xs font-bold tabular-nums text-ink sm:text-sm">
                     {entry.progress}
                     {maxEpisodes !== null
                       ? ` / ${maxEpisodes}`
@@ -299,11 +299,11 @@ function EntryDetailModalContent({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-gold/30 bg-gold-soft p-3.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gold">
+                <div className="min-w-0 rounded-2xl border border-gold/30 bg-gold-soft p-2.5 sm:p-3.5">
+                  <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-gold">
                     {t.detailModal.scoreLabel}
                   </p>
-                  <p className="mt-2 font-mono text-sm font-bold tabular-nums text-gold">
+                  <p className="mt-2 truncate font-mono text-xs font-bold tabular-nums text-gold sm:text-sm">
                     {entry.score !== null ? `★ ${entry.score} / 10` : '—'}
                   </p>
                 </div>
@@ -313,7 +313,7 @@ function EntryDetailModalContent({
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                   {t.detailModal.reviewReadOnlyTitle}
                 </h3>
-                <div className="rounded-2xl border border-line bg-elevated/45 p-4 text-sm leading-relaxed whitespace-pre-wrap text-ink">
+                <div className="break-words rounded-2xl border border-line bg-elevated/45 p-4 text-sm leading-relaxed whitespace-pre-wrap text-ink">
                   {entry.review && entry.review.trim().length > 0
                     ? entry.review
                     : t.detailModal.emptyReviewReadOnly}
@@ -395,7 +395,7 @@ function EntryDetailModalContent({
                     <button
                       type="button"
                       onClick={() => handleProgressValue(maxEpisodes)}
-                      className="ml-auto inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/70 px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                      className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/70 px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink sm:ml-auto"
                     >
                       {t.detailModal.completeButton} ({maxEpisodes})
                     </button>
@@ -484,48 +484,50 @@ function EntryDetailModalContent({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-elevated/45 px-5 py-4 sm:px-6">
+        <div className="flex flex-col gap-3 border-t border-line bg-elevated/45 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 sm:py-4">
           {readOnly ? (
             <button
               type="button"
               onClick={onClose}
-              className="ml-auto inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover"
+              className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover sm:ml-auto sm:w-auto"
             >
               {t.detailModal.close}
             </button>
           ) : (
             <>
               {confirmingDelete ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-status-dropped">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-status-dropped/30 bg-status-dropped-soft/50 p-2.5 sm:justify-start sm:border-0 sm:bg-transparent sm:p-0">
+                  <span className="text-xs font-semibold text-status-dropped">
                     {t.detailModal.confirmDeleteQuestion}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleConfirmDelete}
-                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-status-dropped px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-white transition hover:opacity-90"
-                  >
-                    {t.detailModal.confirmDeleteYes}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingDelete(false)}
-                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-3 text-xs font-medium leading-none whitespace-nowrap text-ink-secondary hover:text-ink"
-                  >
-                    {t.detailModal.cancel}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleConfirmDelete}
+                      className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-status-dropped px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-white transition hover:opacity-90"
+                    >
+                      {t.detailModal.confirmDeleteYes}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingDelete(false)}
+                      className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-3.5 text-xs font-medium leading-none whitespace-nowrap text-ink-secondary hover:text-ink"
+                    >
+                      {t.detailModal.cancel}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(true)}
-                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-status-dropped transition hover:border-status-dropped/65"
+                  className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 text-xs font-semibold leading-none whitespace-nowrap text-status-dropped transition hover:border-status-dropped/65 sm:w-auto"
                 >
                   {t.detailModal.deleteButton}
                 </button>
               )}
 
-              <div className="ml-auto flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:items-center">
                 <button
                   type="button"
                   onClick={onClose}

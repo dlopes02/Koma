@@ -72,22 +72,24 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
   }
 
   return (
-    <div className="grid min-h-screen w-full flex-1 bg-canvas text-ink lg:grid-cols-12">
+    <div className="grid min-h-screen w-full min-w-0 flex-1 overflow-x-clip bg-canvas text-ink lg:grid-cols-12">
       <AuthVisualPanel showcaseMedia={showcaseMedia} />
 
-      <div className="flex flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
-        <div className="flex h-14 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
+        <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/login"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:bg-surface hover:text-ink"
+            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold leading-none text-ink-secondary transition hover:bg-surface hover:text-ink sm:gap-2 sm:px-2.5"
           >
-            <span aria-hidden="true">←</span>
-            <span>{t.auth.forgotPassword.backToLogin}</span>
+            <span aria-hidden="true" className="shrink-0">
+              ←
+            </span>
+            <span className="truncate">{t.auth.forgotPassword.backToLogin}</span>
           </Link>
           <ThemeLocaleControls compact />
         </div>
 
-        <div className="mx-auto my-10 w-full max-w-md space-y-7">
+        <div className="mx-auto my-10 w-full min-w-0 max-w-md space-y-7">
           {isInvalidTokenState ? (
             <div className="space-y-5 rounded-3xl border border-status-dropped/35 bg-surface p-6 shadow-xs">
               <span className="inline-flex rounded-full border border-status-dropped/35 bg-status-dropped-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-status-dropped">

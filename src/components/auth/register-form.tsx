@@ -122,22 +122,24 @@ export function RegisterForm({
   }
 
   return (
-    <div className="grid min-h-screen w-full flex-1 bg-canvas text-ink lg:grid-cols-12">
+    <div className="grid min-h-screen w-full min-w-0 flex-1 overflow-x-clip bg-canvas text-ink lg:grid-cols-12">
       <AuthVisualPanel previewHandle={username} showcaseMedia={showcaseMedia} />
 
-      <div className="flex flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
-        <div className="flex h-14 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-col justify-between px-4 py-5 sm:px-8 lg:col-span-6 xl:col-span-5 xl:px-14">
+        <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:bg-surface hover:text-ink"
+            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold leading-none text-ink-secondary transition hover:bg-surface hover:text-ink sm:gap-2 sm:px-2.5"
           >
-            <span aria-hidden="true">←</span>
-            <span>{t.auth.backHome}</span>
+            <span aria-hidden="true" className="shrink-0">
+              ←
+            </span>
+            <span className="truncate">{t.auth.backHome}</span>
           </Link>
           <ThemeLocaleControls compact />
         </div>
 
-        <div className="mx-auto my-8 w-full max-w-md space-y-6">
+        <div className="mx-auto my-8 w-full min-w-0 max-w-md space-y-6">
           <div className="space-y-2">
             <Link
               href="/"
@@ -205,9 +207,9 @@ export function RegisterForm({
                 placeholder={t.auth.register.usernamePlaceholder}
                 className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 font-mono text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
               />
-              <p className="text-[11px] text-ink-muted">
+              <p className="break-words text-[11px] text-ink-muted">
                 {t.auth.register.usernameHintPrefix}{' '}
-                <span className="font-mono font-semibold text-ink">
+                <span className="break-all font-mono font-semibold text-ink">
                   /u/{username.trim() || 'username'}
                 </span>{' '}
                 {t.auth.register.usernameHintSuffix}

@@ -21,7 +21,7 @@ export function ThemeLocaleControls({
     : t.common.switchToDark;
 
   return (
-    <div className="inline-flex h-9 shrink-0 items-center gap-1.5">
+    <div className="inline-flex h-9 shrink-0 items-center gap-1 sm:gap-1.5">
       <div
         role="group"
         aria-label={t.common.languageSwitchLabel}
@@ -35,7 +35,7 @@ export function ThemeLocaleControls({
               type="button"
               aria-pressed={active}
               onClick={() => setLocale(option)}
-              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2.5 uppercase leading-none whitespace-nowrap transition ${
+              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2 uppercase leading-none whitespace-nowrap transition sm:px-2.5 ${
                 active
                   ? 'bg-accent text-accent-ink shadow-xs'
                   : 'text-ink-secondary hover:text-ink'

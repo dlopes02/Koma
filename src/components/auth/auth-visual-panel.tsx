@@ -73,7 +73,7 @@ export function AuthVisualPanel({
   ];
 
   return (
-    <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-[#080705] p-10 text-[#FFFFFA] lg:col-span-6 lg:flex xl:col-span-7 xl:p-14">
+    <div className="relative hidden min-w-0 flex-col justify-between overflow-hidden border-r border-line bg-[#080705] p-10 text-[#FFFFFA] lg:col-span-6 lg:flex xl:col-span-7 xl:p-14">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"

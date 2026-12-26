@@ -55,15 +55,6 @@ function resolveColumnsForWidth(
   return 1;
 }
 
-const GRID_COLS_CLASSES: Record<number, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-  5: 'grid-cols-5',
-  6: 'grid-cols-6',
-};
-
 export function VirtualizedMediaGrid<T>({
   items,
   getItemKey,
@@ -175,12 +166,12 @@ export function VirtualizedMediaGrid<T>({
     rows.length,
   ]);
 
-  const gridColsClass = GRID_COLS_CLASSES[columns] ?? 'grid-cols-3';
+  const safeColumns = Math.max(1, columns);
 
   return (
-    <div ref={containerRef} className="w-full">
+    <div ref={containerRef} className="min-w-0 w-full">
       <div
-        className="relative w-full"
+        className="relative min-w-0 w-full"
         style={{
           height: `${virtualizer.getTotalSize()}px`,
         }}
@@ -193,15 +184,20 @@ export function VirtualizedMediaGrid<T>({
 
           return (
             <div
-              key={`${viewMode}:${columns}:${virtualRow.index}`}
+              key={`${viewMode}:${safeColumns}:${virtualRow.index}`}
               data-index={virtualRow.index}
               ref={virtualizer.measureElement}
-              className="absolute left-0 top-0 w-full pb-4"
+              className="absolute left-0 top-0 min-w-0 w-full pb-4"
               style={{
                 transform: `translateY(${virtualRow.start - virtualizer.options.scrollMargin}px)`,
               }}
             >
-              <div className={`grid gap-4 ${gridColsClass}`}>
+              <div
+                className="grid min-w-0 w-full gap-3 sm:gap-4"
+                style={{
+                  gridTemplateColumns: `repeat(${safeColumns}, minmax(0, 1fr))`,
+                }}
+              >
                 {rowItems.map((item) => (
                   <div key={getItemKey(item)} className="min-w-0">
                     {renderItem(item)}

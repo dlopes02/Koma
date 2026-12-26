@@ -185,8 +185,8 @@ export function TurnstileWidget({
   }
 
   return (
-    <div className="flex justify-center overflow-x-auto py-1">
-      <div ref={containerRef} />
+    <div className="no-scrollbar flex w-full min-w-0 max-w-full justify-center overflow-x-auto py-1">
+      <div ref={containerRef} className="max-w-full" />
     </div>
   );
 }

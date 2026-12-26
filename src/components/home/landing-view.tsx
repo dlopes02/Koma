@@ -22,16 +22,16 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
 
   if (username) {
     return (
-      <nav className="flex shrink-0 items-center gap-2 text-xs font-semibold">
+      <nav className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold sm:gap-2 sm:text-xs">
         <Link
           href={`/u/${username}`}
-          className="hidden h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/90 px-3 font-mono leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink sm:inline-flex"
+          className="hidden h-9 max-w-[140px] shrink-0 items-center justify-center truncate rounded-xl border border-line bg-surface/90 px-3 font-mono leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink sm:inline-flex"
         >
           @{username}
         </Link>
         <Link
           href="/library"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-4 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-3.5"
         >
           {t.landing.navOpenLibrary}
         </Link>
@@ -40,16 +40,16 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
   }
 
   return (
-    <nav className="flex shrink-0 items-center gap-2 text-xs font-semibold">
+    <nav className="flex shrink-0 items-center gap-1 text-[11px] font-semibold sm:gap-2 sm:text-xs">
       <Link
         href="/login"
-        className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-transparent px-3 leading-none whitespace-nowrap text-ink-secondary transition hover:border-line hover:bg-surface/80 hover:text-ink"
+        className="hidden h-9 shrink-0 items-center justify-center rounded-xl border border-transparent px-2 leading-none whitespace-nowrap text-ink-secondary transition hover:border-line hover:bg-surface/80 hover:text-ink min-[420px]:inline-flex sm:px-3"
       >
         {t.landing.navSignIn}
       </Link>
       <Link
         href="/register"
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-4 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover"
+        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-3.5"
       >
         {t.landing.navRegister}
       </Link>
@@ -62,19 +62,21 @@ export function LandingHeroActions({ username }: SessionUsernameProps) {
 
   if (username) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <Link
           href="/library"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-6 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-lg shadow-[#702632]/40 transition hover:bg-[#A9394C]"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-5 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-lg shadow-[#702632]/40 transition hover:bg-[#A9394C] sm:px-6"
         >
           <span>{t.landing.ctaPrimaryAuth}</span>
           <span aria-hidden="true">→</span>
         </Link>
         <Link
           href={`/u/${username}`}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#40434E]/80 bg-[#181920]/80 px-5 text-sm font-medium leading-none whitespace-nowrap text-[#FFFFFA] backdrop-blur-md transition hover:border-[#DF5B72]/70 hover:bg-[#232530]/90"
+          className="inline-flex h-11 max-w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#40434E]/80 bg-[#181920]/80 px-4 text-sm font-medium leading-none text-[#FFFFFA] backdrop-blur-md transition hover:border-[#DF5B72]/70 hover:bg-[#232530]/90 sm:px-5"
         >
-          {t.landing.ctaSecondaryAuthPrefix} (@{username})
+          <span className="truncate">
+            {t.landing.ctaSecondaryAuthPrefix} (@{username})
+          </span>
         </Link>
       </div>
     );
@@ -634,30 +636,35 @@ export function LandingView({
         );
 
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col overflow-x-clip bg-canvas text-ink">
+    <div className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
               aria-label="Koma"
               className="group inline-flex h-9 shrink-0 items-center"
             >
-              <KomaLogo variant="full" size="md" />
+              <span className="inline-flex sm:hidden">
+                <KomaLogo variant="full" size="sm" />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <KomaLogo variant="full" size="md" />
+              </span>
             </Link>
             <span className="hidden h-6 items-center rounded-full border border-line bg-surface/80 px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary md:inline-flex">
               {t.common.brandTagline}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <ThemeLocaleControls compact />
             {headerNavSlot}
           </div>
         </div>
       </header>
 
-      <main className="relative flex flex-1 flex-col">
+      <main className="relative flex min-w-0 flex-1 flex-col">
         {/* Full-Bleed Velvet Cinema Hero Stage */}
         <section className="relative w-full overflow-hidden border-b border-line bg-[#080705] text-[#FFFFFA]">
           <div
@@ -692,8 +699,8 @@ export function LandingView({
           </div>
 
           <div className="relative mx-auto flex w-full max-w-[1920px] flex-col justify-between gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[540px] lg:px-10 lg:py-20">
-            <div className="grid items-end gap-10 lg:grid-cols-12">
-              <div className="space-y-6 lg:col-span-7 xl:col-span-6">
+            <div className="grid min-w-0 items-end gap-10 lg:grid-cols-12">
+              <div className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#EAB34B]/40 bg-[#EAB34B]/15 px-3 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
                     ★ {activeSlide.score}
@@ -726,28 +733,28 @@ export function LandingView({
 
                 <div className="pt-1">{heroCtaSlot}</div>
 
-                <div className="grid max-w-lg grid-cols-3 gap-4 border-t border-[#40434E]/45 pt-5">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                <div className="grid max-w-lg grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5 border-t border-[#40434E]/45 pt-5 sm:gap-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
                       {t.landing.metrics.sourcesLabel}
                     </p>
-                    <p className="mt-1 font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
                       {t.landing.metrics.sourcesValue}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
                       {t.landing.metrics.engineLabel}
                     </p>
-                    <p className="mt-1 font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
                       {t.landing.metrics.engineValue}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
                       {t.landing.metrics.identityLabel}
                     </p>
-                    <p className="mt-1 font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
                       {t.landing.metrics.identityValue}
                     </p>
                   </div>
@@ -755,8 +762,8 @@ export function LandingView({
               </div>
 
               {/* Right-side Cinema Stage Showcase Spotlight & Carousel Controls */}
-              <div className="flex flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6">
-                <div className="w-full max-w-md rounded-2xl border border-[#40434E]/60 bg-[#101014]/80 p-5 shadow-2xl backdrop-blur-xl">
+              <div className="flex min-w-0 flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6">
+                <div className="w-full min-w-0 max-w-md rounded-2xl border border-[#40434E]/60 bg-[#101014]/80 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
                   <div className="flex items-start gap-3.5">
                     <div
                       className={`relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-[#40434E]/70 bg-gradient-to-br ${activeHeroVisual.gradient}`}
@@ -875,16 +882,16 @@ export function LandingView({
 
         {/* Main Asymmetric Section: Catalog & Top Highlights */}
         <section className="mx-auto w-full max-w-[1920px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
-          <div className="grid items-start gap-8 lg:grid-cols-12 xl:gap-10">
+          <div className="grid min-w-0 items-start gap-8 lg:grid-cols-12 xl:gap-10">
             {/* Left: Unified Catalog Grid */}
-            <div className="space-y-6 lg:col-span-8 xl:col-span-9">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
+            <div className="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
                     className="h-5 w-1 shrink-0 rounded-full bg-accent"
                   />
-                  <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                  <h2 className="truncate font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                     {t.landing.catalogSection.title}
                   </h2>
                 </div>
@@ -892,7 +899,7 @@ export function LandingView({
                 <div
                   role="tablist"
                   aria-label={t.landing.catalogSection.tabsAria}
-                  className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+                  className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto"
                 >
                   {catalogTabs.map((tab) => {
                     const active = catalogFormat === tab.key;
@@ -916,7 +923,7 @@ export function LandingView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+              <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 xl:grid-cols-[repeat(6,minmax(0,1fr))]">
                 {visibleCatalogItems.map((card) => {
                   const visual =
                     CATALOG_CARD_VISUALS[card.id] ??
@@ -932,7 +939,7 @@ export function LandingView({
                   return (
                     <article
                       key={card.id}
-                      className="group flex flex-col gap-2.5"
+                      className="group flex min-w-0 flex-col gap-2.5"
                     >
                       <div
                         className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br transition duration-300 group-hover:-translate-y-0.5 group-hover:border-accent-bright/60 group-hover:shadow-lg ${visual.gradient}`}
@@ -1000,23 +1007,23 @@ export function LandingView({
             </div>
 
             {/* Right: Top Highlights Ranked List */}
-            <aside className="rounded-2xl border border-line bg-surface p-5 shadow-xs lg:col-span-4 xl:col-span-3">
-              <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
-                <div className="flex items-center gap-2.5">
+            <aside className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5 lg:col-span-4 xl:col-span-3">
+              <div className="flex min-w-0 items-center justify-between gap-2 border-b border-line pb-3.5">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     aria-hidden="true"
                     className="h-5 w-1 shrink-0 rounded-full bg-accent"
                   />
-                  <div>
-                    <h2 className="font-display text-base font-extrabold tracking-tight text-ink">
+                  <div className="min-w-0">
+                    <h2 className="truncate font-display text-base font-extrabold tracking-tight text-ink">
                       {t.landing.catalogSection.rankingTitle}
                     </h2>
-                    <p className="font-mono text-[10px] text-ink-muted">
+                    <p className="truncate font-mono text-[10px] text-ink-muted">
                       {t.landing.catalogSection.rankingSubtitle}
                     </p>
                   </div>
                 </div>
-                <span className="rounded-lg border border-gold/35 bg-gold-soft px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-gold">
+                <span className="shrink-0 rounded-lg border border-gold/35 bg-gold-soft px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums whitespace-nowrap text-gold">
                   {t.landing.showcase.avgBadge}
                 </span>
               </div>
@@ -1117,11 +1124,11 @@ export function LandingView({
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
               {t.landing.pillarsSection.items.map((pillar) => (
                 <article
                   key={pillar.number}
-                  className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-accent-bright/45"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-accent-bright/45"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -1153,7 +1160,7 @@ export function LandingView({
 
         {/* Final CTA Banner */}
         <section className="mx-auto w-full max-w-[1920px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
-          <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-surface px-6 py-12 text-center shadow-lg sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-surface px-5 py-12 text-center shadow-lg sm:px-12 sm:py-14">
             <div className="bg-koma-glow pointer-events-none absolute inset-0 opacity-85" />
             <div className="relative mx-auto max-w-2xl space-y-4">
               <span className="inline-flex h-7 items-center rounded-full border border-accent/40 bg-accent-soft px-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-bright">

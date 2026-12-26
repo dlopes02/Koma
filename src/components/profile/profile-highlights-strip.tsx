@@ -36,18 +36,18 @@ export function ProfileHighlightsStrip({
   return (
     <section
       aria-label={t.publicProfile.highlights.title}
-      className="space-y-4"
+      className="min-w-0 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
             className="h-5 w-1 shrink-0 rounded-full bg-accent"
           />
-          <h2 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+          <h2 className="truncate font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
             {t.publicProfile.highlights.title}
           </h2>
-          <span className="hidden rounded-lg border border-line bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-bright sm:inline-flex">
+          <span className="hidden shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-bright sm:inline-flex">
             {t.publicProfile.highlights.eyebrow}
           </span>
         </div>
@@ -56,7 +56,7 @@ export function ProfileHighlightsStrip({
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
         {highlights.slice(0, 4).map((entry, index) => {
           const rank = index + 1;
 
@@ -66,7 +66,7 @@ export function ProfileHighlightsStrip({
               type="button"
               onClick={() => setSelectedHighlight(entry)}
               aria-label={`${t.publicProfile.highlights.openAriaPrefix} ${entry.media.title}`}
-              className="group flex flex-col gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              className="group flex w-full min-w-0 flex-col gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
             >
               <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition duration-300 group-hover:-translate-y-0.5 group-hover:border-accent-bright/60 group-hover:shadow-lg">
                 {entry.media.posterUrl ? (
@@ -104,8 +104,8 @@ export function ProfileHighlightsStrip({
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
               </div>
 
-              <div className="space-y-1 px-0.5">
-                <div className="flex items-center gap-1.5">
+              <div className="w-full min-w-0 space-y-1 px-0.5">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[entry.media.type]}`}
                   />

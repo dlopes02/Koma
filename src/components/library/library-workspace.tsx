@@ -1311,10 +1311,10 @@ export function LibraryWorkspace({
     Boolean(profileUser.avatarUrl) && failedAvatarUrl !== profileUser.avatarUrl;
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-canvas pb-24 text-ink lg:pb-12">
+    <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-ink lg:pb-12">
       {/* Unified Sticky Command Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[1920px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:h-16 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -1413,7 +1413,7 @@ export function LibraryWorkspace({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[1920px] flex-1">
+      <div className="mx-auto flex w-full min-w-0 max-w-[1920px] flex-1">
         {/* Desktop Slim Minimalist Rail Sidebar */}
         <aside className="hidden w-[228px] shrink-0 border-r border-line lg:block">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto px-3.5 py-5">
@@ -1620,7 +1620,7 @@ export function LibraryWorkspace({
         </aside>
 
         {/* Main Workspace Canvas */}
-        <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+        <main className="flex min-w-0 w-full flex-1 flex-col gap-5 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
           <MediaSearchBar
             inputRef={searchInputRef}
             existingMediaKeys={knownMediaKeys}
@@ -1628,7 +1628,7 @@ export function LibraryWorkspace({
             onAddMedia={handleAddMedia}
           />
 
-          <section className="space-y-4">
+          <section className="min-w-0 space-y-4">
             {/* Mobile Horizontal Scrollable Status Strip */}
             <div
               role="tablist"
@@ -1673,17 +1673,17 @@ export function LibraryWorkspace({
             </div>
 
             {/* Aligned Library Toolbar */}
-            <div className="flex flex-col gap-3 border-b border-line pb-4 xl:flex-row xl:items-center xl:justify-between">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 flex-col gap-3 border-b border-line pb-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     aria-hidden="true"
                     className="h-5 w-1 shrink-0 rounded-full bg-accent"
                   />
-                  <h1 className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                  <h1 className="truncate font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                     {t.library.sectionTitle}
                   </h1>
-                  <span className="inline-flex h-6 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
+                  <span className="inline-flex h-6 shrink-0 items-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
                     {visibleEntries.length}
                   </span>
                 </div>
@@ -1692,7 +1692,7 @@ export function LibraryWorkspace({
                   <span
                     role="status"
                     aria-live="polite"
-                    className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-accent/35 bg-accent-soft px-2.5 text-[11px] font-semibold text-accent-bright"
+                    className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-accent/35 bg-accent-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright"
                   >
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-bright" />
                     {t.library.updating}
@@ -1700,28 +1700,54 @@ export function LibraryWorkspace({
                 ) : null}
               </div>
 
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-                <div className="relative w-full sm:w-56">
+              <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
+                <div className="relative min-w-0 w-full sm:w-56">
                   <input
                     ref={localFilterInputRef}
-                    type="search"
+                    type="text"
+                    inputMode="search"
+                    enterKeyHint="search"
                     value={localQuery}
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className="h-9 w-full rounded-xl border border-line bg-surface px-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                    className={`h-9 w-full min-w-0 rounded-xl border border-line bg-surface pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+                      localQuery.length > 0 ? 'pr-8' : 'pr-3'
+                    }`}
                   />
+                  {localQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setLocalQuery('')}
+                      aria-label={t.library.search.closeSearch}
+                      className="absolute right-1.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition hover:bg-elevated hover:text-ink"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        className="h-3 w-3"
+                      >
+                        <path
+                          d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  ) : null}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                  <div className="relative lg:hidden">
+                <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:flex sm:items-center">
+                  <div className="relative min-w-0 lg:hidden">
                     <select
                       aria-label={t.library.typeFilterAria}
                       value={typeFilter}
                       onChange={(event) =>
                         setTypeFilter(event.target.value as TypeFilter)
                       }
-                      className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+                      className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
                     >
                       {typeFilters.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -1732,14 +1758,14 @@ export function LibraryWorkspace({
                     <ToolbarSelectChevron />
                   </div>
 
-                  <div className="relative">
+                  <div className="relative min-w-0">
                     <select
                       aria-label={t.library.sortAria}
                       value={sortOption}
                       onChange={(event) =>
                         setSortOption(event.target.value as SortOption)
                       }
-                      className="h-9 w-full appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                      className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-surface pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
                     >
                       {sortOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -1754,7 +1780,7 @@ export function LibraryWorkspace({
                 <div
                   role="group"
                   aria-label={t.common.views.label}
-                  className="inline-flex h-9 shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
+                  className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-surface p-0.5 text-xs font-semibold sm:self-auto"
                 >
                   <button
                     type="button"
@@ -1895,9 +1921,9 @@ export function LibraryWorkspace({
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label={t.library.mobileNav.ariaLabel}
-        className="fixed inset-x-0 bottom-0 z-30 h-16 border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
-        <div className="mx-auto grid h-full max-w-lg grid-cols-4 px-2">
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-4 px-2">
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -2053,16 +2079,16 @@ export function LibraryWorkspace({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-status-completed/40 bg-surface/95 px-4 py-3 text-sm text-status-completed shadow-lg backdrop-blur lg:bottom-5"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-status-completed/40 bg-surface/95 px-4 py-3 text-sm text-status-completed shadow-lg backdrop-blur sm:left-auto lg:bottom-5"
         >
-          <span className="flex-1 text-xs font-medium leading-relaxed">
+          <span className="min-w-0 flex-1 break-words text-xs font-medium leading-relaxed">
             {toastSuccess}
           </span>
           <button
             type="button"
             onClick={() => setToastSuccess(null)}
             aria-label={t.common.closeNotification}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-xs text-ink-secondary hover:bg-elevated hover:text-ink"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs text-ink-secondary hover:bg-elevated hover:text-ink"
           >
             ✕
           </button>
@@ -2073,16 +2099,16 @@ export function LibraryWorkspace({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-status-dropped/40 bg-surface/95 px-4 py-3 text-sm text-status-dropped shadow-lg backdrop-blur lg:bottom-5"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-status-dropped/40 bg-surface/95 px-4 py-3 text-sm text-status-dropped shadow-lg backdrop-blur sm:left-auto lg:bottom-5"
         >
-          <span className="flex-1 text-xs font-medium leading-relaxed">
+          <span className="min-w-0 flex-1 break-words text-xs font-medium leading-relaxed">
             {toastError}
           </span>
           <button
             type="button"
             onClick={() => setToastError(null)}
             aria-label={t.common.closeNotification}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-xs text-ink-secondary hover:bg-elevated hover:text-ink"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs text-ink-secondary hover:bg-elevated hover:text-ink"
           >
             ✕
           </button>

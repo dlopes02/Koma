@@ -53,13 +53,15 @@ const STATUS_DOT_CLASSES: Record<EntryStatus, string> = {
 
 const SCORE_OPTIONS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
-function SelectChevron() {
+function SelectChevron({ compact = false }: { compact?: boolean }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
       fill="none"
-      className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+      className={`pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted ${
+        compact ? 'right-1.5 sm:right-2' : 'right-2'
+      }`}
     >
       <path
         d="M4.5 6.25L8 9.75l3.5-3.5"
@@ -130,7 +132,7 @@ export function EntryCard({
 
   if (variant === 'gallery') {
     return (
-      <article className="group flex flex-col gap-2">
+      <article className="group flex min-w-0 flex-col gap-2">
         <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition duration-300 group-hover:border-accent-bright/60 group-hover:shadow-lg">
           <button
             type="button"
@@ -285,8 +287,8 @@ export function EntryCard({
         </div>
 
         {/* Minimalist uniform-height metadata block below poster */}
-        <div className="flex flex-col gap-1.5 px-0.5">
-          <div className="flex h-5 items-center gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5 px-0.5">
+          <div className="flex h-5 min-w-0 items-center gap-1.5">
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
             />
@@ -306,7 +308,7 @@ export function EntryCard({
           </div>
 
           {readOnly ? (
-            <div className="flex h-7 items-center justify-between gap-2">
+            <div className="flex h-7 min-w-0 items-center justify-between gap-2">
               <span className="min-w-0 truncate font-mono text-[11px] tabular-nums text-ink-muted">
                 {typeLabels[media.type]}
                 {media.releaseYear ? ` · ${media.releaseYear}` : ''}
@@ -329,7 +331,7 @@ export function EntryCard({
               )}
             </div>
           ) : (
-            <div className="flex h-7 items-center justify-between gap-1.5">
+            <div className="flex h-7 min-w-0 items-center justify-between gap-1 sm:gap-1.5">
               <div className="relative min-w-0 flex-1">
                 <select
                   aria-label={`${t.library.card.statusSelectAriaPrefix} ${media.title}`}
@@ -339,7 +341,7 @@ export function EntryCard({
                       status: event.target.value as EntryStatus,
                     })
                   }
-                  className="h-7 w-full appearance-none truncate rounded-lg border border-line bg-surface pl-2.5 pr-6 text-[11px] font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+                  className="h-7 w-full min-w-0 appearance-none truncate rounded-lg border border-line bg-surface pl-2 pr-5 text-[11px] font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-6"
                 >
                   {statusOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -347,10 +349,10 @@ export function EntryCard({
                     </option>
                   ))}
                 </select>
-                <SelectChevron />
+                <SelectChevron compact />
               </div>
 
-              <div className="relative w-[72px] shrink-0">
+              <div className="relative w-[64px] shrink-0 sm:w-[72px]">
                 <select
                   aria-label={`${t.library.card.scoreSelectAriaPrefix} ${media.title}`}
                   value={entry.score === null ? '' : String(entry.score)}
@@ -360,7 +362,7 @@ export function EntryCard({
                       score: rawValue === '' ? null : Number(rawValue),
                     });
                   }}
-                  className="h-7 w-full appearance-none rounded-lg border border-line bg-surface pl-2 pr-6 font-mono text-[11px] font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+                  className="h-7 w-full appearance-none rounded-lg border border-line bg-surface pl-2 pr-5 font-mono text-[11px] font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pr-6"
                 >
                   <option value="">{t.library.card.scorePlaceholder}</option>
                   {SCORE_OPTIONS.map((scoreValue) => (
@@ -369,7 +371,7 @@ export function EntryCard({
                     </option>
                   ))}
                 </select>
-                <SelectChevron />
+                <SelectChevron compact />
               </div>
             </div>
           )}
@@ -379,8 +381,8 @@ export function EntryCard({
   }
 
   return (
-    <article className="group flex h-full flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-xs transition duration-150 hover:border-line-strong">
-      <div className="flex items-center gap-3">
+    <article className="group flex h-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-xs transition duration-150 hover:border-line-strong">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           disabled={!canOpenDetail}
@@ -418,9 +420,9 @@ export function EntryCard({
           ) : null}
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 overflow-hidden">
+          <div className="min-w-0 space-y-1">
+            <div className="flex min-w-0 items-center justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[entry.status]}`}
@@ -515,8 +517,8 @@ export function EntryCard({
 
       {readOnly ? (
         hasReview ? (
-          <div className="flex items-center justify-between gap-3 border-t border-line pt-2.5">
-            <p className="line-clamp-1 flex-1 text-xs italic text-ink-secondary">
+          <div className="flex min-w-0 items-center justify-between gap-3 border-t border-line pt-2.5">
+            <p className="line-clamp-1 min-w-0 flex-1 text-xs italic text-ink-secondary">
               &ldquo;{entry.review}&rdquo;
             </p>
             {onOpenDetail ? (
@@ -531,8 +533,8 @@ export function EntryCard({
           </div>
         ) : null
       ) : (
-        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-line pt-2.5">
-          <div className="flex items-center gap-1">
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 border-t border-line pt-2.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               disabled={!canDecrement}
@@ -568,7 +570,7 @@ export function EntryCard({
                   status: event.target.value as EntryStatus,
                 })
               }
-              className="h-8 w-full appearance-none truncate rounded-lg border border-line bg-canvas pl-2.5 pr-7 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+              className="h-8 w-full min-w-0 appearance-none truncate rounded-lg border border-line bg-canvas pl-2 pr-6 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-7"
             >
               {statusOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -579,7 +581,7 @@ export function EntryCard({
             <SelectChevron />
           </div>
 
-          <div className="relative w-[78px] shrink-0">
+          <div className="relative w-[70px] shrink-0 sm:w-[78px]">
             <select
               aria-label={`${t.library.card.scoreSelectAriaPrefix} ${media.title}`}
               value={entry.score === null ? '' : String(entry.score)}
@@ -589,7 +591,7 @@ export function EntryCard({
                   score: rawValue === '' ? null : Number(rawValue),
                 });
               }}
-              className="h-8 w-full appearance-none rounded-lg border border-line bg-canvas pl-2.5 pr-6 font-mono text-xs font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+              className="h-8 w-full appearance-none rounded-lg border border-line bg-canvas pl-2 pr-5 font-mono text-xs font-semibold tabular-nums text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:pl-2.5 sm:pr-6"
             >
               <option value="">{t.library.card.scorePlaceholder}</option>
               {SCORE_OPTIONS.map((scoreValue) => (
@@ -598,7 +600,7 @@ export function EntryCard({
                 </option>
               ))}
             </select>
-            <SelectChevron />
+            <SelectChevron compact />
           </div>
         </div>
       )}

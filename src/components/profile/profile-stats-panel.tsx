@@ -86,68 +86,68 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
   return (
     <section
       aria-label={t.publicProfile.stats.sectionAria}
-      className="space-y-4"
+      className="min-w-0 space-y-4"
     >
       {/* 4 Bento KPI Cards */}
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:gap-3.5 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
           <div className="absolute inset-x-0 top-0 h-0.5 bg-accent/70" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.totalTitles}
           </p>
-          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-ink sm:text-4xl">
+          <p className="mt-2 truncate font-mono text-2xl font-extrabold tabular-nums text-ink sm:mt-2.5 sm:text-3xl xl:text-4xl">
             {stats.totalEntries.toLocaleString(intlLocale)}
           </p>
-          <p className="mt-1 text-xs text-ink-secondary">
+          <p className="mt-1 truncate text-[11px] text-ink-secondary sm:text-xs">
             {t.publicProfile.stats.inUnifiedLibrary}
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
           <div className="absolute inset-x-0 top-0 h-0.5 bg-status-completed/70" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.completed}
           </p>
-          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-status-completed sm:text-4xl">
+          <p className="mt-2 truncate font-mono text-2xl font-extrabold tabular-nums text-status-completed sm:mt-2.5 sm:text-3xl xl:text-4xl">
             {stats.byStatus.completed.toLocaleString(intlLocale)}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-ink-secondary">
+          <p className="mt-1 truncate font-mono text-[11px] tabular-nums text-ink-secondary sm:text-xs">
             {computePercentage(stats.byStatus.completed, stats.totalEntries)}%{' '}
             {t.publicProfile.stats.ofTotal}
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
           <div className="absolute inset-x-0 top-0 h-0.5 bg-format-tv/70" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-muted">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.episodesWatched}
           </p>
-          <p className="mt-2.5 font-mono text-3xl font-extrabold tabular-nums text-ink sm:text-4xl">
+          <p className="mt-2 truncate font-mono text-2xl font-extrabold tabular-nums text-ink sm:mt-2.5 sm:text-3xl xl:text-4xl">
             {stats.totalEpisodesWatched.toLocaleString(intlLocale)}
           </p>
-          <p className="mt-1 text-xs text-ink-secondary">
+          <p className="mt-1 truncate text-[11px] text-ink-secondary sm:text-xs">
             {t.publicProfile.stats.accumulatedProgress}
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-gold/35 bg-gold-soft p-5 shadow-xs">
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-gold/35 bg-gold-soft p-4 shadow-xs sm:p-5">
           <div className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-gold sm:text-[11px]">
             {t.publicProfile.stats.averageScore}
           </p>
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <p className="font-mono text-3xl font-extrabold tabular-nums text-gold sm:text-4xl">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 sm:mt-2.5">
+            <p className="font-mono text-2xl font-extrabold tabular-nums text-gold sm:text-3xl xl:text-4xl">
               {stats.averageScore !== null
                 ? `★ ${stats.averageScore.toFixed(2)}`
                 : '—'}
             </p>
             {stats.averageScore !== null ? (
-              <span className="font-mono text-xs font-semibold text-ink-secondary">
+              <span className="font-mono text-[11px] font-semibold text-ink-secondary sm:text-xs">
                 / 10
               </span>
             ) : null}
           </div>
-          <p className="mt-1 font-mono text-xs tabular-nums text-ink-secondary">
+          <p className="mt-1 truncate font-mono text-[11px] tabular-nums text-ink-secondary sm:text-xs">
             {stats.ratedCount.toLocaleString(intlLocale)}{' '}
             {stats.ratedCount === 1
               ? t.publicProfile.stats.ratedSingular
@@ -157,14 +157,14 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
       </div>
 
       {/* Format / Status Distribution & Score Histogram */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-7">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold tracking-tight text-ink">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-12">
+        <div className="min-w-0 space-y-6 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6 lg:col-span-7">
+          <div className="min-w-0 space-y-3">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <h2 className="truncate font-display text-sm font-bold tracking-tight text-ink">
                 {t.publicProfile.stats.byFormatTitle}
               </h2>
-              <span className="font-mono text-xs tabular-nums text-ink-muted">
+              <span className="shrink-0 font-mono text-xs tabular-nums whitespace-nowrap text-ink-muted">
                 {stats.totalEntries} {t.publicProfile.stats.titlesCountLabel}
               </span>
             </div>
@@ -233,11 +233,11 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                 : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
+            <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-2 pt-1 sm:grid-cols-[repeat(4,minmax(0,1fr))] sm:gap-2.5">
               {statusSegments.map((segment) => (
                 <div
                   key={segment.key}
-                  className="flex items-center justify-between rounded-xl border border-line bg-elevated/55 px-3 py-2.5 text-xs"
+                  className="flex min-w-0 items-center justify-between gap-1.5 rounded-xl border border-line bg-elevated/55 px-2.5 py-2 text-xs sm:px-3 sm:py-2.5"
                 >
                   <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink-secondary">
                     <span
@@ -245,7 +245,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                     />
                     <span className="truncate">{segment.label}</span>
                   </span>
-                  <span className="font-mono font-bold tabular-nums text-ink">
+                  <span className="shrink-0 font-mono font-bold tabular-nums text-ink">
                     {stats.byStatus[segment.key]}
                   </span>
                 </div>
@@ -254,12 +254,12 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6 lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-bold tracking-tight text-ink">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6 lg:col-span-5">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h2 className="truncate font-display text-sm font-bold tracking-tight text-ink">
               {t.publicProfile.stats.scoreDistTitle}
             </h2>
-            <span className="font-mono text-xs tabular-nums text-ink-muted">
+            <span className="shrink-0 font-mono text-xs tabular-nums whitespace-nowrap text-ink-muted">
               {stats.ratedCount} {t.publicProfile.stats.ratingsCountLabel}
             </span>
           </div>
@@ -267,7 +267,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           <div
             role="img"
             aria-label={t.publicProfile.stats.histogramAria}
-            className="mt-6 grid h-40 grid-cols-10 items-end gap-1.5 pt-4"
+            className="mt-6 grid h-40 min-w-0 grid-cols-[repeat(10,minmax(0,1fr))] items-end gap-1 pt-4 sm:gap-1.5"
           >
             {stats.scoreDistribution.map((bucket) => {
               const heightPercent =
@@ -295,7 +295,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
                       ? t.publicProfile.stats.titleSingular
                       : t.publicProfile.stats.titlePlural
                   }`}
-                  className="group flex h-full flex-col items-center justify-end gap-1.5"
+                  className="group flex h-full min-w-0 flex-col items-center justify-end gap-1.5"
                 >
                   <span
                     className={`font-mono text-[10px] font-semibold tabular-nums transition ${

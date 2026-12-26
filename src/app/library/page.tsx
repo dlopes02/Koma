@@ -17,7 +17,7 @@ function LibraryLoadingFallback() {
           <div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
         </aside>
 
-        <div className="flex-1 space-y-5 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+        <div className="min-w-0 flex-1 space-y-5 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
           <div className="h-16 animate-pulse rounded-2xl border border-line bg-surface" />
           <div className="h-12 animate-pulse rounded-xl border border-line bg-surface" />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">

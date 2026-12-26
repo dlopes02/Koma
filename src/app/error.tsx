@@ -35,18 +35,23 @@ export default function GlobalRouteError({
   };
 
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col bg-canvas text-ink">
+    <div className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
       <div className="bg-koma-glow pointer-events-none absolute inset-0" />
       <div className="bg-koma-grid pointer-events-none absolute inset-0 opacity-65" />
 
       <header className="relative z-10 border-b border-line bg-canvas/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-3 px-3 sm:gap-4 sm:px-6 lg:px-10">
           <Link
             href="/"
             aria-label="Koma"
             className="group inline-flex h-9 shrink-0 items-center"
           >
-            <KomaLogo variant="full" size="md" />
+            <span className="inline-flex sm:hidden">
+              <KomaLogo variant="full" size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <KomaLogo variant="full" size="md" />
+            </span>
           </Link>
 
           <ThemeLocaleControls compact />

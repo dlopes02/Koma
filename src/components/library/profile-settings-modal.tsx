@@ -414,10 +414,10 @@ function ProfileSettingsModalContent({
         }
       }}
     >
-      <div className="koma-modal-panel flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
-        <div className="border-b border-line bg-elevated/55 px-5 pb-4 pt-5 sm:px-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
+      <div className="koma-modal-panel flex max-h-[92vh] w-full min-w-0 max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface text-ink shadow-2xl sm:rounded-3xl">
+        <div className="min-w-0 border-b border-line bg-elevated/55 px-4 pb-4 pt-5 sm:px-6">
+          <div className="flex min-w-0 items-start justify-between gap-3 sm:gap-4">
+            <div className="min-w-0 flex-1">
               <h2
                 id="profile-settings-modal-title"
                 className="font-display text-lg font-extrabold tracking-tight text-ink"
@@ -444,7 +444,7 @@ function ProfileSettingsModalContent({
           <div
             role="tablist"
             aria-label={t.profileModal.tabs.ariaLabel}
-            className="no-scrollbar mt-4 flex h-9 items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-0.5"
+            className="no-scrollbar mt-4 flex h-9 w-full min-w-0 max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-0.5"
           >
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -458,7 +458,7 @@ function ProfileSettingsModalContent({
                   aria-controls={`settings-panel-${tab.id}`}
                   disabled={isBusy}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex h-full flex-1 shrink-0 items-center justify-center rounded-[9px] px-3 text-xs font-semibold leading-none whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                  className={`inline-flex h-full flex-1 shrink-0 items-center justify-center rounded-[9px] px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:px-3 sm:text-xs ${
                     isSelected
                       ? 'bg-accent text-accent-ink shadow-xs'
                       : 'text-ink-secondary hover:text-ink'
@@ -479,8 +479,8 @@ function ProfileSettingsModalContent({
             onSubmit={(event) => void handleProfileSubmit(event)}
             className="flex flex-1 flex-col overflow-y-auto"
           >
-            <div className="space-y-5 p-5 sm:p-6">
-              <div className="flex items-start gap-4 rounded-2xl border border-line bg-elevated/55 p-4">
+            <div className="min-w-0 space-y-5 p-4 sm:p-6">
+              <div className="flex min-w-0 items-start gap-3.5 rounded-2xl border border-line bg-elevated/55 p-3.5 sm:gap-4 sm:p-4">
                 {canRenderPreviewImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -488,10 +488,10 @@ function ProfileSettingsModalContent({
                     alt={trimmedName || user.name}
                     referrerPolicy="no-referrer"
                     onError={() => setFailedPreviewUrl(trimmedAvatarUrl)}
-                    className="h-16 w-16 shrink-0 rounded-2xl border border-line-strong object-cover"
+                    className="h-14 w-14 shrink-0 rounded-2xl border border-line-strong object-cover sm:h-16 sm:w-16"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-accent/35 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent-bright">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/35 bg-accent-soft font-display text-lg font-bold tracking-tight text-accent-bright sm:h-16 sm:w-16">
                     {initials}
                   </div>
                 )}
@@ -504,7 +504,7 @@ function ProfileSettingsModalContent({
                     @{user.username}
                   </p>
                   <p
-                    className={`line-clamp-2 text-xs leading-relaxed ${
+                    className={`line-clamp-2 break-words text-xs leading-relaxed ${
                       trimmedBio.length > 0
                         ? 'text-ink-secondary'
                         : 'italic text-ink-muted'
@@ -514,7 +514,7 @@ function ProfileSettingsModalContent({
                       ? trimmedBio
                       : t.profileModal.bio.previewEmpty}
                   </p>
-                  <p className="pt-0.5 text-[11px] text-ink-muted">
+                  <p className="break-all pt-0.5 text-[11px] text-ink-muted">
                     {t.profileModal.visibleAt}{' '}
                     <span className="font-mono font-medium text-ink">
                       /u/{user.username}
@@ -625,9 +625,9 @@ function ProfileSettingsModalContent({
                 )}
               </div>
 
-              <div className="rounded-xl border border-line bg-elevated/45 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+              <div className="break-words rounded-xl border border-line bg-elevated/45 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
                 {t.profileModal.publicUrlNotePrefix}{' '}
-                <span className="font-mono font-semibold text-ink">
+                <span className="break-all font-mono font-semibold text-ink">
                   /u/{user.username}
                 </span>
                 . {t.profileModal.publicUrlNoteSuffix}
@@ -643,7 +643,7 @@ function ProfileSettingsModalContent({
               ) : null}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-5 py-4 sm:px-6">
+            <div className="flex items-center justify-end gap-2 border-t border-line bg-elevated/45 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:py-4">
               <button
                 type="button"
                 disabled={isSavingProfile}
@@ -668,7 +668,7 @@ function ProfileSettingsModalContent({
             id="settings-panel-security"
             role="tabpanel"
             aria-labelledby="settings-tab-security"
-            className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6"
+            className="min-w-0 flex-1 space-y-5 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6"
           >
             {hasPassword ? (
               <form
@@ -779,7 +779,7 @@ function ProfileSettingsModalContent({
                   <button
                     type="submit"
                     disabled={isUpdatingPassword}
-                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60"
+                    className="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink transition hover:bg-accent-hover disabled:opacity-60 sm:w-auto"
                   >
                     {isUpdatingPassword
                       ? t.profileModal.security.updatingPassword
@@ -906,7 +906,7 @@ function ProfileSettingsModalContent({
                 <button
                   type="submit"
                   disabled={isDeletingAccount}
-                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-status-dropped/45 bg-status-dropped px-4 text-xs font-semibold leading-none whitespace-nowrap text-white transition hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-status-dropped/45 bg-status-dropped px-4 py-2 text-center text-xs font-semibold leading-tight text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto sm:whitespace-nowrap"
                 >
                   {isDeletingAccount
                     ? t.profileModal.security.deletingAccount
@@ -922,7 +922,7 @@ function ProfileSettingsModalContent({
             id="settings-panel-data"
             role="tabpanel"
             aria-labelledby="settings-tab-data"
-            className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6"
+            className="min-w-0 flex-1 space-y-5 overflow-y-auto p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6"
           >
             <div className="space-y-1.5">
               <h3 className="font-display text-sm font-bold text-ink">
@@ -933,8 +933,8 @@ function ProfileSettingsModalContent({
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+              <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
                 <div className="space-y-1.5">
                   <span className="inline-flex h-5 items-center rounded-md border border-accent/35 bg-accent-soft px-2 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-accent-bright">
                     JSON
@@ -958,7 +958,7 @@ function ProfileSettingsModalContent({
                 </button>
               </div>
 
-              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
+              <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-line bg-elevated/45 p-4">
                 <div className="space-y-1.5">
                   <span className="inline-flex h-5 items-center rounded-md border border-status-completed/35 bg-status-completed-soft px-2 font-mono text-[10px] font-semibold uppercase leading-none tracking-wider text-status-completed">
                     CSV · UTF-8

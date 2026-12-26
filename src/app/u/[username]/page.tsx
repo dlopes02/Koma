@@ -155,13 +155,13 @@ async function PublicProfileContent({
   }
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-canvas pb-16 text-ink">
+    <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas pb-16 text-ink">
       <PublicProfileHeader
         profile={data.profile}
         viewerUsername={session?.user.username ?? null}
       />
 
-      <main className="mx-auto mt-6 flex w-full max-w-[1920px] flex-1 flex-col gap-6 px-4 sm:px-6 lg:px-10">
+      <main className="mx-auto mt-6 flex w-full min-w-0 max-w-[1920px] flex-1 flex-col gap-6 px-4 sm:px-6 lg:px-10">
         <ProfileStatsPanel stats={data.stats} />
         <ProfileHighlightsStrip highlights={data.highlights} />
         <PublicLibrarySection
