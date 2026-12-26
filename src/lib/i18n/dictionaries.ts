@@ -187,6 +187,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         rankingTitle: 'Top Destaques',
         rankingSubtitle: 'Classificação média em SQL',
         tabsAria: 'Filtrar pré-visualização por formato',
+        detailsAriaPrefix: 'Ver detalhes de',
         items: [
           {
             id: 'frieren',
@@ -198,6 +199,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '28 / 28',
             statusKey: 'completed',
             statusLabel: 'Concluído',
+            runtime: '28 ep. · 24 min',
+            genres: 'Aventura · Drama · Fantasia',
+            credit: 'Estúdio Madhouse',
+            synopsis: 'Décadas depois de derrotar o Rei Demónio, uma maga elfa que sobrevive aos companheiros parte para compreender os humanos que mal chegou a conhecer.',
           },
           {
             id: 'dune-2',
@@ -209,6 +214,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '1 / 1',
             statusKey: 'completed',
             statusLabel: 'Concluído',
+            runtime: '2 h 46 min',
+            genres: 'Ficção científica · Aventura',
+            credit: 'Realização: Denis Villeneuve',
+            synopsis: 'Paul Atreides junta-se a Chani e aos Fremen para vingar a família, enquanto tenta evitar o futuro terrível que só ele consegue prever.',
           },
           {
             id: 'severance',
@@ -220,6 +229,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '16 / 19',
             statusKey: 'watching',
             statusLabel: 'A ver',
+            runtime: '2 temporadas · ~50 min',
+            genres: 'Thriller · Mistério · Ficção científica',
+            credit: 'Criação: Dan Erickson',
+            synopsis: 'Os empregados da Lumon têm as memórias do trabalho separadas das da vida pessoal, até que o mistério por trás da empresa começa a vir ao de cima.',
           },
           {
             id: 'past-lives',
@@ -231,6 +244,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '1 / 1',
             statusKey: 'completed',
             statusLabel: 'Concluído',
+            runtime: '1 h 46 min',
+            genres: 'Drama · Romance',
+            credit: 'Realização: Celine Song',
+            synopsis: 'Dois amigos de infância separados pela emigração reencontram-se em Nova Iorque, vinte anos depois, e confrontam o destino e as escolhas que fizeram.',
           },
           {
             id: 'shogun',
@@ -242,6 +259,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '10 / 10',
             statusKey: 'completed',
             statusLabel: 'Concluído',
+            runtime: '10 ep. · ~60 min',
+            genres: 'Drama · História · Guerra',
+            credit: 'Criação: Rachel Kondo e Justin Marks',
+            synopsis: 'No Japão de 1600, o senhor Toranaga luta pela sobrevivência quando um navegador inglês naufragado lhe traz segredos capazes de mudar a guerra.',
           },
           {
             id: 'apothecary',
@@ -253,6 +274,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '18 / 24',
             statusKey: 'watching',
             statusLabel: 'A ver',
+            runtime: '24 ep. · 24 min',
+            genres: 'Mistério · Drama · Histórico',
+            credit: 'OLM e TOHO animation STUDIO',
+            synopsis: 'Maomao, uma jovem boticária vendida para servir no palácio imperial, usa o que sabe de venenos e remédios para resolver os mistérios da corte.',
           },
         ],
         ranking: [
@@ -1107,6 +1132,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         rankingTitle: 'Top Highlights',
         rankingSubtitle: 'Live SQL score ranking',
         tabsAria: 'Filter catalog preview by format',
+        detailsAriaPrefix: 'Show details for',
         items: [
           {
             id: 'frieren',
@@ -1118,6 +1144,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '28 / 28',
             statusKey: 'completed',
             statusLabel: 'Completed',
+            runtime: '28 eps · 24 min',
+            genres: 'Adventure · Drama · Fantasy',
+            credit: 'Studio Madhouse',
+            synopsis: 'Decades after defeating the Demon King, an elven mage who outlives her companions sets out to understand the humans she barely got to know.',
           },
           {
             id: 'dune-2',
@@ -1129,6 +1159,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '1 / 1',
             statusKey: 'completed',
             statusLabel: 'Completed',
+            runtime: '2h 46m',
+            genres: 'Sci-fi · Adventure',
+            credit: 'Directed by Denis Villeneuve',
+            synopsis: 'Paul Atreides joins Chani and the Fremen to avenge his family, while trying to prevent the terrible future only he can foresee.',
           },
           {
             id: 'severance',
@@ -1140,6 +1174,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '16 / 19',
             statusKey: 'watching',
             statusLabel: 'Watching',
+            runtime: '2 seasons · ~50 min',
+            genres: 'Thriller · Mystery · Sci-fi',
+            credit: 'Created by Dan Erickson',
+            synopsis: 'Lumon employees have their work memories split from their personal lives, until the mystery behind the company starts to surface.',
           },
           {
             id: 'past-lives',
@@ -1151,6 +1189,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '1 / 1',
             statusKey: 'completed',
             statusLabel: 'Completed',
+            runtime: '1h 46m',
+            genres: 'Drama · Romance',
+            credit: 'Directed by Celine Song',
+            synopsis: 'Two childhood friends separated by emigration reunite in New York twenty years later and face fate and the choices they made.',
           },
           {
             id: 'shogun',
@@ -1162,6 +1204,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '10 / 10',
             statusKey: 'completed',
             statusLabel: 'Completed',
+            runtime: '10 eps · ~60 min',
+            genres: 'Drama · History · War',
+            credit: 'Created by Rachel Kondo and Justin Marks',
+            synopsis: 'In Japan in 1600, Lord Toranaga fights to survive when a shipwrecked English navigator brings secrets that could tip the coming war.',
           },
           {
             id: 'apothecary',
@@ -1173,6 +1219,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
             progress: '18 / 24',
             statusKey: 'watching',
             statusLabel: 'Watching',
+            runtime: '24 eps · 24 min',
+            genres: 'Mystery · Drama · Historical',
+            credit: 'OLM and TOHO animation STUDIO',
+            synopsis: 'Maomao, a young apothecary sold into service at the imperial palace, uses her knowledge of poisons and medicine to solve court mysteries.',
           },
         ],
         ranking: [

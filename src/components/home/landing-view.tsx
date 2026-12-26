@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { CatalogCardDetails } from '@/components/home/catalog-card-details';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
   AccountMenu,
@@ -1546,7 +1547,7 @@ export function LandingView({
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.96 }}
                           transition={{ duration: 0.32, ease: CINEMA_EASE }}
-                          className="velvet-surface group flex min-w-0 items-stretch gap-4 rounded-2xl p-3.5 transition duration-300 hover:-translate-y-1 hover:border-accent-bright/55 sm:p-4"
+                          className="velvet-surface group @container relative flex min-w-0 items-stretch gap-4 rounded-2xl p-3.5 transition duration-300 hover:-translate-y-1 hover:border-accent-bright/55 sm:p-4"
                         >
                           <div
                             className={`relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-gradient-to-br sm:w-28 ${visual.gradient}`}
@@ -1612,6 +1613,13 @@ export function LandingView({
                               </div>
                             </div>
                           </div>
+
+                          <CatalogCardDetails
+                            card={card}
+                            ariaPrefix={
+                              t.landing.catalogSection.detailsAriaPrefix
+                            }
+                          />
                         </motion.article>
                       );
                     }
@@ -1627,7 +1635,7 @@ export function LandingView({
                         className="group flex min-w-0 flex-col gap-2.5"
                       >
                         <div
-                          className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,250,0.08)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-accent-bright/65 group-hover:shadow-[0_18px_36px_-14px_rgba(145,47,64,0.38)] ${visual.gradient}`}
+                          className={`@container relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,250,0.08)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-accent-bright/65 group-hover:shadow-[0_18px_36px_-14px_rgba(145,47,64,0.38)] ${visual.gradient}`}
                         >
                           {showRealPoster && posterUrl ? (
                             <Image
@@ -1672,6 +1680,13 @@ export function LandingView({
                               style={{ width: `${visual.progressPct}%` }}
                             />
                           </div>
+
+                          <CatalogCardDetails
+                            card={card}
+                            ariaPrefix={
+                              t.landing.catalogSection.detailsAriaPrefix
+                            }
+                          />
                         </div>
 
                         <div className="space-y-1 px-0.5">

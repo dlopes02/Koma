@@ -34,6 +34,10 @@ export interface CatalogPreviewCardCopy {
   progress: string;
   statusKey: 'completed' | 'watching' | 'planned';
   statusLabel: string;
+  runtime: string;
+  genres: string;
+  credit: string;
+  synopsis: string;
 }
 
 export interface RankedPreviewCopy {
@@ -167,6 +171,7 @@ export interface Dictionary {
       rankingTitle: string;
       rankingSubtitle: string;
       tabsAria: string;
+      detailsAriaPrefix: string;
       items: readonly [
         CatalogPreviewCardCopy,
         CatalogPreviewCardCopy,
