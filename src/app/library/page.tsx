@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { LibraryWorkspace } from '@/components/library/library-workspace';
 import { getSessionFromHeaders, userHasCredentialPassword } from '@/lib/auth';
 import { listUserEntries } from '@/lib/entries/entries.service';
+import { getSpotlightRecommendations } from '@/lib/showcase/showcase-media';
 import { getUserProfileStats } from '@/lib/users/profile.service';
 import type { EntryStatus, MediaType } from '@/types/media';
 
@@ -45,7 +46,7 @@ async function AuthenticatedLibrary() {
     redirect('/login');
   }
 
-  const [initialData, stats, hasPassword] = await Promise.all([
+  const [initialData, stats, hasPassword, recommendations] = await Promise.all([
     listUserEntries(session.user.id, {
       sort: 'updated_at',
       order: 'desc',
@@ -53,6 +54,7 @@ async function AuthenticatedLibrary() {
     }),
     getUserProfileStats(session.user.id),
     userHasCredentialPassword(session.user.id),
+    getSpotlightRecommendations(),
   ]);
 
   const initialStatusCounts: Record<'all' | EntryStatus, number> = {
@@ -88,6 +90,7 @@ async function AuthenticatedLibrary() {
         ratedCount: stats.ratedCount,
         scoreSum: stats.scoreSum,
       }}
+      recommendations={recommendations}
     />
   );
 }

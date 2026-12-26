@@ -546,6 +546,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
         emptyHint:
           'Escreve pelo menos 2 caracteres para procurar filmes, séries ou anime e adicionar diretamente à tua biblioteca.',
         quickTipsLabel: 'Sugestões rápidas',
+        recommendationsTitle: 'Recomendados em destaque',
+        recommendationsSubtitle: 'TMDB + AniList',
+        recommendationsRefresh: 'Mais sugestões',
+        recommendationsRefreshAria: 'Mostrar outras 6 recomendações',
+        recommendationsSearchHint:
+          'Ou escreve pelo menos 2 caracteres para pesquisar em todo o catálogo.',
         inputAria: 'Pesquisar obras no catálogo global',
         shortcutHint: 'Atalho rápido de pesquisa',
         searching: 'A pesquisar…',
@@ -1434,6 +1440,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
         emptyHint:
           'Type at least 2 characters to search movies, TV series, or anime and add them straight to your library.',
         quickTipsLabel: 'Quick suggestions',
+        recommendationsTitle: 'Trending recommendations',
+        recommendationsSubtitle: 'TMDB + AniList',
+        recommendationsRefresh: 'More suggestions',
+        recommendationsRefreshAria: 'Show 6 new recommendations',
+        recommendationsSearchHint:
+          'Or type at least 2 characters to search the entire catalog.',
         inputAria: 'Search titles in global catalog',
         shortcutHint: 'Quick search shortcut',
         searching: 'Searching…',

@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchHeroShowcasePoolUncached,
   fetchShowcaseMediaUncached,
+  heroPoolToUnifiedMediaItems,
   sanitizeShowcaseImageUrl,
+  type HeroShowcaseItem,
 } from '../showcase-media';
 
 describe('sanitizeShowcaseImageUrl', () => {
@@ -568,10 +570,13 @@ describe('fetchHeroShowcasePoolUncached', () => {
 
     expect(pool[0]).toEqual({
       id: 'tmdb:movie:693134',
+      externalId: '693134',
       formatKey: 'movie',
       source: 'TMDB',
       title: 'Dune: Part Two',
       year: '2024',
+      releaseYear: 2024,
+      totalEpisodes: 1,
       score: '8.2',
       progress: '1 / 1',
       synopsis: 'Paul Atreides unites with the Fremen across Arrakis.',
@@ -581,10 +586,13 @@ describe('fetchHeroShowcasePoolUncached', () => {
 
     expect(pool[2]).toEqual({
       id: 'anilist:anime:154587',
+      externalId: '154587',
       formatKey: 'anime',
       source: 'AniList',
       title: "Frieren: Beyond Journey's End",
       year: '2023',
+      releaseYear: 2023,
+      totalEpisodes: 28,
       score: '9.1',
       progress: '28 ep.',
       synopsis: 'An elven mage reflects on memory & time. A serene fantasy journey.',
@@ -760,5 +768,93 @@ describe('fetchHeroShowcasePoolUncached', () => {
       );
       expect(sliceFormats).toEqual(new Set(['movie', 'tv', 'anime']));
     }
+  });
+});
+
+describe('heroPoolToUnifiedMediaItems', () => {
+  it('converts movie, tv, and anime HeroShowcaseItems to canonical UnifiedMediaItem contracts', () => {
+    const samplePool: HeroShowcaseItem[] = [
+      {
+        id: 'tmdb:movie:693134',
+        externalId: '693134',
+        formatKey: 'movie',
+        source: 'TMDB',
+        title: 'Dune: Part Two',
+        year: '2024',
+        releaseYear: 2024,
+        totalEpisodes: 1,
+        score: '8.2',
+        progress: '1 / 1',
+        synopsis: 'Paul Atreides unites with the Fremen.',
+        posterUrl: 'https://image.tmdb.org/t/p/w500/dune2.jpg',
+        backdropUrl: 'https://image.tmdb.org/t/p/w1280/dune2-bd.jpg',
+      },
+      {
+        id: 'tmdb:tv:95396',
+        externalId: '95396',
+        formatKey: 'tv',
+        source: 'TMDB',
+        title: 'Severance',
+        year: '2022',
+        releaseYear: 2022,
+        totalEpisodes: null,
+        score: '8.4',
+        progress: 'Top',
+        synopsis: 'Memories surgically divided between work and home.',
+        posterUrl: 'https://image.tmdb.org/t/p/w500/severance.jpg',
+        backdropUrl: 'https://image.tmdb.org/t/p/w1280/severance-bd.jpg',
+      },
+      {
+        id: 'anilist:anime:154587',
+        externalId: '154587',
+        formatKey: 'anime',
+        source: 'AniList',
+        title: "Frieren: Beyond Journey's End",
+        year: '2023',
+        releaseYear: 2023,
+        totalEpisodes: 28,
+        score: '9.1',
+        progress: '28 ep.',
+        synopsis: '',
+        posterUrl: 'https://s4.anilist.co/frieren.jpg',
+        backdropUrl: 'https://s4.anilist.co/frieren-bd.jpg',
+      },
+    ];
+
+    expect(heroPoolToUnifiedMediaItems(samplePool)).toEqual([
+      {
+        externalId: '693134',
+        source: 'tmdb',
+        type: 'movie',
+        title: 'Dune: Part Two',
+        originalTitle: null,
+        posterUrl: 'https://image.tmdb.org/t/p/w500/dune2.jpg',
+        releaseYear: 2024,
+        totalEpisodes: 1,
+        overview: 'Paul Atreides unites with the Fremen.',
+      },
+      {
+        externalId: '95396',
+        source: 'tmdb',
+        type: 'tv',
+        title: 'Severance',
+        originalTitle: null,
+        posterUrl: 'https://image.tmdb.org/t/p/w500/severance.jpg',
+        releaseYear: 2022,
+        totalEpisodes: null,
+        overview: 'Memories surgically divided between work and home.',
+      },
+      {
+        externalId: '154587',
+        source: 'anilist',
+        type: 'anime',
+        title: "Frieren: Beyond Journey's End",
+        originalTitle: null,
+        posterUrl: 'https://s4.anilist.co/frieren.jpg',
+        releaseYear: 2023,
+        totalEpisodes: 28,
+        overview: null,
+      },
+    ]);
   });
 });

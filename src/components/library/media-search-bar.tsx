@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MEDIA_TYPE_BADGE_STYLES } from '@/components/library/entry-card';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
@@ -35,12 +35,14 @@ interface MediaSearchBarProps {
   existingMediaKeys: Set<string>;
   addingKeys: Set<string>;
   onAddMedia: (item: UnifiedMediaItem) => Promise<void>;
+  recommendations?: UnifiedMediaItem[];
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   hideTrigger?: boolean;
 }
 
 const QUICK_SUGGESTIONS = ['Dune', 'Severance', 'Frieren'] as const;
+const RECOMMENDATIONS_BATCH_SIZE = 6;
 
 export function buildMediaKey(
   source: string,
@@ -109,6 +111,7 @@ export function MediaSearchBar({
   existingMediaKeys,
   addingKeys,
   onAddMedia,
+  recommendations = [],
   isOpen,
   onOpenChange,
   hideTrigger = false,
@@ -126,12 +129,21 @@ export function MediaSearchBar({
   };
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const hasOpenedOnceRef = useRef(false);
+  const pendingCycleAdvanceRef = useRef(false);
+  const queryRef = useRef('');
+
   const [query, setQuery] = useState('');
   const [searchType, setSearchType] = useState<SearchFilterType>('all');
   const [results, setResults] = useState<UnifiedMediaItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [openCycle, setOpenCycle] = useState(0);
+  const [sessionAddedKeys, setSessionAddedKeys] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const searchTypeOptions: { value: SearchFilterType; label: string }[] = [
     { value: 'all', label: t.common.formats.allShort },
@@ -147,6 +159,7 @@ export function MediaSearchBar({
   };
 
   function handleQueryChange(nextValue: string) {
+    queryRef.current = nextValue;
     setQuery(nextValue);
     if (nextValue.trim().length < 2) {
       setResults([]);
@@ -154,6 +167,200 @@ export function MediaSearchBar({
       setIsSearching(false);
       setHasSearched(false);
     }
+  }
+
+  function handleRefreshRecommendations() {
+    setOpenCycle((prev) => prev + 1);
+    setSessionAddedKeys(new Set());
+  }
+
+  function handleAddFromCard(
+    item: UnifiedMediaItem,
+    mediaKey: string,
+    keepInRecommendationsBatch: boolean,
+  ) {
+    if (keepInRecommendationsBatch) {
+      setSessionAddedKeys((prev) => {
+        if (prev.has(mediaKey)) {
+          return prev;
+        }
+        const next = new Set(prev);
+        next.add(mediaKey);
+        return next;
+      });
+    }
+    void onAddMedia(item);
+  }
+
+  useEffect(() => {
+    if (!open) {
+      wasOpenRef.current = false;
+      pendingCycleAdvanceRef.current = false;
+      return;
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      if (!hasOpenedOnceRef.current) {
+        hasOpenedOnceRef.current = true;
+      } else if (queryRef.current.trim().length < 2) {
+        pendingCycleAdvanceRef.current = true;
+      }
+    }
+
+    if (!pendingCycleAdvanceRef.current) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (!pendingCycleAdvanceRef.current) {
+        return;
+      }
+      pendingCycleAdvanceRef.current = false;
+      setOpenCycle((prev) => prev + 1);
+      setSessionAddedKeys(new Set());
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [open]);
+
+  const { visibleRecommendations, canRefreshRecommendations } = useMemo(() => {
+    const filtered =
+      searchType === 'all'
+        ? recommendations
+        : recommendations.filter((item) => item.type === searchType);
+
+    if (filtered.length === 0) {
+      return {
+        visibleRecommendations: [] as UnifiedMediaItem[],
+        canRefreshRecommendations: false,
+      };
+    }
+
+    const unsaved: UnifiedMediaItem[] = [];
+    const saved: UnifiedMediaItem[] = [];
+
+    for (const item of filtered) {
+      const key = buildMediaKey(item.source, item.externalId, item.type);
+      if (!existingMediaKeys.has(key) || sessionAddedKeys.has(key)) {
+        unsaved.push(item);
+      } else {
+        saved.push(item);
+      }
+    }
+
+    const prioritized = [...unsaved, ...saved];
+    const batchCount = Math.min(RECOMMENDATIONS_BATCH_SIZE, prioritized.length);
+    const startIndex =
+      (openCycle * RECOMMENDATIONS_BATCH_SIZE) % prioritized.length;
+
+    const batch: UnifiedMediaItem[] = [];
+    const seen = new Set<string>();
+
+    for (
+      let offset = 0;
+      offset < prioritized.length && batch.length < batchCount;
+      offset += 1
+    ) {
+      const candidate =
+        prioritized[(startIndex + offset) % prioritized.length];
+      const key = buildMediaKey(
+        candidate.source,
+        candidate.externalId,
+        candidate.type,
+      );
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      batch.push(candidate);
+    }
+
+    return {
+      visibleRecommendations: batch,
+      canRefreshRecommendations:
+        prioritized.length > RECOMMENDATIONS_BATCH_SIZE,
+    };
+  }, [existingMediaKeys, openCycle, recommendations, searchType, sessionAddedKeys]);
+
+  function renderMediaResultCard(
+    item: UnifiedMediaItem,
+    keepInRecommendationsBatch = false,
+  ) {
+    const mediaKey = buildMediaKey(item.source, item.externalId, item.type);
+    const isAlreadyInLibrary = existingMediaKeys.has(mediaKey);
+    const isAdding = addingKeys.has(mediaKey);
+
+    return (
+      <div
+        key={mediaKey}
+        className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden rounded-2xl border border-line bg-canvas/85 p-2.5 transition hover:border-line-strong sm:gap-3"
+      >
+        <div className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
+          {item.posterUrl ? (
+            <Image
+              src={item.posterUrl}
+              alt={item.title}
+              fill
+              sizes="44px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center px-0.5 text-center text-[8px] font-semibold uppercase text-ink-muted">
+              {t.library.search.noPoster}
+            </div>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1 overflow-hidden">
+          <p
+            title={item.title}
+            className="line-clamp-2 break-words font-display text-[13px] font-bold leading-snug text-ink sm:text-sm"
+          >
+            {item.title}
+          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-secondary">
+            <span
+              className={`inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-[10px] font-semibold leading-none whitespace-nowrap ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
+            >
+              {typeLabels[item.type]}
+            </span>
+            {item.releaseYear ? (
+              <span className="shrink-0 font-mono text-[11px] tabular-nums">
+                {item.releaseYear}
+              </span>
+            ) : null}
+            {item.totalEpisodes ? (
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
+                · {item.totalEpisodes} {t.library.search.episodesShort}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="shrink-0">
+          {isAlreadyInLibrary ? (
+            <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-status-completed/35 bg-status-completed-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-status-completed">
+              {t.library.search.saved}
+            </span>
+          ) : (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.95 }}
+              disabled={isAdding}
+              onClick={() =>
+                handleAddFromCard(item, mediaKey, keepInRecommendationsBatch)
+              }
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl bg-accent px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 sm:px-3 sm:text-xs"
+            >
+              {isAdding ? t.library.search.saving : t.library.search.add}
+            </motion.button>
+          )}
+        </div>
+      </div>
+    );
   }
 
   useEffect(() => {
@@ -455,86 +662,7 @@ export function MediaSearchBar({
                   </div>
                 ) : results.length > 0 ? (
                   <div className="grid min-w-0 w-full grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
-                    {results.map((item) => {
-                      const mediaKey = buildMediaKey(
-                        item.source,
-                        item.externalId,
-                        item.type,
-                      );
-                      const isAlreadyInLibrary =
-                        existingMediaKeys.has(mediaKey);
-                      const isAdding = addingKeys.has(mediaKey);
-
-                      return (
-                        <div
-                          key={mediaKey}
-                          className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden rounded-2xl border border-line bg-canvas/85 p-2.5 transition hover:border-line-strong sm:gap-3"
-                        >
-                          <div className="relative aspect-[2/3] w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-elevated">
-                            {item.posterUrl ? (
-                              <Image
-                                src={item.posterUrl}
-                                alt={item.title}
-                                fill
-                                sizes="44px"
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center px-0.5 text-center text-[8px] font-semibold uppercase text-ink-muted">
-                                {t.library.search.noPoster}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="min-w-0 flex-1 space-y-1 overflow-hidden">
-                            <p
-                              title={item.title}
-                              className="line-clamp-2 break-words font-display text-[13px] font-bold leading-snug text-ink sm:text-sm"
-                            >
-                              {item.title}
-                            </p>
-                            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-secondary">
-                              <span
-                                className={`inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-[10px] font-semibold leading-none whitespace-nowrap ${MEDIA_TYPE_BADGE_STYLES[item.type]}`}
-                              >
-                                {typeLabels[item.type]}
-                              </span>
-                              {item.releaseYear ? (
-                                <span className="shrink-0 font-mono text-[11px] tabular-nums">
-                                  {item.releaseYear}
-                                </span>
-                              ) : null}
-                              {item.totalEpisodes ? (
-                                <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
-                                  · {item.totalEpisodes}{' '}
-                                  {t.library.search.episodesShort}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-
-                          <div className="shrink-0">
-                            {isAlreadyInLibrary ? (
-                              <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-status-completed/35 bg-status-completed-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-status-completed">
-                                {t.library.search.saved}
-                              </span>
-                            ) : (
-                              <motion.button
-                                type="button"
-                                whileTap={{ scale: 0.95 }}
-                                disabled={isAdding}
-                                onClick={() => void onAddMedia(item)}
-                                className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl bg-accent px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 sm:px-3 sm:text-xs"
-                              >
-                                {isAdding
-                                  ? t.library.search.saving
-                                  : t.library.search.add}
-                              </motion.button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {results.map((item) => renderMediaResultCard(item, false))}
                   </div>
                 ) : hasSearched ? (
                   <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -543,6 +671,61 @@ export function MediaSearchBar({
                       {t.library.search.noResultsPrefix} &ldquo;{query.trim()}
                       &rdquo;
                       {t.library.search.noResultsSuffix}
+                    </p>
+                  </div>
+                ) : visibleRecommendations.length > 0 ? (
+                  <div className="min-w-0">
+                    <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-4 w-1 shrink-0 rounded-full bg-accent"
+                        />
+                        <h3 className="truncate font-display text-sm font-bold text-ink">
+                          {t.library.search.recommendationsTitle}
+                        </h3>
+                        <span className="hidden shrink-0 rounded-md border border-line bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted sm:inline-flex">
+                          {t.library.search.recommendationsSubtitle}
+                        </span>
+                      </div>
+
+                      {canRefreshRecommendations ? (
+                        <button
+                          type="button"
+                          onClick={handleRefreshRecommendations}
+                          aria-label={
+                            t.library.search.recommendationsRefreshAria
+                          }
+                          title={t.library.search.recommendationsRefreshAria}
+                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink shadow-xs transition hover:border-accent-bright/70 hover:bg-elevated active:scale-95"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            className="h-3.5 w-3.5 shrink-0"
+                          >
+                            <path
+                              d="M15.75 10a5.75 5.75 0 1 1-1.39-3.75M15.75 4.25v2.5h-2.5"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          <span>{t.library.search.recommendationsRefresh}</span>
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div className="grid min-w-0 w-full grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+                      {visibleRecommendations.map((item) =>
+                        renderMediaResultCard(item, true),
+                      )}
+                    </div>
+
+                    <p className="mt-4 border-t border-line pt-3 text-center text-[11px] leading-relaxed text-ink-muted">
+                      {t.library.search.recommendationsSearchHint}
                     </p>
                   </div>
                 ) : (

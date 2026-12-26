@@ -1,6 +1,7 @@
 import { cacheLife } from 'next/cache';
 import { z } from 'zod';
 import { sanitizeDescription } from '@/lib/adapters/anilist.adapter';
+import type { UnifiedMediaItem } from '@/types/media';
 
 export type ShowcaseMediaId =
   | 'frieren'
@@ -21,10 +22,13 @@ export type ShowcaseMediaMap = Partial<
 
 export interface HeroShowcaseItem {
   id: string;
+  externalId: string;
   formatKey: 'movie' | 'tv' | 'anime';
   source: 'TMDB' | 'AniList';
   title: string;
   year: string;
+  releaseYear: number | null;
+  totalEpisodes: number | null;
   score: string;
   progress: string;
   synopsis: string;
@@ -583,12 +587,18 @@ async function fetchTmdbTrendingMovies(): Promise<HeroShowcaseItem[]> {
         continue;
       }
 
+      const year = extractYearFromDate(movie.release_date);
+      const releaseYear = year ? Number.parseInt(year, 10) : null;
+
       items.push({
         id: `tmdb:movie:${movie.id}`,
+        externalId: String(movie.id),
         formatKey: 'movie',
         source: 'TMDB',
         title,
-        year: extractYearFromDate(movie.release_date),
+        year,
+        releaseYear,
+        totalEpisodes: 1,
         score: formatTmdbScore(movie.vote_average),
         progress: '1 / 1',
         synopsis,
@@ -663,12 +673,18 @@ async function fetchTmdbTrendingTv(): Promise<HeroShowcaseItem[]> {
         continue;
       }
 
+      const year = extractYearFromDate(show.first_air_date);
+      const releaseYear = year ? Number.parseInt(year, 10) : null;
+
       items.push({
         id: `tmdb:tv:${show.id}`,
+        externalId: String(show.id),
         formatKey: 'tv',
         source: 'TMDB',
         title,
-        year: extractYearFromDate(show.first_air_date),
+        year,
+        releaseYear,
+        totalEpisodes: null,
         score: formatTmdbScore(show.vote_average),
         progress: 'Top',
         synopsis,
@@ -737,17 +753,25 @@ async function fetchAniListTrendingAnime(): Promise<HeroShowcaseItem[]> {
         continue;
       }
 
-      const episodes =
+      const totalEpisodes =
         typeof media.episodes === 'number' && media.episodes > 0
-          ? `${media.episodes} ep.`
-          : 'Top';
+          ? media.episodes
+          : null;
+      const episodes = totalEpisodes !== null ? `${totalEpisodes} ep.` : 'Top';
+      const year = extractYearFromNumber(
+        media.seasonYear ?? media.startDate?.year,
+      );
+      const releaseYear = year ? Number.parseInt(year, 10) : null;
 
       items.push({
         id: `anilist:anime:${media.id}`,
+        externalId: String(media.id),
         formatKey: 'anime',
         source: 'AniList',
         title,
-        year: extractYearFromNumber(media.seasonYear ?? media.startDate?.year),
+        year,
+        releaseYear,
+        totalEpisodes,
         score: formatAniListScore(media.averageScore),
         progress: episodes,
         synopsis,
@@ -818,4 +842,27 @@ export async function getHeroShowcasePool(): Promise<HeroShowcaseItem[]> {
   } catch {
     return [];
   }
+}
+
+export function heroPoolToUnifiedMediaItems(
+  pool: readonly HeroShowcaseItem[],
+): UnifiedMediaItem[] {
+  return pool.map((item) => ({
+    externalId: item.externalId,
+    source: item.source === 'AniList' ? 'anilist' : 'tmdb',
+    type: item.formatKey,
+    title: item.title,
+    originalTitle: null,
+    posterUrl: item.posterUrl,
+    releaseYear: item.releaseYear,
+    totalEpisodes: item.totalEpisodes,
+    overview: item.synopsis || null,
+  }));
+}
+
+export async function getSpotlightRecommendations(): Promise<
+  UnifiedMediaItem[]
+> {
+  const pool = await getHeroShowcasePool();
+  return heroPoolToUnifiedMediaItems(pool);
 }

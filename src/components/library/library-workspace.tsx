@@ -92,6 +92,7 @@ interface LibraryWorkspaceProps {
   initialStatusCounts: Record<StatusFilter, number>;
   initialTypeCounts: Record<MediaType, number>;
   initialStatsSummary: LibraryStatsSummary;
+  recommendations?: UnifiedMediaItem[];
 }
 
 interface EntriesPagePayload {
@@ -276,6 +277,7 @@ export function LibraryWorkspace({
   initialStatusCounts,
   initialTypeCounts,
   initialStatsSummary,
+  recommendations = [],
 }: LibraryWorkspaceProps) {
   const router = useRouter();
   const { t, intlLocale } = useI18n();
@@ -2498,6 +2500,7 @@ export function LibraryWorkspace({
         existingMediaKeys={knownMediaKeys}
         addingKeys={addingKeys}
         onAddMedia={handleAddMedia}
+        recommendations={recommendations}
       />
 
       <EntryDetailModal

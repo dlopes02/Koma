@@ -372,6 +372,11 @@ export interface Dictionary {
       emptyTitle: string;
       emptyHint: string;
       quickTipsLabel: string;
+      recommendationsTitle: string;
+      recommendationsSubtitle: string;
+      recommendationsRefresh: string;
+      recommendationsRefreshAria: string;
+      recommendationsSearchHint: string;
       inputAria: string;
       shortcutHint: string;
       searching: string;
