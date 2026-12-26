@@ -219,25 +219,39 @@ export function LandingSearch({
     };
   }, [filter, isOpen, outcome?.key, requestKey, trimmed]);
 
-  const renderGrid = (items: UnifiedMediaItem[]) => (
-    <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+  // `fill` is the 3x2 recommendations layout: from `sm` up the posters stretch
+  // to use the whole height of the dialog.
+  const renderGrid = (items: UnifiedMediaItem[], fill = false) => (
+    <ul
+      className={`grid grid-cols-3 gap-3 ${
+        fill
+          ? 'sm:flex-1 sm:grid-rows-[repeat(2,minmax(14rem,1fr))]'
+          : 'sm:grid-cols-4'
+      }`}
+    >
       {items.map((item) => (
         <li
           key={`${item.source}:${item.type}:${item.externalId}`}
-          className="min-w-0"
+          className={fill ? 'min-w-0 sm:min-h-0' : 'min-w-0'}
         >
           <button
             type="button"
             onClick={() => setSelected(item)}
-            className="group flex w-full min-w-0 flex-col gap-1.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
+            className={`group flex w-full min-w-0 flex-col gap-1.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright ${fill ? 'sm:h-full' : ''}`}
           >
-            <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition group-hover:border-accent-bright/70">
+            <span
+              className={`relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-elevated transition group-hover:border-accent-bright/70 ${fill ? 'sm:aspect-auto sm:min-h-0 sm:flex-1' : ''}`}
+            >
               {item.posterUrl ? (
                 <Image
                   src={item.posterUrl}
                   alt=""
                   fill
-                  sizes="(min-width: 768px) 140px, 30vw"
+                  sizes={
+                    fill
+                      ? '(min-width: 640px) 260px, 30vw'
+                      : '(min-width: 640px) 160px, 30vw'
+                  }
                   className="object-cover transition duration-300 group-hover:scale-105"
                 />
               ) : (
@@ -246,7 +260,9 @@ export function LandingSearch({
                 </span>
               )}
             </span>
-            <span className="line-clamp-2 break-words text-xs font-semibold leading-snug text-ink">
+            <span
+              className={`line-clamp-2 break-words text-xs font-semibold leading-snug text-ink ${fill ? 'sm:line-clamp-1' : ''}`}
+            >
               {item.title}
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
@@ -317,7 +333,10 @@ export function LandingSearch({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 14, scale: 0.98 }}
                     transition={SPRING_MODAL}
-                    className="velvet-surface flex h-[92dvh] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-t-3xl border-line-strong text-ink shadow-2xl sm:h-[86vh] sm:rounded-3xl"
+                    // Narrower while searching, so 3x2 posters keep their shape.
+                    className={`velvet-surface flex h-[92dvh] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-t-3xl border-line-strong text-ink shadow-2xl sm:h-[calc(100dvh-3rem)] sm:rounded-3xl ${
+                      selected ? '' : 'sm:max-w-[clamp(32rem,68vh,48rem)]'
+                    }`}
                   >
                     {selected ? (
                       <LandingMediaDetails
@@ -402,7 +421,7 @@ export function LandingSearch({
                             </button>
                           </div>
                         ) : isSearching ? (
-                          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                             {Array.from({ length: 12 }).map((_, index) => (
                               <div
                                 key={index}
@@ -413,7 +432,7 @@ export function LandingSearch({
                         ) : current && current.items.length > 0 ? (
                           renderGrid(current.items)
                         ) : !current && recommended.length > 0 ? (
-                          <div className="min-w-0">
+                          <div className="flex min-w-0 flex-col sm:h-full">
                             <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-ink">
                               <span
                                 aria-hidden="true"
@@ -421,7 +440,7 @@ export function LandingSearch({
                               />
                               {t.library.search.recommendationsTitle}
                             </h3>
-                            {renderGrid(recommended)}
+                            {renderGrid(recommended, true)}
                             <p className="mt-4 border-t border-line pt-3 text-center text-[11px] leading-relaxed text-ink-muted">
                               {t.landing.search.hint}
                             </p>
