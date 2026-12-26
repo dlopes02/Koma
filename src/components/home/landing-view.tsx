@@ -3,7 +3,14 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
   AccountMenu,
@@ -19,6 +26,7 @@ import {
 } from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import type {
+  HeroShowcaseItem,
   ShowcaseMediaId,
   ShowcaseMediaMap,
 } from '@/lib/showcase/showcase-media';
@@ -34,6 +42,9 @@ interface LandingHeaderNavProps {
 type FormatFilterKey = 'all' | 'movie' | 'tv' | 'anime';
 
 const HERO_AUTOPLAY_MS = 6500;
+const HERO_BATCH_SIZE = 5;
+const HERO_ROTATION_INTERVAL_MS = 5 * 60 * 1000;
+const HERO_BATCH_STORAGE_KEY = 'koma-hero-batch-idx';
 
 export function LandingHeaderNav({ user }: LandingHeaderNavProps) {
   const { t } = useI18n();
@@ -760,19 +771,49 @@ const RANKING_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
 
 interface LandingViewProps {
   showcaseMedia?: ShowcaseMediaMap;
+  heroPool?: HeroShowcaseItem[];
   headerNavSlot: ReactNode;
   heroCtaSlot: ReactNode;
   finalCtaSlot: ReactNode;
 }
 
+interface ResolvedHeroSlide {
+  id: string;
+  fallbackBackdropId: 'dune' | 'severance' | 'frieren';
+  fallbackVisualKey: ShowcaseMediaId;
+  title: string;
+  formatKey: 'movie' | 'tv' | 'anime';
+  formatLabel: string;
+  year: string;
+  score: string;
+  progress: string;
+  statusLabel: string;
+  source: string;
+  synopsis: string;
+  posterUrl: string | null;
+  backdropUrl: string | null;
+  progressPct: number;
+}
+
+const FORMAT_FALLBACK_VISUAL: Record<
+  'movie' | 'tv' | 'anime',
+  { backdropId: 'dune' | 'severance' | 'frieren'; visualKey: ShowcaseMediaId }
+> = {
+  movie: { backdropId: 'dune', visualKey: 'dune-2' },
+  tv: { backdropId: 'severance', visualKey: 'severance' },
+  anime: { backdropId: 'frieren', visualKey: 'frieren' },
+};
+
 export function LandingView({
   showcaseMedia,
+  heroPool,
   headerNavSlot,
   heroCtaSlot,
   finalCtaSlot,
 }: LandingViewProps) {
   const { t } = useI18n();
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [batchIndex, setBatchIndex] = useState(0);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [catalogFormat, setCatalogFormat] = useState<FormatFilterKey>('all');
@@ -781,8 +822,180 @@ export function LandingView({
     () => new Set(),
   );
 
-  const slides = t.landing.heroShowcase.slides;
+  const hasHandledMountBatchRef = useRef(false);
+  const resolvedMountBatchRef = useRef<number | null>(null);
+  const batchIndexRef = useRef(0);
+
+  const hasDynamicHeroPool = Boolean(
+    heroPool && heroPool.length >= HERO_BATCH_SIZE,
+  );
+  const totalHeroBatches =
+    hasDynamicHeroPool && heroPool
+      ? Math.ceil(heroPool.length / HERO_BATCH_SIZE)
+      : 1;
+  const canRotateHeroBatches = Boolean(
+    hasDynamicHeroPool && heroPool && heroPool.length > HERO_BATCH_SIZE,
+  );
+
+  const advanceHeroBatch = useCallback(() => {
+    if (!canRotateHeroBatches) {
+      return;
+    }
+
+    const nextBatch = (batchIndexRef.current + 1) % totalHeroBatches;
+    batchIndexRef.current = nextBatch;
+    try {
+      window.sessionStorage.setItem(HERO_BATCH_STORAGE_KEY, String(nextBatch));
+    } catch {
+      // Ignore storage errors in restricted browsing contexts.
+    }
+    setBatchIndex(nextBatch);
+    setActiveSlideIndex(0);
+  }, [canRotateHeroBatches, totalHeroBatches]);
+
+  useEffect(() => {
+    if (!canRotateHeroBatches) {
+      return;
+    }
+
+    if (!hasHandledMountBatchRef.current) {
+      hasHandledMountBatchRef.current = true;
+      try {
+        const stored = window.sessionStorage.getItem(HERO_BATCH_STORAGE_KEY);
+        if (stored === null) {
+          window.sessionStorage.setItem(HERO_BATCH_STORAGE_KEY, '0');
+          resolvedMountBatchRef.current = 0;
+        } else {
+          const parsed = Number.parseInt(stored, 10);
+          const current =
+            Number.isFinite(parsed) && parsed >= 0
+              ? parsed % totalHeroBatches
+              : 0;
+          const nextBatch = (current + 1) % totalHeroBatches;
+          window.sessionStorage.setItem(
+            HERO_BATCH_STORAGE_KEY,
+            String(nextBatch),
+          );
+          resolvedMountBatchRef.current = nextBatch;
+        }
+      } catch {
+        resolvedMountBatchRef.current = 0;
+      }
+    }
+
+    const targetBatch = resolvedMountBatchRef.current;
+    if (targetBatch === null || targetBatch === 0) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      batchIndexRef.current = targetBatch;
+      resolvedMountBatchRef.current = null;
+      setBatchIndex(targetBatch);
+      setActiveSlideIndex(0);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [canRotateHeroBatches, totalHeroBatches]);
+
+  useEffect(() => {
+    if (!canRotateHeroBatches) {
+      return;
+    }
+
+    const intervalId = window.setInterval(
+      advanceHeroBatch,
+      HERO_ROTATION_INTERVAL_MS,
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [advanceHeroBatch, canRotateHeroBatches]);
+
+  const slides: ResolvedHeroSlide[] = useMemo(() => {
+    if (hasDynamicHeroPool && heroPool) {
+      const normalizedBatch = batchIndex % totalHeroBatches;
+      const startIndex = (normalizedBatch * HERO_BATCH_SIZE) % heroPool.length;
+      const batchItems = Array.from(
+        { length: HERO_BATCH_SIZE },
+        (_, offset) => heroPool[(startIndex + offset) % heroPool.length],
+      );
+
+      return batchItems.map((item) => {
+        const fallback = FORMAT_FALLBACK_VISUAL[item.formatKey];
+        const formatLabel =
+          item.formatKey === 'movie'
+            ? t.common.formats.movie.toUpperCase()
+            : item.formatKey === 'tv'
+              ? t.common.formats.tv.toUpperCase()
+              : t.common.formats.anime.toUpperCase();
+        const numericScore = Number.parseFloat(item.score);
+        const progressPct = Number.isFinite(numericScore)
+          ? Math.min(100, Math.max(55, Math.round(numericScore * 10)))
+          : 85;
+
+        return {
+          id: item.id,
+          fallbackBackdropId: fallback.backdropId,
+          fallbackVisualKey: fallback.visualKey,
+          title: item.title,
+          formatKey: item.formatKey,
+          formatLabel,
+          year: item.year,
+          score: item.score,
+          progress: item.progress,
+          statusLabel: t.landing.heroShowcase.trendingLabel,
+          source: item.source.toUpperCase(),
+          synopsis: item.synopsis,
+          posterUrl: item.posterUrl,
+          backdropUrl: item.backdropUrl,
+          progressPct,
+        };
+      });
+    }
+
+    return t.landing.heroShowcase.slides.map((slide) => {
+      const mediaId = HERO_SLIDE_MEDIA_IDS[slide.id];
+      const artwork = showcaseMedia?.[mediaId];
+      const visual =
+        CATALOG_CARD_VISUALS[mediaId] ?? CATALOG_CARD_VISUALS.frieren;
+
+      return {
+        id: slide.id,
+        fallbackBackdropId: slide.id,
+        fallbackVisualKey: mediaId,
+        title: slide.title,
+        formatKey: slide.formatKey,
+        formatLabel: slide.formatLabel,
+        year: slide.year,
+        score: slide.score,
+        progress: slide.progress,
+        statusLabel: slide.statusLabel,
+        source: slide.source,
+        synopsis: slide.synopsis,
+        posterUrl: artwork?.posterUrl ?? null,
+        backdropUrl: artwork?.backdropUrl ?? null,
+        progressPct: visual.progressPct,
+      };
+    });
+  }, [
+    batchIndex,
+    hasDynamicHeroPool,
+    heroPool,
+    showcaseMedia,
+    t.common.formats.anime,
+    t.common.formats.movie,
+    t.common.formats.tv,
+    t.landing.heroShowcase.slides,
+    t.landing.heroShowcase.trendingLabel,
+    totalHeroBatches,
+  ]);
+
   const slideCount = slides.length;
+  const safeSlideIndex = activeSlideIndex < slideCount ? activeSlideIndex : 0;
 
   useEffect(() => {
     if (prefersReducedMotion || isHeroPaused || slideCount <= 1) {
@@ -794,7 +1007,13 @@ export function LandingView({
     }, HERO_AUTOPLAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeSlideIndex, isHeroPaused, prefersReducedMotion, slideCount]);
+  }, [
+    activeSlideIndex,
+    batchIndex,
+    isHeroPaused,
+    prefersReducedMotion,
+    slideCount,
+  ]);
 
   const markImageFailed = (imageKey: string) => {
     setFailedImages((prev) => {
@@ -807,34 +1026,32 @@ export function LandingView({
     });
   };
 
-  const activeSlide = slides[activeSlideIndex] ?? slides[0];
-  const activeHeroMediaId = HERO_SLIDE_MEDIA_IDS[activeSlide.id];
-  const activeHeroArtwork = showcaseMedia?.[activeHeroMediaId];
+  const activeSlide = slides[safeSlideIndex] ?? slides[0];
   const activeHeroVisual =
-    CATALOG_CARD_VISUALS[activeHeroMediaId] ?? CATALOG_CARD_VISUALS.frieren;
+    CATALOG_CARD_VISUALS[activeSlide.fallbackVisualKey] ??
+    CATALOG_CARD_VISUALS.frieren;
 
-  const heroBackdropKey = `hero-backdrop:${activeHeroMediaId}`;
-  const heroBackdropPosterKey = `hero-backdrop-poster:${activeHeroMediaId}`;
+  const heroBackdropKey = `hero-backdrop:${activeSlide.id}`;
+  const heroBackdropPosterKey = `hero-backdrop-poster:${activeSlide.id}`;
   const useHeroBackdrop =
-    Boolean(activeHeroArtwork?.backdropUrl) &&
-    !failedImages.has(heroBackdropKey);
+    Boolean(activeSlide.backdropUrl) && !failedImages.has(heroBackdropKey);
   const useHeroPosterBackdrop =
     !useHeroBackdrop &&
-    Boolean(activeHeroArtwork?.posterUrl) &&
+    Boolean(activeSlide.posterUrl) &&
     !failedImages.has(heroBackdropPosterKey);
   const heroStageImageUrl = useHeroBackdrop
-    ? (activeHeroArtwork?.backdropUrl ?? null)
+    ? activeSlide.backdropUrl
     : useHeroPosterBackdrop
-      ? (activeHeroArtwork?.posterUrl ?? null)
+      ? activeSlide.posterUrl
       : null;
   const heroStageImageErrorKey = useHeroBackdrop
     ? heroBackdropKey
     : heroBackdropPosterKey;
 
-  const heroThumbKey = `hero-thumb:${activeHeroMediaId}`;
+  const heroThumbKey = `hero-thumb:${activeSlide.id}`;
   const heroThumbUrl =
-    activeHeroArtwork?.posterUrl && !failedImages.has(heroThumbKey)
-      ? activeHeroArtwork.posterUrl
+    activeSlide.posterUrl && !failedImages.has(heroThumbKey)
+      ? activeSlide.posterUrl
       : null;
 
   const handlePrevSlide = () => {
@@ -939,7 +1156,7 @@ export function LandingView({
                   />
                 ) : (
                   <div className="animate-ken-burns h-full w-full opacity-35 lg:opacity-95 dark:opacity-100">
-                    <HeroStageBackdrop slideId={activeSlide.id} />
+                    <HeroStageBackdrop slideId={activeSlide.fallbackBackdropId} />
                   </div>
                 )}
               </motion.div>
@@ -992,7 +1209,9 @@ export function LandingView({
                         {activeSlide.formatLabel}
                       </span>
                       <span className="inline-flex h-7 items-center rounded-full border border-line bg-surface/90 px-3 font-mono text-[11px] font-semibold tabular-nums text-ink-secondary shadow-xs dark:border-[#40434E]/75 dark:bg-[#101014]/85 dark:text-[#B4B6C2]">
-                        {activeSlide.year} · {activeSlide.source}
+                        {activeSlide.year
+                          ? `${activeSlide.year} · ${activeSlide.source}`
+                          : activeSlide.source}
                       </span>
                     </motion.div>
                   </AnimatePresence>
@@ -1062,7 +1281,8 @@ export function LandingView({
                       {t.landing.heroShowcase.featuredLabel}
                     </span>
                     <span className="font-mono text-[10px] tabular-nums text-ink-muted dark:text-[#7B7E8C]">
-                      0{activeSlideIndex + 1} / 0{slideCount}
+                      {String(safeSlideIndex + 1).padStart(2, '0')} /{' '}
+                      {String(slideCount).padStart(2, '0')}
                     </span>
                   </div>
 
@@ -1120,11 +1340,11 @@ export function LandingView({
                         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-subtle dark:bg-white/10">
                           <div
                             className={`h-full rounded-full ${
-                              activeHeroVisual.progressPct >= 100
+                              activeSlide.progressPct >= 100
                                 ? 'bg-status-completed dark:bg-[#34D399]'
                                 : 'bg-accent-bright dark:bg-[#DF5B72]'
                             }`}
-                            style={{ width: `${activeHeroVisual.progressPct}%` }}
+                            style={{ width: `${activeSlide.progressPct}%` }}
                           />
                         </div>
                       </div>
@@ -1135,7 +1355,7 @@ export function LandingView({
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 dark:border-white/10">
                     <div className="flex items-center gap-2">
                       {slides.map((slide, idx) => {
-                        const isActive = idx === activeSlideIndex;
+                        const isActive = idx === safeSlideIndex;
                         return (
                           <button
                             key={slide.id}
@@ -1154,7 +1374,7 @@ export function LandingView({
                                 <span className="absolute inset-0 rounded-full bg-accent-bright dark:bg-[#DF5B72]" />
                               ) : (
                                 <motion.span
-                                  key={`progress-${activeSlideIndex}`}
+                                  key={`progress-${batchIndex}-${safeSlideIndex}`}
                                   initial={{ scaleX: 0 }}
                                   animate={{ scaleX: 1 }}
                                   transition={{
@@ -1171,6 +1391,30 @@ export function LandingView({
                     </div>
 
                     <div className="flex items-center gap-1.5">
+                      {canRotateHeroBatches ? (
+                        <button
+                          type="button"
+                          onClick={advanceHeroBatch}
+                          aria-label={t.landing.heroShowcase.refreshBatchAria}
+                          title={t.landing.heroShowcase.refreshBatchAria}
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              d="M15.75 10a5.75 5.75 0 1 1-1.39-3.75M15.75 4.25v2.5h-2.5"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         onClick={handlePrevSlide}

@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache';
 import { z } from 'zod';
+import { sanitizeDescription } from '@/lib/adapters/anilist.adapter';
 
 export type ShowcaseMediaId =
   | 'frieren'
@@ -17,6 +18,50 @@ export interface ShowcaseMediaArtwork {
 export type ShowcaseMediaMap = Partial<
   Record<ShowcaseMediaId, ShowcaseMediaArtwork>
 >;
+
+export interface HeroShowcaseItem {
+  id: string;
+  formatKey: 'movie' | 'tv' | 'anime';
+  source: 'TMDB' | 'AniList';
+  title: string;
+  year: string;
+  score: string;
+  progress: string;
+  synopsis: string;
+  posterUrl: string;
+  backdropUrl: string;
+}
+
+const HERO_POOL_MAX_PER_SOURCE = 10;
+const HERO_POOL_MAX_ITEMS = 25;
+const HERO_SYNOPSIS_MAX_LENGTH = 180;
+
+const ANILIST_HERO_TRENDING_QUERY = `
+query HeroTrendingAnime {
+  Page(page: 1, perPage: 25) {
+    media(type: ANIME, sort: [TRENDING_DESC, POPULARITY_DESC], isAdult: false) {
+      id
+      title {
+        english
+        romaji
+        native
+      }
+      coverImage {
+        extraLarge
+        large
+      }
+      bannerImage
+      averageScore
+      seasonYear
+      startDate {
+        year
+      }
+      episodes
+      description(asHtml: false)
+    }
+  }
+}
+`.trim();
 
 const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co';
 const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
@@ -103,6 +148,92 @@ const anilistShowcaseResponseSchema = z.object({
 const tmdbShowcaseDetailsSchema = z.object({
   poster_path: z.string().nullable().optional(),
   backdrop_path: z.string().nullable().optional(),
+});
+
+const tmdbTrendingMovieItemSchema = z.object({
+  id: z.number().int(),
+  title: z.string().nullable().optional(),
+  adult: z.boolean().nullable().optional(),
+  poster_path: z.string().nullable().optional(),
+  backdrop_path: z.string().nullable().optional(),
+  overview: z.string().nullable().optional(),
+  release_date: z.string().nullable().optional(),
+  vote_average: z.number().nullable().optional(),
+});
+
+const tmdbTrendingMoviesResponseSchema = z.object({
+  results: z.array(tmdbTrendingMovieItemSchema).optional(),
+});
+
+const tmdbTrendingTvItemSchema = z.object({
+  id: z.number().int(),
+  name: z.string().nullable().optional(),
+  adult: z.boolean().nullable().optional(),
+  poster_path: z.string().nullable().optional(),
+  backdrop_path: z.string().nullable().optional(),
+  overview: z.string().nullable().optional(),
+  first_air_date: z.string().nullable().optional(),
+  vote_average: z.number().nullable().optional(),
+  genre_ids: z.array(z.number().int()).nullable().optional(),
+  original_language: z.string().nullable().optional(),
+});
+
+const tmdbTrendingTvResponseSchema = z.object({
+  results: z.array(tmdbTrendingTvItemSchema).optional(),
+});
+
+const anilistTrendingAnimeItemSchema = z.object({
+  id: z.number().int(),
+  title: z
+    .object({
+      english: z.string().nullable().optional(),
+      romaji: z.string().nullable().optional(),
+      native: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  coverImage: z
+    .object({
+      extraLarge: z.string().nullable().optional(),
+      large: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  bannerImage: z.string().nullable().optional(),
+  averageScore: z.number().nullable().optional(),
+  seasonYear: z.number().int().nullable().optional(),
+  startDate: z
+    .object({
+      year: z.number().int().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  episodes: z.number().int().nullable().optional(),
+  description: z.string().nullable().optional(),
+});
+
+const anilistTrendingResponseSchema = z.object({
+  data: z
+    .object({
+      Page: z
+        .object({
+          media: z
+            .array(anilistTrendingAnimeItemSchema.nullable())
+            .nullable()
+            .optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
+  errors: z
+    .array(
+      z.object({
+        message: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export function sanitizeShowcaseImageUrl(
@@ -326,4 +457,365 @@ export async function getShowcaseMedia(): Promise<ShowcaseMediaMap> {
   cacheLife('days');
 
   return fetchShowcaseMediaUncached();
+}
+
+function extractYearFromDate(dateStr: string | null | undefined): string {
+  if (!dateStr) {
+    return '';
+  }
+
+  const match = /^(\d{4})/.exec(dateStr.trim());
+  return match ? match[1] : '';
+}
+
+function extractYearFromNumber(year: number | null | undefined): string {
+  if (
+    typeof year === 'number' &&
+    Number.isInteger(year) &&
+    year >= 1000 &&
+    year <= 9999
+  ) {
+    return String(year);
+  }
+
+  return '';
+}
+
+function truncateSynopsis(
+  raw: string | null | undefined,
+  maxLength = HERO_SYNOPSIS_MAX_LENGTH,
+): string {
+  if (!raw) {
+    return '';
+  }
+
+  const collapsed = raw.replace(/\s+/g, ' ').trim();
+  if (collapsed.length <= maxLength) {
+    return collapsed;
+  }
+
+  const slice = collapsed.slice(0, maxLength - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut =
+    lastSpace >= Math.floor(maxLength * 0.6)
+      ? slice.slice(0, lastSpace)
+      : slice;
+
+  return `${cut.replace(/[,.;:!?-]+$/, '').trim()}…`;
+}
+
+function formatTmdbScore(voteAverage: number | null | undefined): string {
+  if (
+    typeof voteAverage === 'number' &&
+    Number.isFinite(voteAverage) &&
+    voteAverage > 0
+  ) {
+    return voteAverage.toFixed(1);
+  }
+
+  return '8.5';
+}
+
+function formatAniListScore(averageScore: number | null | undefined): string {
+  if (
+    typeof averageScore === 'number' &&
+    Number.isFinite(averageScore) &&
+    averageScore > 0
+  ) {
+    return (averageScore / 10).toFixed(1);
+  }
+
+  return '8.5';
+}
+
+async function fetchTmdbTrendingMovies(): Promise<HeroShowcaseItem[]> {
+  const url = new URL(`${TMDB_API_BASE_URL}/trending/movie/week`);
+  url.searchParams.set('language', 'en-US');
+  url.searchParams.set('include_adult', 'false');
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+
+  if (!applyTmdbAuth(url, headers)) {
+    return [];
+  }
+
+  try {
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(SHOWCASE_FETCH_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const payload: unknown = await response.json();
+    const parsed = tmdbTrendingMoviesResponseSchema.safeParse(payload);
+    if (!parsed.success) {
+      return [];
+    }
+
+    const items: HeroShowcaseItem[] = [];
+    for (const movie of parsed.data.results ?? []) {
+      if (items.length >= HERO_POOL_MAX_PER_SOURCE) {
+        break;
+      }
+
+      if (movie.adult === true) {
+        continue;
+      }
+
+      const title = movie.title?.trim();
+      const synopsis = truncateSynopsis(movie.overview);
+      const posterUrl = buildTmdbImageUrl(
+        TMDB_POSTER_BASE_URL,
+        movie.poster_path,
+      );
+      const backdropUrl = buildTmdbImageUrl(
+        TMDB_BACKDROP_BASE_URL,
+        movie.backdrop_path,
+      );
+
+      if (!title || !synopsis || !posterUrl || !backdropUrl) {
+        continue;
+      }
+
+      items.push({
+        id: `tmdb:movie:${movie.id}`,
+        formatKey: 'movie',
+        source: 'TMDB',
+        title,
+        year: extractYearFromDate(movie.release_date),
+        score: formatTmdbScore(movie.vote_average),
+        progress: '1 / 1',
+        synopsis,
+        posterUrl,
+        backdropUrl,
+      });
+    }
+
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchTmdbTrendingTv(): Promise<HeroShowcaseItem[]> {
+  const url = new URL(`${TMDB_API_BASE_URL}/trending/tv/week`);
+  url.searchParams.set('language', 'en-US');
+  url.searchParams.set('include_adult', 'false');
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+
+  if (!applyTmdbAuth(url, headers)) {
+    return [];
+  }
+
+  try {
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(SHOWCASE_FETCH_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const payload: unknown = await response.json();
+    const parsed = tmdbTrendingTvResponseSchema.safeParse(payload);
+    if (!parsed.success) {
+      return [];
+    }
+
+    const items: HeroShowcaseItem[] = [];
+    for (const show of parsed.data.results ?? []) {
+      if (items.length >= HERO_POOL_MAX_PER_SOURCE) {
+        break;
+      }
+
+      if (show.adult === true) {
+        continue;
+      }
+
+      const genreIds = show.genre_ids ?? [];
+      if (genreIds.includes(16) && show.original_language === 'ja') {
+        continue;
+      }
+
+      const title = show.name?.trim();
+      const synopsis = truncateSynopsis(show.overview);
+      const posterUrl = buildTmdbImageUrl(
+        TMDB_POSTER_BASE_URL,
+        show.poster_path,
+      );
+      const backdropUrl = buildTmdbImageUrl(
+        TMDB_BACKDROP_BASE_URL,
+        show.backdrop_path,
+      );
+
+      if (!title || !synopsis || !posterUrl || !backdropUrl) {
+        continue;
+      }
+
+      items.push({
+        id: `tmdb:tv:${show.id}`,
+        formatKey: 'tv',
+        source: 'TMDB',
+        title,
+        year: extractYearFromDate(show.first_air_date),
+        score: formatTmdbScore(show.vote_average),
+        progress: 'Top',
+        synopsis,
+        posterUrl,
+        backdropUrl,
+      });
+    }
+
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+async function fetchAniListTrendingAnime(): Promise<HeroShowcaseItem[]> {
+  try {
+    const response = await fetch(ANILIST_GRAPHQL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        query: ANILIST_HERO_TRENDING_QUERY,
+      }),
+      signal: AbortSignal.timeout(SHOWCASE_FETCH_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const payload: unknown = await response.json();
+    const parsed = anilistTrendingResponseSchema.safeParse(payload);
+    if (!parsed.success) {
+      return [];
+    }
+
+    if (Array.isArray(parsed.data.errors) && parsed.data.errors.length > 0) {
+      return [];
+    }
+
+    const items: HeroShowcaseItem[] = [];
+    for (const media of parsed.data.data?.Page?.media ?? []) {
+      if (items.length >= HERO_POOL_MAX_PER_SOURCE) {
+        break;
+      }
+
+      if (!media) {
+        continue;
+      }
+
+      const title =
+        media.title?.english?.trim() ||
+        media.title?.romaji?.trim() ||
+        media.title?.native?.trim() ||
+        '';
+      const posterUrl =
+        sanitizeShowcaseImageUrl(media.coverImage?.extraLarge) ??
+        sanitizeShowcaseImageUrl(media.coverImage?.large);
+      const backdropUrl = sanitizeShowcaseImageUrl(media.bannerImage);
+      const cleanedDescription = sanitizeDescription(media.description);
+      const synopsis = truncateSynopsis(cleanedDescription);
+
+      if (!title || !posterUrl || !backdropUrl || !synopsis) {
+        continue;
+      }
+
+      const episodes =
+        typeof media.episodes === 'number' && media.episodes > 0
+          ? `${media.episodes} ep.`
+          : 'Top';
+
+      items.push({
+        id: `anilist:anime:${media.id}`,
+        formatKey: 'anime',
+        source: 'AniList',
+        title,
+        year: extractYearFromNumber(media.seasonYear ?? media.startDate?.year),
+        score: formatAniListScore(media.averageScore),
+        progress: episodes,
+        synopsis,
+        posterUrl,
+        backdropUrl,
+      });
+    }
+
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+function interleaveHeroPools(
+  movies: readonly HeroShowcaseItem[],
+  tv: readonly HeroShowcaseItem[],
+  anime: readonly HeroShowcaseItem[],
+  maxItems = HERO_POOL_MAX_ITEMS,
+): HeroShowcaseItem[] {
+  const buckets = [movies, tv, anime];
+  const maxLength = Math.max(movies.length, tv.length, anime.length);
+  const combined: HeroShowcaseItem[] = [];
+  const seenIds = new Set<string>();
+
+  for (let idx = 0; idx < maxLength && combined.length < maxItems; idx += 1) {
+    for (const bucket of buckets) {
+      if (combined.length >= maxItems) {
+        break;
+      }
+
+      const item = bucket[idx];
+      if (!item || seenIds.has(item.id)) {
+        continue;
+      }
+
+      seenIds.add(item.id);
+      combined.push(item);
+    }
+  }
+
+  return combined;
+}
+
+export async function fetchHeroShowcasePoolUncached(): Promise<
+  HeroShowcaseItem[]
+> {
+  const [moviesOutcome, tvOutcome, animeOutcome] = await Promise.allSettled([
+    fetchTmdbTrendingMovies(),
+    fetchTmdbTrendingTv(),
+    fetchAniListTrendingAnime(),
+  ]);
+
+  const movies =
+    moviesOutcome.status === 'fulfilled' ? moviesOutcome.value : [];
+  const tv = tvOutcome.status === 'fulfilled' ? tvOutcome.value : [];
+  const anime = animeOutcome.status === 'fulfilled' ? animeOutcome.value : [];
+
+  return interleaveHeroPools(movies, tv, anime, HERO_POOL_MAX_ITEMS);
+}
+
+export async function getHeroShowcasePool(): Promise<HeroShowcaseItem[]> {
+  'use cache';
+  cacheLife('hours');
+
+  try {
+    return await fetchHeroShowcasePoolUncached();
+  } catch {
+    return [];
+  }
 }

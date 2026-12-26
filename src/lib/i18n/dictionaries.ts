@@ -136,8 +136,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       heroShowcase: {
         previousSlideAria: 'Obra anterior em destaque',
         nextSlideAria: 'Próxima obra em destaque',
+        refreshBatchAria: 'Novas 5 recomendações',
         selectSlideAriaPrefix: 'Ver destaque',
         featuredLabel: 'Em destaque',
+        trendingLabel: 'Em tendência',
         slides: [
           {
             id: 'frieren',
@@ -1024,8 +1026,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       heroShowcase: {
         previousSlideAria: 'Previous featured title',
         nextSlideAria: 'Next featured title',
+        refreshBatchAria: 'Next 5 recommendations',
         selectSlideAriaPrefix: 'View featured title',
         featuredLabel: 'Featured',
+        trendingLabel: 'Trending',
         slides: [
           {
             id: 'frieren',

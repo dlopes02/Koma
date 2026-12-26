@@ -156,8 +156,10 @@ export interface Dictionary {
     heroShowcase: {
       previousSlideAria: string;
       nextSlideAria: string;
+      refreshBatchAria: string;
       selectSlideAriaPrefix: string;
       featuredLabel: string;
+      trendingLabel: string;
       slides: readonly [HeroSlideCopy, HeroSlideCopy, HeroSlideCopy];
     };
     catalogSection: {
