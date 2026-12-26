@@ -80,7 +80,7 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
         <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/login"
-            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold leading-none text-ink-secondary transition hover:bg-surface hover:text-ink sm:gap-2 sm:px-2.5"
+            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-xs font-semibold leading-none text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated sm:gap-2 sm:px-3.5"
           >
             <span aria-hidden="true" className="shrink-0">
               ←

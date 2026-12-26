@@ -25,7 +25,7 @@ export function ThemeLocaleControls({
       <div
         role="group"
         aria-label={t.common.languageSwitchLabel}
-        className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line bg-surface/90 p-0.5 font-mono text-[11px] font-semibold tracking-wider"
+        className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line-strong bg-surface p-0.5 font-mono text-[11px] font-semibold tracking-wider text-ink shadow-xs"
       >
         {LOCALES.map((option) => {
           const active = locale === option;
@@ -35,10 +35,10 @@ export function ThemeLocaleControls({
               type="button"
               aria-pressed={active}
               onClick={() => setLocale(option)}
-              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-2 uppercase leading-none whitespace-nowrap transition sm:px-2.5 ${
+              className={`inline-flex h-full shrink-0 items-center justify-center rounded-[9px] px-1.5 uppercase leading-none whitespace-nowrap transition sm:px-2.5 ${
                 active
                   ? 'bg-accent text-accent-ink shadow-xs'
-                  : 'text-ink-secondary hover:text-ink'
+                  : 'text-ink-secondary hover:bg-elevated hover:text-ink'
               }`}
             >
               {option}
@@ -52,8 +52,8 @@ export function ThemeLocaleControls({
         onClick={toggleTheme}
         title={themeAriaLabel}
         aria-label={themeAriaLabel}
-        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface/90 text-xs font-medium leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
-          compact ? 'w-9 px-0' : 'px-3'
+        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface text-xs font-medium leading-none whitespace-nowrap text-ink shadow-xs transition hover:border-accent-bright/70 hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+          compact ? 'w-8 px-0 sm:w-9' : 'px-3'
         }`}
       >
         {isDark ? (

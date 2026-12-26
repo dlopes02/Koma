@@ -102,6 +102,17 @@ export interface Dictionary {
       loadingMore: string;
       loadMore: string;
     };
+    accountMenu: {
+      triggerAria: string;
+      menuAria: string;
+      myLibrary: string;
+      publicProfile: string;
+      copyProfileLink: string;
+      copied: string;
+      accountSettings: string;
+      signOut: string;
+      signingOut: string;
+    };
   };
   landing: {
     navSignIn: string;
@@ -327,6 +338,7 @@ export interface Dictionary {
     copied: string;
     copyLinkAria: string;
     editProfile: string;
+    accountSettings: string;
     mobileNav: {
       ariaLabel: string;
       library: string;
@@ -371,6 +383,7 @@ export interface Dictionary {
       saved: string;
       saving: string;
       add: string;
+      addActionShort: string;
       searchFailed: string;
       networkError: string;
     };
@@ -381,6 +394,7 @@ export interface Dictionary {
       openDetailsAriaPrefix: string;
       detailsTooltip: string;
       details: string;
+      edit: string;
       hasReviewTooltip: string;
       reviewBadge: string;
       progressLabel: string;

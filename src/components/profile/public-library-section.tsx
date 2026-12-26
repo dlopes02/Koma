@@ -329,7 +329,7 @@ export function PublicLibrarySection({
                 className={`relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                   active
                     ? 'text-accent-ink'
-                    : 'border border-transparent text-ink-secondary hover:bg-elevated/60 hover:text-ink'
+                    : 'border border-line bg-canvas/50 text-ink-secondary hover:border-line-strong hover:bg-elevated/60 hover:text-ink'
                 }`}
               >
                 {active ? (
@@ -368,7 +368,7 @@ export function PublicLibrarySection({
               onChange={(event) => setLocalSearch(event.target.value)}
               placeholder={t.publicProfile.section.filterPlaceholder}
               aria-label={t.publicProfile.section.filterAria}
-              className={`h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+              className={`h-9 w-full min-w-0 rounded-xl border border-line-strong bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
                 localSearch.length > 0 ? 'pr-8' : 'pr-3'
               }`}
             />
@@ -404,7 +404,7 @@ export function PublicLibrarySection({
                 onChange={(event) =>
                   setTypeFilter(event.target.value as TypeFilter)
                 }
-                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-accent-bright/60 focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {typeOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -422,7 +422,7 @@ export function PublicLibrarySection({
                 onChange={(event) =>
                   setSortOption(event.target.value as SortOption)
                 }
-                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none sm:w-auto"
+                className="h-9 w-full min-w-0 appearance-none truncate rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-accent-bright/60 focus:border-accent-bright focus:outline-none sm:w-auto"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -437,7 +437,7 @@ export function PublicLibrarySection({
           <div
             role="group"
             aria-label={t.common.views.label}
-            className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold sm:self-auto"
+            className="inline-flex h-9 max-w-full shrink-0 items-center self-start rounded-xl border border-line-strong bg-canvas p-0.5 text-xs font-semibold sm:self-auto"
           >
             <button
               type="button"

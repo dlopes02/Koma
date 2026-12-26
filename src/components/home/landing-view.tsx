@@ -5,6 +5,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
+import {
+  AccountMenu,
+  type AccountMenuUser,
+} from '@/components/shared/account-menu';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import {
   CINEMA_EASE,
@@ -23,22 +27,20 @@ interface SessionUsernameProps {
   username: string | null;
 }
 
+interface LandingHeaderNavProps {
+  user: AccountMenuUser | null;
+}
+
 type FormatFilterKey = 'all' | 'movie' | 'tv' | 'anime';
 
 const HERO_AUTOPLAY_MS = 6500;
 
-export function LandingHeaderNav({ username }: SessionUsernameProps) {
+export function LandingHeaderNav({ user }: LandingHeaderNavProps) {
   const { t } = useI18n();
 
-  if (username) {
+  if (user) {
     return (
       <nav className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold sm:gap-2 sm:text-xs">
-        <Link
-          href={`/u/${username}`}
-          className="hidden h-9 max-w-[140px] shrink-0 items-center justify-center truncate rounded-xl border border-line bg-surface/90 px-3 font-mono leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink sm:inline-flex"
-        >
-          @{username}
-        </Link>
         <Link
           href="/library"
           className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
@@ -46,6 +48,7 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
           <span className="sm:hidden">{t.library.mobileNav.library}</span>
           <span className="hidden sm:inline">{t.landing.navOpenLibrary}</span>
         </Link>
+        <AccountMenu user={user} currentRoute="home" />
       </nav>
     );
   }
@@ -54,13 +57,13 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
     <nav className="flex shrink-0 items-center gap-1 text-[11px] font-semibold sm:gap-2 sm:text-xs">
       <Link
         href="/login"
-        className="hidden h-9 shrink-0 items-center justify-center rounded-xl border border-transparent px-2 leading-none whitespace-nowrap text-ink-secondary transition hover:border-line hover:bg-surface/80 hover:text-ink min-[420px]:inline-flex sm:px-3"
+        className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface px-2 text-[11px] font-semibold leading-none whitespace-nowrap text-ink shadow-xs transition hover:border-accent-bright/70 hover:bg-elevated sm:px-3 sm:text-xs"
       >
         {t.landing.navSignIn}
       </Link>
       <Link
         href="/register"
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
+        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
       >
         {t.landing.navRegister}
       </Link>
@@ -627,9 +630,13 @@ function BentoPillarPreview({
             type="button"
             onClick={onIncrementEpisode}
             aria-label="+1"
-            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg bg-accent px-2.5 font-mono text-xs font-bold text-accent-ink shadow-xs transition hover:bg-accent-hover active:scale-95"
+            className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent-bright/65 bg-accent px-2.5 font-mono text-xs font-bold text-accent-ink shadow-[0_0_16px_-4px_rgba(223,91,114,0.75)] ring-1 ring-accent-bright/40 transition hover:border-accent-bright hover:bg-accent-hover hover:shadow-[0_0_20px_-2px_rgba(223,91,114,0.85)] active:scale-95"
           >
-            +1
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#EAB34B]"
+            />
+            <span>+1</span>
           </button>
         </div>
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
@@ -853,7 +860,7 @@ export function LandingView({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-bright/45 to-transparent"
         />
-        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-1 px-2.5 sm:gap-3 sm:px-6 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -872,7 +879,7 @@ export function LandingView({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
             <ThemeLocaleControls compact />
             {headerNavSlot}
           </div>
@@ -898,9 +905,9 @@ export function LandingView({
             className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
             style={{
               maskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 28%, #000 65%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 66%)',
               WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 28%, #000 65%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 66%)',
             }}
           >
             <AnimatePresence mode="wait">

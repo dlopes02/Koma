@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
+import { AccountMenu } from '@/components/shared/account-menu';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import {
   EmptyStateArt,
@@ -365,6 +366,25 @@ export function LibraryWorkspace({
   useEffect(() => {
     typeFilterRef.current = typeFilter;
   }, [typeFilter]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('settings') !== '1') {
+      return;
+    }
+
+    params.delete('settings');
+    const remaining = params.toString();
+    const nextUrl = `${window.location.pathname}${remaining ? `?${remaining}` : ''}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+
+    const frameId = window.requestAnimationFrame(() => {
+      setIsProfileModalOpen(true);
+    });
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, []);
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
@@ -1384,56 +1404,14 @@ export function LibraryWorkspace({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeLocaleControls compact />
-
-            {/* Mobile-only quick profile & sign-out controls (in sidebar on lg+) */}
-            <button
-              type="button"
-              onClick={() => setIsProfileModalOpen(true)}
-              aria-label={t.library.editProfile}
-              title={t.library.editProfile}
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface p-1 text-xs font-semibold text-ink transition hover:border-line-strong lg:hidden"
-            >
-              {hasAvatarImage && profileUser.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profileUser.avatarUrl}
-                  alt={profileUser.name}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedAvatarUrl(profileUser.avatarUrl)}
-                  className="h-7 w-7 shrink-0 rounded-lg object-cover"
-                />
-              ) : (
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-display text-[11px] font-bold text-accent-bright">
-                  {initials}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              disabled={isSigningOut}
-              onClick={() => void handleSignOut()}
-              aria-label={t.library.signOut}
-              title={t.library.signOut}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink-secondary transition hover:border-status-dropped/45 hover:text-status-dropped disabled:opacity-60 lg:hidden"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                fill="none"
-                className="h-4 w-4 shrink-0"
-              >
-                <path
-                  d="M8 4H5.2A1.2 1.2 0 0 0 4 5.2v9.6A1.2 1.2 0 0 0 5.2 16H8M13 13.5L16.5 10 13 6.5M16 10H8"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            <AccountMenu
+              user={profileUser}
+              currentRoute="library"
+              onOpenSettings={() => setIsProfileModalOpen(true)}
+              onSignOut={handleSignOut}
+            />
           </div>
         </div>
       </header>
@@ -1470,94 +1448,102 @@ export function LibraryWorkspace({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5">
-                  <Link
-                    href={`/u/${profileUser.username}`}
-                    aria-label={t.library.publicProfile}
-                    title={t.library.publicProfile}
-                    className="inline-flex h-8 items-center justify-center rounded-xl border border-line bg-elevated/60 text-ink-secondary transition hover:border-line-strong hover:text-accent-bright"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      className="h-3.5 w-3.5"
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      href={`/u/${profileUser.username}`}
+                      aria-label={t.library.publicProfile}
+                      title={t.library.publicProfile}
+                      className="inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-elevated/80 px-2 text-[11px] font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated hover:text-accent-bright"
                     >
-                      <path
-                        d="M6.5 3.5H3.75A1.25 1.25 0 0 0 2.5 4.75v7.5A1.25 1.25 0 0 0 3.75 13.5h7.5a1.25 1.25 0 0 0 1.25-1.25V9.5M9.5 2.5h4v4M13.25 2.75L7 9"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyPublicUrl()}
-                    aria-label={t.library.copyLinkAria}
-                    title={
-                      copiedProfileLink ? t.library.copied : t.library.copyLink
-                    }
-                    className={`inline-flex h-8 items-center justify-center rounded-xl border transition ${
-                      copiedProfileLink
-                        ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
-                        : 'border-line bg-elevated/60 text-ink-secondary hover:border-line-strong hover:text-ink'
-                    }`}
-                  >
-                    {copiedProfileLink ? (
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 16 16"
                         fill="none"
-                        className="h-3.5 w-3.5"
+                        className="h-3.5 w-3.5 shrink-0"
                       >
                         <path
-                          d="M3.5 8.5l3 3 6-6.5"
+                          d="M6.5 3.5H3.75A1.25 1.25 0 0 0 2.5 4.75v7.5A1.25 1.25 0 0 0 3.75 13.5h7.5a1.25 1.25 0 0 0 1.25-1.25V9.5M9.5 2.5h4v4M13.25 2.75L7 9"
                           stroke="currentColor"
-                          strokeWidth="1.7"
+                          strokeWidth="1.4"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
                       </svg>
-                    ) : (
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        className="h-3.5 w-3.5"
-                      >
-                        <rect
-                          x="5.5"
-                          y="5.5"
-                          width="7.5"
-                          height="7.5"
-                          rx="1.5"
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                        />
-                        <path
-                          d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                        />
-                      </svg>
-                    )}
-                  </button>
+                      <span className="truncate">{t.library.publicProfile}</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyPublicUrl()}
+                      aria-label={t.library.copyLinkAria}
+                      title={
+                        copiedProfileLink ? t.library.copied : t.library.copyLink
+                      }
+                      className={`inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-semibold transition ${
+                        copiedProfileLink
+                          ? 'border-status-completed/55 bg-status-completed-soft text-status-completed'
+                          : 'border-line-strong bg-elevated/80 text-ink hover:border-accent-bright/60 hover:bg-elevated'
+                      }`}
+                    >
+                      {copiedProfileLink ? (
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          className="h-3.5 w-3.5 shrink-0"
+                        >
+                          <path
+                            d="M3.5 8.5l3 3 6-6.5"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          className="h-3.5 w-3.5 shrink-0"
+                        >
+                          <rect
+                            x="5.5"
+                            y="5.5"
+                            width="7.5"
+                            height="7.5"
+                            rx="1.5"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                          />
+                          <path
+                            d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                          />
+                        </svg>
+                      )}
+                      <span className="truncate">
+                        {copiedProfileLink
+                          ? t.library.copied
+                          : t.library.copyLink}
+                      </span>
+                    </button>
+                  </div>
 
                   <button
                     type="button"
                     onClick={() => setIsProfileModalOpen(true)}
-                    aria-label={t.library.editProfile}
-                    title={t.library.editProfile}
-                    className="inline-flex h-8 items-center justify-center rounded-xl border border-line bg-elevated/60 text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                    aria-label={t.library.accountSettings}
+                    title={t.library.accountSettings}
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-elevated/80 px-2.5 text-[11px] font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated"
                   >
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="h-3.5 w-3.5"
+                      className="h-3.5 w-3.5 shrink-0"
                     >
                       <circle
                         cx="8"
@@ -1573,6 +1559,7 @@ export function LibraryWorkspace({
                         strokeLinecap="round"
                       />
                     </svg>
+                    <span className="truncate">{t.library.accountSettings}</span>
                   </button>
                 </div>
               </div>
@@ -1726,7 +1713,7 @@ export function LibraryWorkspace({
                 type="button"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
-                className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-transparent px-2.5 text-xs font-medium text-ink-muted transition hover:border-status-dropped/35 hover:bg-status-dropped-soft/40 hover:text-status-dropped disabled:opacity-60"
+                className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-status-dropped/35 bg-status-dropped-soft/35 px-2.5 text-xs font-semibold text-status-dropped transition hover:border-status-dropped/70 hover:bg-status-dropped hover:text-white disabled:opacity-60"
               >
                 <svg
                   aria-hidden="true"
@@ -1786,8 +1773,8 @@ export function LibraryWorkspace({
               aria-label={t.library.copyLinkAria}
               className={`inline-flex h-8 shrink-0 items-center justify-center rounded-xl border px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
                 copiedProfileLink
-                  ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
-                  : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink'
+                  ? 'border-status-completed/55 bg-status-completed-soft text-status-completed'
+                  : 'border-line-strong bg-canvas text-ink hover:border-accent-bright/70 hover:bg-elevated'
               }`}
             >
               {copiedProfileLink ? t.library.copied : t.library.copyLink}
@@ -1883,7 +1870,7 @@ export function LibraryWorkspace({
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className={`h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
+                    className={`h-9 w-full min-w-0 rounded-xl border border-line-strong bg-canvas pl-3 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none ${
                       localQuery.length > 0 ? 'pr-8' : 'pr-3'
                     }`}
                   />
@@ -1916,8 +1903,8 @@ export function LibraryWorkspace({
                   onClick={() => setIsMobileFilterSheetOpen(true)}
                   className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold leading-none whitespace-nowrap transition ${
                     activeMobileFiltersCount > 0
-                      ? 'border-accent/45 bg-accent-soft text-accent-bright'
-                      : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink'
+                      ? 'border-accent/55 bg-accent-soft text-accent-bright'
+                      : 'border-line-strong bg-canvas text-ink hover:border-accent-bright/70 hover:bg-elevated'
                   }`}
                 >
                   <svg
@@ -1954,7 +1941,7 @@ export function LibraryWorkspace({
                     onChange={(event) => setLocalQuery(event.target.value)}
                     placeholder={t.library.filterPlaceholder}
                     aria-label={t.library.filterAria}
-                    className="h-9 w-full min-w-0 rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                    className="h-9 w-full min-w-0 rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                   />
                   {localQuery.length > 0 ? (
                     <button
@@ -1994,7 +1981,7 @@ export function LibraryWorkspace({
                     onChange={(event) =>
                       setSortOption(event.target.value as SortOption)
                     }
-                    className="h-9 w-auto appearance-none truncate rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-line-strong focus:border-accent-bright focus:outline-none"
+                    className="h-9 w-auto appearance-none truncate rounded-xl border border-line-strong bg-canvas pl-3 pr-8 text-xs font-medium text-ink transition hover:border-accent-bright/60 focus:border-accent-bright focus:outline-none"
                   >
                     {sortOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -2008,7 +1995,7 @@ export function LibraryWorkspace({
                 <div
                   role="group"
                   aria-label={t.common.views.label}
-                  className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line bg-canvas p-0.5 text-xs font-semibold"
+                  className="inline-flex h-9 shrink-0 items-center rounded-xl border border-line-strong bg-canvas p-0.5 text-xs font-semibold"
                 >
                   <button
                     type="button"
@@ -2173,7 +2160,7 @@ export function LibraryWorkspace({
                         setTypeFilter('all');
                         setLocalQuery('');
                       }}
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-elevated/70 px-4 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-elevated px-4 text-xs font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-surface"
                     >
                       {t.library.filtersReset}
                     </button>
@@ -2247,7 +2234,7 @@ export function LibraryWorkspace({
                   type="button"
                   onClick={() => setIsMobileFilterSheetOpen(false)}
                   aria-label={t.detailModal.close}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-elevated text-ink-secondary"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-elevated text-ink transition hover:border-accent-bright/60"
                 >
                   <svg
                     aria-hidden="true"
@@ -2282,7 +2269,7 @@ export function LibraryWorkspace({
                         className={`flex h-10 items-center justify-between rounded-xl border px-3 text-xs font-semibold transition ${
                           isActive
                             ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line bg-canvas text-ink-secondary'
+                            : 'border-line-strong bg-canvas text-ink'
                         }`}
                       >
                         <span className="inline-flex items-center gap-2 truncate">
@@ -2321,7 +2308,7 @@ export function LibraryWorkspace({
                         className={`inline-flex h-10 items-center justify-center rounded-xl border px-2 text-xs font-semibold leading-none transition ${
                           isActive
                             ? 'border-accent bg-accent text-accent-ink'
-                            : 'border-line bg-canvas text-ink-secondary'
+                            : 'border-line-strong bg-canvas text-ink'
                         }`}
                       >
                         <span className="truncate">{option.label}</span>
@@ -2344,7 +2331,7 @@ export function LibraryWorkspace({
                     className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
                       viewMode === 'gallery'
                         ? 'border-accent bg-accent text-accent-ink'
-                        : 'border-line bg-canvas text-ink-secondary'
+                        : 'border-line-strong bg-canvas text-ink'
                     }`}
                   >
                     {t.common.views.gallery}
@@ -2356,7 +2343,7 @@ export function LibraryWorkspace({
                     className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
                       viewMode === 'compact'
                         ? 'border-accent bg-accent text-accent-ink'
-                        : 'border-line bg-canvas text-ink-secondary'
+                        : 'border-line-strong bg-canvas text-ink'
                     }`}
                   >
                     {t.common.views.compact}
@@ -2372,7 +2359,7 @@ export function LibraryWorkspace({
                     setSortOption('updated_desc');
                     handleViewModeChange('gallery');
                   }}
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-elevated text-xs font-semibold text-ink-secondary"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-elevated text-xs font-semibold text-ink transition hover:border-accent-bright/60"
                 >
                   {t.library.filtersReset}
                 </button>

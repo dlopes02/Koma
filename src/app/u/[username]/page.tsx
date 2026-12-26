@@ -156,7 +156,15 @@ async function PublicProfileContent({
     <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas pb-16 text-ink">
       <PublicProfileHeader
         profile={data.profile}
-        viewerUsername={session?.user.username ?? null}
+        viewerUser={
+          session
+            ? {
+                name: session.user.name,
+                username: session.user.username,
+                avatarUrl: session.user.avatarUrl,
+              }
+            : null
+        }
         featuredPosterUrl={data.highlights[0]?.media.posterUrl ?? null}
       />
 

@@ -513,7 +513,7 @@ function ProfileSettingsModalContent({
               disabled={isBusy}
               onClick={onClose}
               aria-label={t.profileModal.closeAria}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface p-0 text-xs font-semibold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50 sm:w-auto sm:px-3"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface p-0 text-xs font-semibold leading-none text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50 sm:w-auto sm:px-3"
             >
               <svg
                 aria-hidden="true"
@@ -538,7 +538,7 @@ function ProfileSettingsModalContent({
           <div
             role="tablist"
             aria-label={t.profileModal.tabs.ariaLabel}
-            className="no-scrollbar mt-4 flex h-10 w-full min-w-0 max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-1 md:hidden"
+            className="no-scrollbar mt-4 flex h-10 w-full min-w-0 max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line-strong bg-canvas p-1 md:hidden"
           >
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -698,7 +698,7 @@ function ProfileSettingsModalContent({
                         setProfileError(null);
                       }}
                       placeholder={t.profileModal.namePlaceholder}
-                      className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                      className="h-10 w-full rounded-xl border border-line-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                     />
                   </div>
 
@@ -724,7 +724,7 @@ function ProfileSettingsModalContent({
                         setProfileError(null);
                       }}
                       placeholder={t.profileModal.bio.placeholder}
-                      className="w-full resize-none rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                      className="w-full resize-none rounded-xl border border-line-strong bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                     />
                     <p className="text-[11px] leading-relaxed text-ink-muted">
                       {t.profileModal.bio.hint}
@@ -764,7 +764,7 @@ function ProfileSettingsModalContent({
                         setProfileError(null);
                       }}
                       placeholder={t.profileModal.avatarPlaceholder}
-                      className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+                      className="h-10 w-full rounded-xl border border-line-strong bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
                     />
                     {failedPreviewUrl === trimmedAvatarUrl &&
                     trimmedAvatarUrl.length > 0 ? (
@@ -801,7 +801,7 @@ function ProfileSettingsModalContent({
                     type="button"
                     disabled={isSavingProfile}
                     onClick={onClose}
-                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface px-4 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:bg-elevated disabled:opacity-50"
                   >
                     {t.profileModal.cancel}
                   </button>
@@ -1038,7 +1038,7 @@ function ProfileSettingsModalContent({
                         placeholder={
                           t.profileModal.security.deleteUsernamePlaceholder
                         }
-                        className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-status-dropped focus:outline-none disabled:opacity-60"
+                        className="h-10 w-full rounded-xl border border-line-strong bg-canvas px-3.5 font-mono text-xs text-ink placeholder:text-ink-muted transition focus:border-status-dropped focus:outline-none disabled:opacity-60"
                       />
                       <p className="text-[11px] leading-relaxed text-ink-muted">
                         {t.profileModal.security.deleteUsernameHintPrefix}{' '}

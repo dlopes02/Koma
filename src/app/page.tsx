@@ -10,7 +10,19 @@ import { getShowcaseMedia } from '@/lib/showcase/showcase-media';
 
 async function ResolvedHeaderNav() {
   const session = await getSessionFromHeaders();
-  return <LandingHeaderNav username={session?.user.username ?? null} />;
+  return (
+    <LandingHeaderNav
+      user={
+        session
+          ? {
+              name: session.user.name,
+              username: session.user.username,
+              avatarUrl: session.user.avatarUrl,
+            }
+          : null
+      }
+    />
+  );
 }
 
 async function ResolvedHeroActions() {
@@ -30,7 +42,7 @@ export default async function HomePage() {
     <LandingView
       showcaseMedia={showcaseMedia}
       headerNavSlot={
-        <Suspense fallback={<LandingHeaderNav username={null} />}>
+        <Suspense fallback={<LandingHeaderNav user={null} />}>
           <ResolvedHeaderNav />
         </Suspense>
       }

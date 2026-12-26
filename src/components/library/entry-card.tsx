@@ -235,13 +235,13 @@ export function EntryCard({
                   onClick={() => onOpenDetail(entry)}
                   aria-label={`${t.library.card.readNoteAriaPrefix} ${media.title}`}
                   title={t.library.card.hasReviewTooltip}
-                  className="velvet-glass-dark pointer-events-auto inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[#DF5B72]/45 text-[#F69AA9] transition hover:border-[#DF5B72] hover:text-[#FFFFFA]"
+                  className="pointer-events-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#DF5B72]/80 bg-[#912F40]/92 px-2 text-[10px] font-semibold leading-none text-[#FFFFFA] shadow-md backdrop-blur-md transition hover:border-[#FFFFFA]/60 hover:bg-[#A9394C]"
                 >
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 16 16"
                     fill="none"
-                    className="h-3 w-3"
+                    className="h-3 w-3 shrink-0"
                   >
                     <path
                       d="M3.5 4.75h9M3.5 8h9M3.5 11.25h5.5"
@@ -250,11 +250,12 @@ export function EntryCard({
                       strokeLinecap="round"
                     />
                   </svg>
+                  <span>{t.library.card.reviewBadge}</span>
                 </button>
               ) : (
                 <span
                   title={t.library.card.hasReviewTooltip}
-                  className="velvet-glass-dark inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#FFFFFA]/85"
+                  className="velvet-glass-dark inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-white/25 text-[#FFFFFA]"
                 >
                   <svg
                     aria-hidden="true"
@@ -279,13 +280,13 @@ export function EntryCard({
             <>
               {/* Desktop: slides up smoothly on hover / focus-within */}
               <div className="pointer-events-none absolute inset-x-2 bottom-2.5 z-20 hidden translate-y-2 opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 md:block">
-                <div className="velvet-glass-dark pointer-events-auto flex h-9 items-center justify-between gap-1 rounded-xl px-1.5">
+                <div className="velvet-glass-dark pointer-events-auto flex h-9 items-center justify-between gap-1 rounded-xl border-white/25 px-1.5">
                   <button
                     type="button"
                     disabled={!canDecrement}
                     onClick={handleDecrement}
                     aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-[#FFFFFA]/90 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/15 text-xs font-bold text-[#FFFFFA] transition hover:border-white/35 hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     −
                   </button>
@@ -306,7 +307,7 @@ export function EntryCard({
                       disabled={!canIncrement}
                       onClick={handleIncrement}
                       aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
-                      className="inline-flex h-6 shrink-0 items-center justify-center rounded-lg bg-[#912F40] px-2 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-xs transition hover:bg-[#A9394C] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                      className="inline-flex h-6 shrink-0 items-center justify-center rounded-lg border border-[#DF5B72]/50 bg-[#912F40] px-2 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-xs transition hover:bg-[#A9394C] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       +1
                     </button>
@@ -317,44 +318,72 @@ export function EntryCard({
                         onClick={() => onOpenDetail(entry)}
                         aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
                         title={t.library.card.detailsTooltip}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#FFFFFA]/85 transition hover:bg-white/15 hover:text-[#FFFFFA]"
+                        className="inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/15 px-1.5 text-[10px] font-semibold leading-none text-[#FFFFFA] transition hover:border-white/35 hover:bg-white/25"
                       >
                         <svg
                           aria-hidden="true"
                           viewBox="0 0 16 16"
                           fill="none"
-                          className="h-3.5 w-3.5"
+                          className="h-3 w-3 shrink-0"
                         >
                           <path
                             d="M11.3 2.7a1.5 1.5 0 0 1 2.12 2.12L6.2 12.05l-3.1.85.85-3.1L11.3 2.7Z"
                             stroke="currentColor"
-                            strokeWidth="1.35"
+                            strokeWidth="1.4"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                           />
                         </svg>
+                        <span className="hidden xl:inline">
+                          {t.library.card.edit}
+                        </span>
                       </button>
                     ) : null}
                   </div>
                 </div>
               </div>
 
-              {/* Mobile / Touch (< md): compact tactile +1 button or discrete progress badge */}
-              <div className="absolute bottom-2.5 right-2 z-20 flex items-center gap-1 md:hidden">
+              {/* Mobile / Touch (< md): tactile +1 button + clear edit button */}
+              <div className="absolute bottom-2.5 right-2 z-20 flex items-center gap-1.5 md:hidden">
                 {canIncrement && !isCompleted ? (
                   <button
                     type="button"
                     onClick={handleIncrement}
                     aria-label={`${t.library.card.incrementAriaPrefix} ${media.title}`}
-                    className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#912F40]/95 px-2.5 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-md backdrop-blur-md active:scale-95"
+                    className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#912F40]/95 px-2.5 font-mono text-[11px] font-bold leading-none text-[#FFFFFA] shadow-md backdrop-blur-md active:scale-95"
                   >
                     +1
                   </button>
                 ) : (
-                  <span className="velvet-glass-dark pointer-events-none inline-flex h-6 items-center rounded-lg px-2 font-mono text-[10px] font-semibold tabular-nums text-[#FFFFFA]/90">
+                  <span className="velvet-glass-dark pointer-events-none inline-flex h-7 items-center rounded-lg border-white/25 px-2 font-mono text-[10px] font-semibold tabular-nums text-[#FFFFFA]">
                     {progressText}
                   </span>
                 )}
+
+                {onOpenDetail ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetail(entry)}
+                    aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
+                    title={t.library.card.detailsTooltip}
+                    className="velvet-glass-dark inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-white/25 text-[#FFFFFA] shadow-md active:scale-95"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path
+                        d="M11.3 2.7a1.5 1.5 0 0 1 2.12 2.12L6.2 12.05l-3.1.85.85-3.1L11.3 2.7Z"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                ) : null}
               </div>
             </>
           ) : null}
@@ -539,7 +568,7 @@ export function EntryCard({
               disabled={!canDecrement}
               onClick={handleDecrement}
               aria-label={`${t.library.card.decrementAriaPrefix} ${media.title}`}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated font-mono text-xs font-bold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-elevated font-mono text-xs font-bold leading-none text-ink transition hover:border-accent-bright/60 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-35"
             >
               −
             </button>
@@ -558,22 +587,23 @@ export function EntryCard({
                 onClick={() => onOpenDetail(entry)}
                 aria-label={`${t.library.card.openDetailsAriaPrefix} ${media.title}`}
                 title={t.library.card.detailsTooltip}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/70 text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-elevated text-xs font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-surface sm:w-auto sm:px-2.5"
               >
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 16 16"
                   fill="none"
-                  className="h-3.5 w-3.5"
+                  className="h-3.5 w-3.5 shrink-0"
                 >
                   <path
                     d="M11.3 2.7a1.5 1.5 0 0 1 2.12 2.12L6.2 12.05l-3.1.85.85-3.1L11.3 2.7Z"
                     stroke="currentColor"
-                    strokeWidth="1.35"
+                    strokeWidth="1.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </svg>
+                <span className="hidden sm:inline">{t.library.card.edit}</span>
               </button>
             ) : null}
           </>
@@ -582,7 +612,7 @@ export function EntryCard({
             type="button"
             onClick={() => onOpenDetail(entry)}
             aria-label={`${t.library.card.readNoteAriaPrefix} ${media.title}`}
-            className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright transition hover:border-accent-bright"
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-accent-bright/55 bg-accent-soft px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-accent-bright transition hover:border-accent-bright hover:bg-accent hover:text-accent-ink"
           >
             {t.library.card.readReview}
           </button>

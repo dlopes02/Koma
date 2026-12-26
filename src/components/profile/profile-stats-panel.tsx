@@ -92,8 +92,8 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
       className="velvet-surface min-w-0 overflow-hidden rounded-3xl"
     >
       {/* Top Strip: 4 Editorial Key Metrics (2x2 mobile, 4 cols desktop) */}
-      <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] divide-x divide-y divide-line border-b border-line lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:divide-y-0">
-        <div className="min-w-0 p-4 sm:p-6">
+      <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] border-b border-line lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+        <div className="min-w-0 border-b border-r border-line p-4 sm:p-6 lg:border-b-0">
           <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.totalTitles}
           </p>
@@ -105,7 +105,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </p>
         </div>
 
-        <div className="min-w-0 p-4 sm:p-6">
+        <div className="min-w-0 border-b border-line p-4 sm:p-6 lg:border-b-0 lg:border-r">
           <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.completed}
           </p>
@@ -118,7 +118,7 @@ export function ProfileStatsPanel({ stats }: ProfileStatsPanelProps) {
           </p>
         </div>
 
-        <div className="min-w-0 p-4 sm:p-6">
+        <div className="min-w-0 border-r border-line p-4 sm:p-6">
           <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-ink-muted sm:text-[11px]">
             {t.publicProfile.stats.episodesWatched}
           </p>

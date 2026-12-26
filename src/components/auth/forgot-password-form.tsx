@@ -96,7 +96,7 @@ export function ForgotPasswordForm({
         <div className="flex h-14 min-w-0 items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/login"
-            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold leading-none text-ink-secondary transition hover:bg-surface hover:text-ink sm:gap-2 sm:px-2.5"
+            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-xs font-semibold leading-none text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated sm:gap-2 sm:px-3.5"
           >
             <span aria-hidden="true" className="shrink-0">
               ←
@@ -158,7 +158,7 @@ export function ForgotPasswordForm({
                       setErrorMessage(null);
                       setTurnstileResetKey((prev) => prev + 1);
                     }}
-                    className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-elevated/65 px-4 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink active:scale-[0.985]"
+                    className="inline-flex h-10 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985]"
                   >
                     {t.auth.forgotPassword.sendAnother}
                   </button>
@@ -182,7 +182,7 @@ export function ForgotPasswordForm({
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder={t.auth.forgotPassword.emailPlaceholder}
-                    className="h-11 w-full rounded-xl border border-line bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-line-strong bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
                   />
                 </div>
 

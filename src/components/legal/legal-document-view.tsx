@@ -84,7 +84,7 @@ export function LegalDocumentView({ kind }: LegalDocumentViewProps) {
 
             <Link
               href="/"
-              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold leading-none whitespace-nowrap text-ink-secondary transition hover:bg-surface hover:text-ink sm:inline-flex"
+              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-xs font-semibold leading-none whitespace-nowrap text-ink shadow-xs transition hover:border-accent-bright/60 hover:bg-elevated sm:inline-flex"
             >
               <span aria-hidden="true">←</span>
               <span>{t.legal.backHome}</span>

@@ -61,14 +61,14 @@ export function SpotlightSearchTrigger({
       type="button"
       onClick={onClick}
       aria-label={t.library.search.inputAria}
-      className={`velvet-surface group flex h-11 w-full min-w-0 items-center justify-between gap-2.5 rounded-full px-4 text-left text-sm text-ink-muted transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${className}`}
+      className={`group flex h-11 w-full min-w-0 items-center justify-between gap-2.5 rounded-full border border-line-strong bg-surface pl-4 pr-2 text-left text-sm text-ink-secondary shadow-xs transition hover:border-accent-bright/70 hover:bg-elevated/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${className}`}
     >
       <span className="flex min-w-0 flex-1 items-center gap-2.5">
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="none"
-          className="h-4 w-4 shrink-0 text-ink-muted transition group-hover:text-accent-bright"
+          className="h-4 w-4 shrink-0 text-ink-secondary transition group-hover:text-accent-bright"
         >
           <circle
             cx="9"
@@ -89,13 +89,18 @@ export function SpotlightSearchTrigger({
         </span>
       </span>
 
-      <kbd
-        title={t.library.search.shortcutHint}
-        aria-hidden="true"
-        className="hidden h-6 shrink-0 items-center gap-1 rounded-full border border-line bg-elevated px-2.5 font-mono text-[10px] font-semibold text-ink-muted transition group-hover:border-line-strong group-hover:text-ink sm:inline-flex"
-      >
-        ⌘K
-      </kbd>
+      <span className="flex shrink-0 items-center gap-1.5">
+        <span className="inline-flex h-7 shrink-0 items-center justify-center rounded-full bg-accent px-3 text-xs font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition group-hover:bg-accent-hover">
+          {t.library.search.addActionShort}
+        </span>
+        <kbd
+          title={t.library.search.shortcutHint}
+          aria-hidden="true"
+          className="hidden h-7 shrink-0 items-center gap-1 rounded-full border border-line-strong bg-elevated px-2.5 font-mono text-[10px] font-semibold text-ink-secondary transition group-hover:border-accent-bright/60 group-hover:text-ink sm:inline-flex"
+        >
+          ⌘K
+        </kbd>
+      </span>
     </button>
   );
 }
@@ -322,7 +327,7 @@ export function MediaSearchBar({
                       }
                       placeholder={t.library.search.placeholder}
                       aria-label={t.library.search.inputAria}
-                      className="h-12 w-full min-w-0 rounded-2xl border border-line bg-canvas pl-10 pr-10 text-sm font-medium text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:text-base"
+                      className="h-12 w-full min-w-0 rounded-2xl border border-line-strong bg-canvas pl-10 pr-10 text-sm font-medium text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none sm:text-base"
                     />
 
                     {query.length > 0 ? (
@@ -356,7 +361,7 @@ export function MediaSearchBar({
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label={t.library.search.closeSearch}
-                    className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink sm:w-auto sm:px-3.5"
+                    className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-surface text-xs font-semibold text-ink shadow-xs transition hover:border-accent-bright/70 hover:bg-elevated sm:w-auto sm:px-3.5"
                   >
                     <svg
                       aria-hidden="true"
@@ -562,7 +567,7 @@ export function MediaSearchBar({
                             handleQueryChange(suggestion);
                             inputRef.current?.focus();
                           }}
-                          className="inline-flex h-7 items-center rounded-full border border-line bg-elevated/70 px-3 text-xs font-medium text-ink-secondary transition hover:border-accent-bright/50 hover:text-ink"
+                          className="inline-flex h-7 items-center rounded-full border border-line-strong bg-elevated px-3 text-xs font-medium text-ink transition hover:border-accent-bright/60 hover:bg-surface"
                         >
                           {suggestion}
                         </button>
