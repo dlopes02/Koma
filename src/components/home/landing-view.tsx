@@ -11,7 +11,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CatalogCardDetails } from '@/components/home/catalog-card-details';
+import {
+  CatalogCardDetails,
+  RankingRowDetails,
+} from '@/components/home/catalog-card-details';
+import { useReloadRotation } from '@/components/home/use-reload-rotation';
 import { useI18n } from '@/components/providers/preferences-provider';
 import {
   AccountMenu,
@@ -46,6 +50,8 @@ const HERO_AUTOPLAY_MS = 6500;
 const HERO_BATCH_SIZE = 5;
 const HERO_ROTATION_INTERVAL_MS = 5 * 60 * 1000;
 const HERO_BATCH_STORAGE_KEY = 'koma-hero-batch-idx';
+const CATALOG_SET_SIZE = 6;
+const CATALOG_SET_STORAGE_KEY = 'koma-catalog-set-idx';
 
 export function LandingHeaderNav({ user }: LandingHeaderNavProps) {
   const { t } = useI18n();
@@ -580,51 +586,39 @@ function HeroStageBackdrop({
   );
 }
 
+/** Small illustration for each tutorial step, using the real UI labels. */
 function BentoPillarPreview({
   pillarNumber,
-  searchQuery,
-  optimisticBadge,
-  virtualizedBadge,
-  profileLiveBadge,
   demoEpisode,
   onIncrementEpisode,
 }: {
   pillarNumber: string;
-  searchQuery: string;
-  optimisticBadge: string;
-  virtualizedBadge: string;
-  profileLiveBadge: string;
   demoEpisode: number;
   onIncrementEpisode: () => void;
 }) {
+  const { t } = useI18n();
+  const { searchQuery, profileHandle } = t.landing.pillarsSection.bento;
+
   if (pillarNumber === '01') {
     return (
-      <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-elevated/80 px-2.5 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-5 shrink-0 items-center rounded border border-line-strong bg-surface px-1.5 font-mono text-[10px] font-semibold text-ink-secondary">
-              ⌘K
-            </span>
-            <span className="truncate font-mono text-[11px] text-ink-muted">
-              {searchQuery}
-            </span>
-          </div>
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-bright"
-          />
+      <div
+        aria-hidden="true"
+        className="mb-4 rounded-xl border border-line bg-canvas/85 p-3"
+      >
+        <div className="flex items-center gap-2 rounded-lg border border-line bg-elevated/80 px-2.5 py-2">
+          <span className="shrink-0 font-mono text-[11px] font-bold text-accent-bright">
+            @
+          </span>
+          <span className="truncate font-mono text-[11px] text-ink-muted">
+            {profileHandle}
+          </span>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-format-movie/35 bg-format-movie-soft px-2 py-0.5 font-mono text-[10px] font-bold text-format-movie">
-            <span className="h-1.5 w-1.5 rounded-full bg-format-movie" />
-            TMDB
+          <span className="inline-flex h-7 items-center rounded-lg bg-accent px-2.5 text-[11px] font-semibold text-accent-ink">
+            {t.auth.register.title}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-format-anime/35 bg-format-anime-soft px-2 py-0.5 font-mono text-[10px] font-bold text-format-anime">
-            <span className="h-1.5 w-1.5 rounded-full bg-format-anime" />
-            AniList
-          </span>
-          <span className="ml-auto font-mono text-[10px] text-ink-muted">
-            2-in-1
+          <span className="inline-flex h-7 items-center rounded-lg border border-line-strong bg-surface px-2.5 text-[11px] font-semibold text-ink">
+            {t.auth.google.continueButton}
           </span>
         </div>
       </div>
@@ -632,8 +626,43 @@ function BentoPillarPreview({
   }
 
   if (pillarNumber === '02') {
-    const pct = Math.round((demoEpisode / 19) * 100);
+    return (
+      <div
+        aria-hidden="true"
+        className="mb-4 rounded-xl border border-line bg-canvas/85 p-3"
+      >
+        <div className="flex items-center gap-2 rounded-lg border border-line bg-elevated/80 px-2.5 py-2">
+          <span className="inline-flex h-5 shrink-0 items-center rounded border border-line-strong bg-surface px-1.5 font-mono text-[10px] font-semibold text-ink-secondary">
+            Ctrl K
+          </span>
+          <span className="truncate font-mono text-[11px] text-ink-muted">
+            {searchQuery}
+          </span>
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {(['movie', 'tv', 'anime'] as const).map((format) => (
+            <span
+              key={format}
+              className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2 text-[10px] font-semibold text-ink-secondary"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${FORMAT_DOT_CLASSES[format]}`}
+              />
+              {t.common.formats[format]}
+            </span>
+          ))}
+          <span className="ml-auto inline-flex h-7 items-center rounded-lg bg-accent px-2.5 text-[11px] font-semibold whitespace-nowrap text-accent-ink">
+            {t.library.search.add}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (pillarNumber === '03') {
     const isCompleted = demoEpisode >= 19;
+    const statusKey = isCompleted ? 'completed' : 'watching';
+
     return (
       <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
         <div className="flex items-center justify-between gap-2">
@@ -641,21 +670,22 @@ function BentoPillarPreview({
             <p className="truncate font-display text-xs font-bold text-ink">
               Severance
             </p>
-            <p className="font-mono text-[10px] tabular-nums text-ink-muted">
-              Ep. {demoEpisode} / 19 · {optimisticBadge}
+            <p className="flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-muted">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[statusKey]}`}
+              />
+              <span>
+                {t.common.statuses[statusKey]} · {demoEpisode} / 19
+              </span>
             </p>
           </div>
           <button
             type="button"
             onClick={onIncrementEpisode}
-            aria-label="+1"
-            className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-accent-bright/65 bg-accent px-2.5 font-mono text-xs font-bold text-accent-ink shadow-[0_0_16px_-4px_rgba(223,91,114,0.75)] ring-1 ring-accent-bright/40 transition hover:border-accent-bright hover:bg-accent-hover hover:shadow-[0_0_20px_-2px_rgba(223,91,114,0.85)] active:scale-95"
+            aria-label={`${t.library.card.incrementAriaPrefix} Severance`}
+            className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-accent-bright/65 bg-accent px-2.5 font-mono text-xs font-bold text-accent-ink shadow-[0_0_16px_-4px_rgba(223,91,114,0.75)] ring-1 ring-accent-bright/40 transition hover:border-accent-bright hover:bg-accent-hover active:scale-95"
           >
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#EAB34B]"
-            />
-            <span>+1</span>
+            +1
           </button>
         </div>
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
@@ -663,64 +693,37 @@ function BentoPillarPreview({
             className={`h-full rounded-full ${
               isCompleted ? 'bg-status-completed' : 'bg-accent-bright'
             }`}
-            animate={{ width: `${pct}%` }}
+            animate={{ width: `${Math.round((demoEpisode / 19) * 100)}%` }}
             transition={{ duration: 0.35, ease: CINEMA_EASE }}
           />
         </div>
-      </div>
-    );
-  }
-
-  if (pillarNumber === '03') {
-    const miniColors = [
-      'from-[#3F1F5C] to-[#702632]',
-      'from-[#702632] to-[#B57C14]',
-      'from-[#1B3A57] to-[#40434E]',
-      'from-[#3A2742] to-[#912F40]',
-      'from-[#531E29] to-[#40434E]',
-      'from-[#4C2446] to-[#912F40]',
-    ];
-
-    return (
-      <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
-        <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[10px] text-ink-muted">
-          <span>{virtualizedBadge}</span>
-          <span className="text-gold">2:3</span>
-        </div>
-        <div className="grid grid-cols-6 gap-1.5">
-          {miniColors.map((gradient, idx) => (
-            <motion.div
-              key={gradient}
-              initial={{ opacity: 0.35, y: 6 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{
-                duration: 0.35,
-                delay: idx * 0.04,
-                ease: CINEMA_EASE,
-              }}
-              className={`aspect-[2/3] rounded-md border border-white/10 bg-gradient-to-br ${gradient}`}
-            />
-          ))}
+        <div
+          aria-hidden="true"
+          className="mt-2.5 flex items-center justify-between gap-2 font-mono text-[10px] text-ink-muted"
+        >
+          <span className="truncate">
+            {t.common.views.gallery} · {t.common.views.compact}
+          </span>
+          <span className="shrink-0 font-bold text-gold">★ 9</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
+    <div
+      aria-hidden="true"
+      className="mb-4 rounded-xl border border-line bg-canvas/85 p-3"
+    >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="truncate font-mono text-[10px] font-semibold text-ink-secondary">
-          /u/editorial
+          {profileHandle}
         </span>
-        <span className="shrink-0 rounded-md border border-gold/30 bg-gold-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold">
-          ★ 9.4 · {profileLiveBadge}
+        <span className="shrink-0 rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+          {t.library.copyLink}
         </span>
       </div>
-      <div
-        aria-hidden="true"
-        className="flex h-12 items-end gap-1 rounded-lg bg-elevated/70 px-2 pb-1.5 pt-2"
-      >
+      <div className="flex h-12 items-end gap-1 rounded-lg bg-elevated/70 px-2 pb-1.5 pt-2">
         {HISTOGRAM_BARS.map((height, idx) => (
           <motion.span
             key={idx}
@@ -750,15 +753,6 @@ const HERO_SLIDE_MEDIA_IDS: Record<
   dune: 'dune-2',
   severance: 'severance',
   frieren: 'frieren',
-};
-
-const CATALOG_CARD_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
-  frieren: 'frieren',
-  'dune-2': 'dune-2',
-  severance: 'severance',
-  'past-lives': 'past-lives',
-  shogun: 'shogun',
-  apothecary: 'apothecary',
 };
 
 const RANKING_MEDIA_IDS: Record<string, ShowcaseMediaId> = {
@@ -804,6 +798,13 @@ const FORMAT_FALLBACK_VISUAL: Record<
   anime: { backdropId: 'frieren', visualKey: 'frieren' },
 };
 
+function getCatalogProgressPct(progress: string): number {
+  const [done, total] = progress
+    .split('/')
+    .map((part) => Number.parseInt(part, 10));
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
 export function LandingView({
   showcaseMedia,
   heroPool,
@@ -818,6 +819,10 @@ export function LandingView({
   const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [catalogFormat, setCatalogFormat] = useState<FormatFilterKey>('all');
   const [demoEpisode, setDemoEpisode] = useState(16);
+  const catalogSetIndex = useReloadRotation(
+    CATALOG_SET_STORAGE_KEY,
+    Math.ceil(t.landing.catalogSection.items.length / CATALOG_SET_SIZE),
+  );
   const [failedImages, setFailedImages] = useState<Set<string>>(
     () => new Set(),
   );
@@ -1075,12 +1080,15 @@ export function LandingView({
     { key: 'anime', label: t.common.formats.anime },
   ];
 
+  const catalogSetStart = catalogSetIndex * CATALOG_SET_SIZE;
+  const catalogSet = t.landing.catalogSection.items.slice(
+    catalogSetStart,
+    catalogSetStart + CATALOG_SET_SIZE,
+  );
   const visibleCatalogItems =
     catalogFormat === 'all'
-      ? t.landing.catalogSection.items
-      : t.landing.catalogSection.items.filter(
-          (item) => item.formatKey === catalogFormat,
-        );
+      ? catalogSet
+      : catalogSet.filter((item) => item.formatKey === catalogFormat);
 
   const isCompactFiltered = visibleCatalogItems.length <= 2;
 
@@ -1529,12 +1537,14 @@ export function LandingView({
                   {visibleCatalogItems.map((card) => {
                     const visual =
                       CATALOG_CARD_VISUALS[card.id] ??
-                      CATALOG_CARD_VISUALS.frieren;
-                    const mediaId = CATALOG_CARD_MEDIA_IDS[card.id];
+                      CATALOG_CARD_VISUALS[
+                        FORMAT_FALLBACK_VISUAL[card.formatKey].visualKey
+                      ];
+                    const progressPct = getCatalogProgressPct(card.progress);
                     const posterKey = `catalog:${card.id}`;
-                    const posterUrl = mediaId
-                      ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
-                      : null;
+                    const posterUrl =
+                      showcaseMedia?.[card.id as ShowcaseMediaId]?.posterUrl ??
+                      null;
                     const showRealPoster =
                       Boolean(posterUrl) && !failedImages.has(posterKey);
 
@@ -1608,7 +1618,7 @@ export function LandingView({
                                       ? 'bg-status-completed'
                                       : 'bg-accent-bright'
                                   }`}
-                                  style={{ width: `${visual.progressPct}%` }}
+                                  style={{ width: `${progressPct}%` }}
                                 />
                               </div>
                             </div>
@@ -1616,6 +1626,7 @@ export function LandingView({
 
                           <CatalogCardDetails
                             card={card}
+                            variant="row"
                             ariaPrefix={
                               t.landing.catalogSection.detailsAriaPrefix
                             }
@@ -1677,7 +1688,7 @@ export function LandingView({
                                   ? 'bg-[#34D399]'
                                   : 'bg-[#912F40]'
                               }`}
-                              style={{ width: `${visual.progressPct}%` }}
+                              style={{ width: `${progressPct}%` }}
                             />
                           </div>
 
@@ -1725,7 +1736,7 @@ export function LandingView({
                       <h2 className="truncate font-display text-base font-extrabold tracking-tight text-ink">
                         {t.landing.catalogSection.rankingTitle}
                       </h2>
-                      <p className="truncate font-mono text-[10px] text-ink-muted">
+                      <p className="font-mono text-[10px] leading-snug text-ink-muted">
                         {t.landing.catalogSection.rankingSubtitle}
                       </p>
                     </div>
@@ -1749,18 +1760,21 @@ export function LandingView({
                       : null;
                     const showThumb =
                       Boolean(posterUrl) && !failedImages.has(thumbKey);
+                    const details = t.landing.catalogSection.items.find(
+                      (card) => card.id === mediaId,
+                    );
 
                     return (
                       <li
                         key={item.rank}
-                        className={`group flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition duration-200 hover:translate-x-1 ${
+                        className={`group relative flex items-center gap-3 rounded-xl px-2.5 py-2.5 lg:max-[1439px]:gap-2 lg:max-[1439px]:px-1.5 transition duration-200 hover:z-30 hover:translate-x-1 focus-within:z-30 ${
                           isFirst
                             ? 'border border-gold/30 bg-gold-soft/45'
                             : 'border border-transparent hover:border-line hover:bg-elevated/55'
                         }`}
                       >
                         <span
-                          className={`w-7 shrink-0 text-center font-display text-xl font-extrabold leading-none tabular-nums ${
+                          className={`w-7 shrink-0 text-center font-display text-xl font-extrabold leading-none tabular-nums lg:max-[1439px]:w-5 lg:max-[1439px]:text-sm ${
                             isFirst ? 'text-gold' : 'text-ink-muted/65'
                           }`}
                         >
@@ -1768,7 +1782,7 @@ export function LandingView({
                         </span>
 
                         <div
-                          className={`relative aspect-[2/3] w-9 shrink-0 overflow-hidden rounded-md border border-line bg-elevated bg-gradient-to-br shadow-xs ${visual.gradient}`}
+                          className={`relative aspect-[2/3] w-9 shrink-0 overflow-hidden lg:max-[1439px]:w-7 rounded-md border border-line bg-elevated bg-gradient-to-br shadow-xs ${visual.gradient}`}
                         >
                           {showThumb && posterUrl ? (
                             <Image
@@ -1784,24 +1798,30 @@ export function LandingView({
                           )}
                         </div>
 
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <p className="truncate font-display text-sm font-bold text-ink">
+                        <div className="@container min-w-0 flex-1 space-y-0.5">
+                          <p className="line-clamp-2 font-display text-sm font-bold leading-tight text-ink">
                             {item.title}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-ink-secondary">
-                            <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
-                            />
-                            <span className="truncate">{item.formatLabel}</span>
-                            <span className="text-ink-muted">·</span>
-                            <span className="shrink-0 font-mono tabular-nums text-ink-muted">
+                          <div className="flex flex-col text-[11px] text-ink-secondary @[10rem]:flex-row @[10rem]:items-center @[10rem]:gap-1.5">
+                            <span className="flex items-center gap-1.5">
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
+                              />
+                              <span className="whitespace-nowrap">
+                                {item.formatLabel}
+                              </span>
+                            </span>
+                            <span className="hidden text-ink-muted @[10rem]:inline">
+                              ·
+                            </span>
+                            <span className="font-mono whitespace-nowrap tabular-nums text-ink-muted">
                               {item.progress}
                             </span>
                           </div>
                         </div>
 
                         <span
-                          className={`inline-flex h-7 shrink-0 items-center rounded-lg border px-2 font-mono text-xs font-bold tabular-nums ${
+                          className={`inline-flex h-7 shrink-0 items-center rounded-lg border px-2 font-mono text-xs font-bold tabular-nums lg:max-[1439px]:px-1 lg:max-[1439px]:text-[11px] ${
                             isFirst
                               ? 'border-gold/45 bg-gold-soft text-gold'
                               : 'border-gold/25 bg-gold-soft/60 text-gold'
@@ -1809,6 +1829,16 @@ export function LandingView({
                         >
                           ★ {item.score}
                         </span>
+
+                        {details ? (
+                          <RankingRowDetails
+                            card={details}
+                            score={item.score}
+                            ariaPrefix={
+                              t.landing.catalogSection.detailsAriaPrefix
+                            }
+                          />
+                        ) : null}
                       </li>
                     );
                   })}
@@ -1857,16 +1887,6 @@ export function LandingView({
 
                       <BentoPillarPreview
                         pillarNumber={pillar.number}
-                        searchQuery={t.landing.pillarsSection.bento.searchQuery}
-                        optimisticBadge={
-                          t.landing.pillarsSection.bento.optimisticBadge
-                        }
-                        virtualizedBadge={
-                          t.landing.pillarsSection.bento.virtualizedBadge
-                        }
-                        profileLiveBadge={
-                          t.landing.pillarsSection.bento.profileLiveBadge
-                        }
                         demoEpisode={demoEpisode}
                         onIncrementEpisode={() =>
                           setDemoEpisode((prev) => (prev >= 19 ? 14 : prev + 1))

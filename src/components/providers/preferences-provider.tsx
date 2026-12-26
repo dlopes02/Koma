@@ -106,18 +106,30 @@ interface PreferencesContextValue {
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
-export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore<ThemeMode>(
+/**
+ * Every consumer subscribes with its own server snapshot. A Suspense boundary
+ * that hydrates after the stored preference was applied must still render the
+ * server default on its first pass, or React reports a hydration mismatch.
+ */
+function useStoredTheme(): ThemeMode {
+  return useSyncExternalStore<ThemeMode>(
     subscribePreferences,
     readStoredTheme,
     () => DEFAULT_THEME,
   );
+}
 
-  const locale = useSyncExternalStore<Locale>(
+function useStoredLocale(): Locale {
+  return useSyncExternalStore<Locale>(
     subscribePreferences,
     readStoredLocale,
     () => DEFAULT_LOCALE,
   );
+}
+
+export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const theme = useStoredTheme();
+  const locale = useStoredLocale();
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -196,11 +208,19 @@ export function usePreferences(): PreferencesContextValue {
 }
 
 export function useTheme() {
-  const { theme, setTheme, toggleTheme } = usePreferences();
+  const { setTheme, toggleTheme } = usePreferences();
+  const theme = useStoredTheme();
   return { theme, setTheme, toggleTheme };
 }
 
 export function useI18n() {
-  const { locale, setLocale, toggleLocale, t, intlLocale } = usePreferences();
-  return { locale, setLocale, toggleLocale, t, intlLocale };
+  const { setLocale, toggleLocale } = usePreferences();
+  const locale = useStoredLocale();
+  return {
+    locale,
+    setLocale,
+    toggleLocale,
+    t: dictionaries[locale],
+    intlLocale: getIntlLocale(locale),
+  };
 }

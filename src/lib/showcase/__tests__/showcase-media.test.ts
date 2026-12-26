@@ -4,8 +4,10 @@ import {
   fetchShowcaseMediaUncached,
   heroPoolToUnifiedMediaItems,
   sanitizeShowcaseImageUrl,
+  SHOWCASE_MEDIA_IDS,
   type HeroShowcaseItem,
 } from '../showcase-media';
+import { dictionaries } from '../../i18n/dictionaries';
 
 describe('sanitizeShowcaseImageUrl', () => {
   it('accepts https URLs from allowed TMDB and AniList image hosts', () => {
@@ -48,6 +50,35 @@ describe('sanitizeShowcaseImageUrl', () => {
   });
 });
 
+describe('landing catalog pool', () => {
+  it('holds 30 unique titles with artwork, 2 of each format per set of 6', () => {
+    for (const locale of ['pt', 'en'] as const) {
+      const cards = dictionaries[locale].landing.catalogSection.items;
+
+      expect(cards).toHaveLength(30);
+      expect(new Set(cards.map((card) => card.id)).size).toBe(30);
+      expect([...SHOWCASE_MEDIA_IDS].sort()).toEqual(
+        cards.map((card) => card.id).sort(),
+      );
+
+      for (let start = 0; start < cards.length; start += 6) {
+        const formats = cards
+          .slice(start, start + 6)
+          .map((card) => card.formatKey)
+          .sort();
+        expect(formats).toEqual([
+          'anime',
+          'anime',
+          'movie',
+          'movie',
+          'tv',
+          'tv',
+        ]);
+      }
+    }
+  });
+});
+
 describe('fetchShowcaseMediaUncached', () => {
   const originalEnv = { ...process.env };
   let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
@@ -66,7 +97,7 @@ describe('fetchShowcaseMediaUncached', () => {
     vi.restoreAllMocks();
   });
 
-  it('maps all 6 AniList and TMDB titles with posterUrl and backdropUrl', async () => {
+  it('maps AniList and TMDB titles with posterUrl and backdropUrl', async () => {
     process.env.TMDB_READ_ACCESS_TOKEN = 'test-tmdb-bearer';
 
     fetchMock.mockImplementation(async (input, init) => {
@@ -76,7 +107,9 @@ describe('fetchShowcaseMediaUncached', () => {
         const body = JSON.parse(String(init?.body ?? '{}')) as {
           variables?: { ids?: number[] };
         };
-        expect(body.variables?.ids).toEqual([154587, 161645]);
+        expect(body.variables?.ids).toEqual([
+          1, 1535, 5114, 9253, 16498, 21507, 101348, 113415, 154587, 161645,
+        ]);
 
         return new Response(
           JSON.stringify({
@@ -160,7 +193,7 @@ describe('fetchShowcaseMediaUncached', () => {
 
     const result = await fetchShowcaseMediaUncached();
 
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(21);
     expect(result).toEqual({
       frieren: {
         posterUrl:

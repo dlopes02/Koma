@@ -172,14 +172,7 @@ export interface Dictionary {
       rankingSubtitle: string;
       tabsAria: string;
       detailsAriaPrefix: string;
-      items: readonly [
-        CatalogPreviewCardCopy,
-        CatalogPreviewCardCopy,
-        CatalogPreviewCardCopy,
-        CatalogPreviewCardCopy,
-        CatalogPreviewCardCopy,
-        CatalogPreviewCardCopy,
-      ];
+      items: readonly CatalogPreviewCardCopy[];
       ranking: readonly [
         RankedPreviewCopy,
         RankedPreviewCopy,
@@ -195,9 +188,7 @@ export interface Dictionary {
       subtitle: string;
       bento: {
         searchQuery: string;
-        optimisticBadge: string;
-        virtualizedBadge: string;
-        profileLiveBadge: string;
+        profileHandle: string;
       };
       items: readonly [
         LandingPillarCopy,
