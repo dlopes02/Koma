@@ -3,12 +3,16 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type MediaGridViewMode = 'gallery' | 'compact';
 
@@ -75,7 +79,7 @@ export function VirtualizedMediaGrid<T>({
   const effectiveRowEstimate =
     estimateRowHeight ?? (viewMode === 'gallery' ? 378 : 168);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const element = containerRef.current;
     if (!element) {
       return;

@@ -232,8 +232,8 @@ export function EntryCard({
 
           {/* Bottom gradient bar: progress + inline -/+ stepper */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2.5 pt-10">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold leading-none tabular-nums text-[#FFFFFA]">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className="min-w-0 truncate font-mono text-[11px] font-semibold leading-none tabular-nums text-[#FFFFFA]">
                 {entry.progress}
                 {maxEpisodes !== null
                   ? ` / ${maxEpisodes}`
@@ -241,7 +241,7 @@ export function EntryCard({
               </span>
 
               {!readOnly ? (
-                <div className="pointer-events-auto flex items-center gap-1">
+                <div className="pointer-events-auto flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     disabled={!canDecrement}
@@ -268,7 +268,7 @@ export function EntryCard({
                   </button>
                 </div>
               ) : (
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#B4B6C2]">
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#B4B6C2]">
                   {media.source}
                 </span>
               )}

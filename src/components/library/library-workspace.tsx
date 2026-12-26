@@ -1628,6 +1628,43 @@ export function LibraryWorkspace({
             onAddMedia={handleAddMedia}
           />
 
+          {/* Mobile Compact Summary & Share Strip */}
+          <div className="flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-line bg-surface/80 px-3 py-2 lg:hidden">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                <span className="text-ink-muted">
+                  {t.library.episodesAccumulated}
+                </span>
+                <span className="font-mono font-bold tabular-nums text-ink">
+                  {statsSummary.totalEpisodesWatched.toLocaleString(intlLocale)}
+                </span>
+              </span>
+              <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                <span className="text-ink-muted">
+                  {t.library.averageScoreLabel}
+                </span>
+                <span className="font-mono font-bold tabular-nums text-gold">
+                  {statsSummary.averageScore !== null
+                    ? `★ ${statsSummary.averageScore.toFixed(1)}`
+                    : '—'}
+                </span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyPublicUrl()}
+              aria-label={t.library.copyLinkAria}
+              className={`inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap transition ${
+                copiedProfileLink
+                  ? 'border-status-completed/45 bg-status-completed-soft text-status-completed'
+                  : 'border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink'
+              }`}
+            >
+              {copiedProfileLink ? t.library.copied : t.library.copyLink}
+            </button>
+          </div>
+
           <section className="min-w-0 space-y-4">
             {/* Mobile Horizontal Scrollable Status Strip */}
             <div

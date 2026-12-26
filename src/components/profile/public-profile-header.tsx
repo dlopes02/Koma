@@ -89,9 +89,14 @@ export function PublicProfileHeader({
                   href="/library"
                   className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-4"
                 >
-                  {isOwnProfile
-                    ? t.publicProfile.editOwnLibrary
-                    : t.publicProfile.myLibrary}
+                  <span className="sm:hidden">
+                    {t.library.mobileNav.library}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isOwnProfile
+                      ? t.publicProfile.editOwnLibrary
+                      : t.publicProfile.myLibrary}
+                  </span>
                 </Link>
               ) : (
                 <>

@@ -265,9 +265,24 @@ function EntryDetailModalContent({
               type="button"
               onClick={onClose}
               aria-label={t.detailModal.closeAria}
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/90 px-3 font-mono text-xs font-semibold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/90 p-0 text-xs font-semibold leading-none text-ink-secondary transition hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-3"
             >
-              {t.common.escapeKey}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="h-4 w-4 sm:hidden"
+              >
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="hidden font-mono sm:inline">
+                {t.common.escapeKey}
+              </span>
             </button>
           </div>
         </div>

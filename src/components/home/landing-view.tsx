@@ -33,7 +33,8 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
           href="/library"
           className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-3.5"
         >
-          {t.landing.navOpenLibrary}
+          <span className="sm:hidden">{t.library.mobileNav.library}</span>
+          <span className="hidden sm:inline">{t.landing.navOpenLibrary}</span>
         </Link>
       </nav>
     );
@@ -969,9 +970,11 @@ export function LandingView({
                         </div>
 
                         <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2.5 pt-8">
-                          <div className="flex items-center justify-between font-mono text-[10px] font-medium tabular-nums text-[#FFFFFA]/85">
-                            <span>{card.statusLabel}</span>
-                            <span>{card.progress}</span>
+                          <div className="flex min-w-0 items-center justify-between gap-1.5 font-mono text-[10px] font-medium tabular-nums text-[#FFFFFA]/85">
+                            <span className="min-w-0 truncate">
+                              {card.statusLabel}
+                            </span>
+                            <span className="shrink-0">{card.progress}</span>
                           </div>
                         </div>
 
