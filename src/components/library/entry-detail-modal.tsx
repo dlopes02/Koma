@@ -2,11 +2,21 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { SPRING_MODAL } from '@/components/shared/motion-primitives';
-import type { EntryStatus, MediaType, UserEntryDTO } from '@/types/media';
+import {
+  resolveSeasonPosition,
+  toCumulativeProgress,
+} from '@/lib/media/tv-seasons';
+import type {
+  EntryStatus,
+  MediaType,
+  TvSeasonDTO,
+  TvSeasonsResponse,
+  UserEntryDTO,
+} from '@/types/media';
 import {
   ENTRY_STATUS_STYLES,
   MEDIA_TYPE_BADGE_STYLES,
@@ -23,6 +33,18 @@ interface EntryDetailModalProps {
 
 const SCORE_SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const MAX_REVIEW_LENGTH = 2000;
+const tvSeasonsClientCache = new Map<string, TvSeasonDTO[]>();
+
+function isGenericSeasonName(name: string, seasonNumber: number): boolean {
+  const normalized = name.trim().toLowerCase();
+  return (
+    normalized === `season ${seasonNumber}` ||
+    normalized === `temporada ${seasonNumber}` ||
+    normalized === `series ${seasonNumber}` ||
+    normalized === `s${seasonNumber}` ||
+    normalized === `t${seasonNumber}`
+  );
+}
 
 const STATUS_DOT_CLASSES: Record<EntryStatus, string> = {
   watching: 'bg-status-watching',
@@ -57,6 +79,18 @@ function EntryDetailModalContent({
 
   const { media } = entry;
   const maxEpisodes = media.totalEpisodes;
+  const isTmdbTv = media.source === 'tmdb' && media.type === 'tv';
+  const cachedSeasons = isTmdbTv
+    ? tvSeasonsClientCache.get(media.externalId)
+    : undefined;
+  const [seasons, setSeasons] = useState<TvSeasonDTO[]>(cachedSeasons ?? []);
+  const [isLoadingSeasons, setIsLoadingSeasons] = useState<boolean>(
+    isTmdbTv && cachedSeasons === undefined,
+  );
+  const [selectedSeasonOverride, setSelectedSeasonOverride] = useState<
+    number | null
+  >(null);
+  const [isSeasonsListExpanded, setIsSeasonsListExpanded] = useState(true);
 
   const typeLabels: Record<MediaType, string> = {
     movie: t.common.formats.movie,
@@ -88,6 +122,101 @@ function EntryDetailModalContent({
         : effectiveProgress > 0
           ? 38
           : 0;
+
+  const seasonPosition = useMemo(
+    () => resolveSeasonPosition(effectiveProgress, seasons),
+    [effectiveProgress, seasons],
+  );
+
+  const displayedSeasonItem = useMemo(() => {
+    if (!seasonPosition) {
+      return null;
+    }
+    if (selectedSeasonOverride !== null) {
+      const overridden = seasonPosition.seasonProgressList.find(
+        (item) => item.seasonNumber === selectedSeasonOverride,
+      );
+      if (overridden) {
+        return overridden;
+      }
+    }
+    return (
+      seasonPosition.seasonProgressList.find(
+        (item) => item.seasonNumber === seasonPosition.seasonNumber,
+      ) ??
+      seasonPosition.seasonProgressList[0] ??
+      null
+    );
+  }, [seasonPosition, selectedSeasonOverride]);
+
+  const totalMappedEpisodes = useMemo(() => {
+    if (!seasonPosition || seasonPosition.seasonProgressList.length === 0) {
+      return maxEpisodes;
+    }
+    return seasonPosition.seasonProgressList[
+      seasonPosition.seasonProgressList.length - 1
+    ].endCumulative;
+  }, [maxEpisodes, seasonPosition]);
+
+  const lastCompletedSeasonNumber = useMemo(() => {
+    if (!seasonPosition) {
+      return null;
+    }
+    for (
+      let index = seasonPosition.seasonProgressList.length - 1;
+      index >= 0;
+      index -= 1
+    ) {
+      const item = seasonPosition.seasonProgressList[index];
+      if (item.isCompleted) {
+        return item.seasonNumber;
+      }
+    }
+    return null;
+  }, [seasonPosition]);
+
+  useEffect(() => {
+    if (!isTmdbTv || tvSeasonsClientCache.has(media.externalId)) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadSeasons() {
+      try {
+        const response = await fetch(
+          `/api/media/tv-seasons/${encodeURIComponent(media.externalId)}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          return;
+        }
+        const payload = (await response.json()) as Partial<TvSeasonsResponse>;
+        const fetchedSeasons = Array.isArray(payload.seasons)
+          ? payload.seasons
+          : [];
+
+        if (!controller.signal.aborted) {
+          if (fetchedSeasons.length > 0) {
+            tvSeasonsClientCache.set(media.externalId, fetchedSeasons);
+          }
+          setSeasons(fetchedSeasons);
+        }
+      } catch {
+        // Silent fallback: keep standard episode counter UI
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingSeasons(false);
+        }
+      }
+    }
+
+    void loadSeasons();
+
+    return () => {
+      controller.abort();
+    };
+  }, [isTmdbTv, media.externalId]);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -121,10 +250,16 @@ function EntryDetailModalContent({
     setValidationError(null);
   }
 
-  function handleProgressValue(nextValue: number) {
+  function handleProgressValue(
+    nextValue: number,
+    options?: { keepSeasonOverride?: boolean },
+  ) {
     const clampedMin = Math.max(0, Math.trunc(nextValue));
     const clamped =
       maxEpisodes !== null ? Math.min(maxEpisodes, clampedMin) : clampedMin;
+    if (!options?.keepSeasonOverride) {
+      setSelectedSeasonOverride(null);
+    }
     setProgress(clamped);
     if (
       maxEpisodes !== null &&
@@ -134,6 +269,53 @@ function EntryDetailModalContent({
       setStatus('completed');
     }
     setValidationError(null);
+  }
+
+  function handleSeasonSelect(nextSeasonNumber: number) {
+    if (!seasonPosition) {
+      return;
+    }
+    const targetSeason = seasonPosition.seasonProgressList.find(
+      (item) => item.seasonNumber === nextSeasonNumber,
+    );
+    if (!targetSeason) {
+      return;
+    }
+
+    const nextEpisodeInSeason =
+      targetSeason.watchedInSeason > 0 ? targetSeason.watchedInSeason : 0;
+
+    setSelectedSeasonOverride(nextSeasonNumber);
+    handleProgressValue(
+      toCumulativeProgress(
+        nextSeasonNumber,
+        nextEpisodeInSeason,
+        seasons,
+        maxEpisodes,
+      ),
+      { keepSeasonOverride: true },
+    );
+  }
+
+  function handleEpisodeInSeasonSelect(nextEpisodeInSeason: number) {
+    if (!displayedSeasonItem) {
+      return;
+    }
+
+    const nextCumulative = toCumulativeProgress(
+      displayedSeasonItem.seasonNumber,
+      nextEpisodeInSeason,
+      seasons,
+      maxEpisodes,
+    );
+
+    if (nextEpisodeInSeason === 0) {
+      setSelectedSeasonOverride(displayedSeasonItem.seasonNumber);
+      handleProgressValue(nextCumulative, { keepSeasonOverride: true });
+      return;
+    }
+
+    handleProgressValue(nextCumulative);
   }
 
   function handleSaveChanges() {
@@ -345,7 +527,7 @@ function EntryDetailModalContent({
 
               {/* Progress Card in Left Column */}
               <div className="space-y-3 rounded-2xl border border-line bg-elevated/55 p-3.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold uppercase tracking-wider text-ink-secondary">
                     {t.library.card.progressLabel}
                   </span>
@@ -356,6 +538,27 @@ function EntryDetailModalContent({
                       : ` ${t.library.card.episodesShort}`}
                   </span>
                 </div>
+
+                {isLoadingSeasons ? (
+                  <div
+                    aria-hidden="true"
+                    className="velvet-shimmer h-5 w-24 rounded-full"
+                  />
+                ) : seasonPosition ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex h-5 items-center rounded-full border border-accent/35 bg-accent-soft px-2 font-mono text-[10px] font-bold leading-none tabular-nums text-accent-bright">
+                      {t.detailModal.seasons.shortPrefix}
+                      {seasonPosition.seasonNumber} ·{' '}
+                      {t.detailModal.seasons.episodeShort}{' '}
+                      {seasonPosition.episodeInSeason}
+                    </span>
+                    {seasonPosition.isCompletedAll ? (
+                      <span className="inline-flex h-5 items-center rounded-full border border-status-completed/40 bg-status-completed-soft px-2 text-[10px] font-semibold leading-none text-status-completed">
+                        {t.detailModal.seasons.completedBadge}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                   <div
@@ -468,6 +671,157 @@ function EntryDetailModalContent({
                     </div>
                   </div>
 
+                  {isTmdbTv && (isLoadingSeasons || seasonPosition) ? (
+                    <div className="min-w-0 space-y-2.5 rounded-2xl border border-line bg-elevated/45 p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                            {t.detailModal.seasons.sectionTitle}
+                          </h3>
+                          {seasonPosition ? (
+                            <span className="font-mono text-[11px] font-medium tabular-nums text-ink-muted">
+                              {seasonPosition.seasonProgressList.length}{' '}
+                              {seasonPosition.seasonProgressList.length === 1
+                                ? t.detailModal.seasons.seasonSingular
+                                : t.detailModal.seasons.seasonPlural}
+                              {totalMappedEpisodes !== null
+                                ? ` · ${totalMappedEpisodes} ${t.detailModal.seasons.episodesLong}`
+                                : ''}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        {seasonPosition &&
+                        seasonPosition.seasonProgressList.length > 4 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setIsSeasonsListExpanded((prev) => !prev)
+                            }
+                            aria-expanded={isSeasonsListExpanded}
+                            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-line-strong bg-surface px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:bg-elevated"
+                          >
+                            <span>
+                              {isSeasonsListExpanded
+                                ? t.detailModal.seasons.collapseList
+                                : t.detailModal.seasons.expandList}
+                            </span>
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              className={`h-3 w-3 transition-transform duration-200 ${
+                                isSeasonsListExpanded ? 'rotate-180' : ''
+                              }`}
+                            >
+                              <path
+                                d="M4.25 6.25L8 10l3.75-3.75"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </button>
+                        ) : null}
+                      </div>
+
+                      {isLoadingSeasons ? (
+                        <div
+                          aria-label={t.detailModal.seasons.loadingLabel}
+                          className="space-y-2"
+                        >
+                          <div className="velvet-shimmer h-10 w-full rounded-xl" />
+                          <div className="velvet-shimmer h-10 w-full rounded-xl" />
+                        </div>
+                      ) : seasonPosition &&
+                        (isSeasonsListExpanded ||
+                          seasonPosition.seasonProgressList.length <= 4) ? (
+                        <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
+                          {seasonPosition.seasonProgressList.map((season) => {
+                            const pct = Math.round(
+                              (season.watchedInSeason / season.episodeCount) *
+                                100,
+                            );
+                            const showCustomName = !isGenericSeasonName(
+                              season.name,
+                              season.seasonNumber,
+                            );
+                            return (
+                              <div
+                                key={season.seasonNumber}
+                                className={`flex min-w-0 items-center justify-between gap-2.5 rounded-xl border px-3 py-2 ${
+                                  season.isCompleted
+                                    ? 'border-status-completed/30 bg-status-completed-soft/25'
+                                    : season.isCurrent
+                                      ? 'border-accent/40 bg-accent-soft/40'
+                                      : 'border-line bg-surface/75'
+                                }`}
+                              >
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                  <div className="flex min-w-0 items-center gap-1.5">
+                                    <span className="shrink-0 font-mono text-[11px] font-bold text-ink">
+                                      {t.detailModal.seasons.shortPrefix}
+                                      {season.seasonNumber}
+                                    </span>
+                                    {showCustomName ? (
+                                      <span className="truncate text-xs text-ink-secondary">
+                                        {season.name}
+                                      </span>
+                                    ) : null}
+                                    {season.airYear ? (
+                                      <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-muted">
+                                        {season.airYear}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-300 ${
+                                        season.isCompleted
+                                          ? 'bg-status-completed'
+                                          : 'bg-accent-bright'
+                                      }`}
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <span className="font-mono text-[11px] font-semibold tabular-nums text-ink-secondary">
+                                    {season.watchedInSeason} /{' '}
+                                    {season.episodeCount}
+                                  </span>
+                                  {season.isCompleted ? (
+                                    <span
+                                      aria-label={`${t.detailModal.seasons.completedSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-status-completed/40 bg-status-completed-soft text-status-completed"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        className="h-3 w-3"
+                                      >
+                                        <path
+                                          d="M3.5 8.5l3 3 6-6.5"
+                                          stroke="currentColor"
+                                          strokeWidth="1.8"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      </svg>
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   <div className="space-y-2">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                       {t.detailModal.reviewReadOnlyTitle}
@@ -522,6 +876,335 @@ function EntryDetailModalContent({
                       })}
                     </div>
                   </div>
+
+                  {/* TMDB TV Seasons Breakdown & Quick Picker */}
+                  {isTmdbTv && (isLoadingSeasons || seasonPosition) ? (
+                    <div className="min-w-0 space-y-3 rounded-2xl border border-line bg-elevated/45 p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                            {t.detailModal.seasons.sectionTitle}
+                          </span>
+                          {seasonPosition ? (
+                            <span className="font-mono text-[11px] font-medium tabular-nums text-ink-muted">
+                              {seasonPosition.seasonProgressList.length}{' '}
+                              {seasonPosition.seasonProgressList.length === 1
+                                ? t.detailModal.seasons.seasonSingular
+                                : t.detailModal.seasons.seasonPlural}
+                              {totalMappedEpisodes !== null
+                                ? ` · ${totalMappedEpisodes} ${t.detailModal.seasons.episodesLong}`
+                                : ''}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        {seasonPosition &&
+                        seasonPosition.seasonProgressList.length > 4 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setIsSeasonsListExpanded((prev) => !prev)
+                            }
+                            aria-expanded={isSeasonsListExpanded}
+                            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-line-strong bg-surface px-2.5 text-[11px] font-semibold leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:bg-elevated"
+                          >
+                            <span>
+                              {isSeasonsListExpanded
+                                ? t.detailModal.seasons.collapseList
+                                : t.detailModal.seasons.expandList}
+                            </span>
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              className={`h-3 w-3 transition-transform duration-200 ${
+                                isSeasonsListExpanded ? 'rotate-180' : ''
+                              }`}
+                            >
+                              <path
+                                d="M4.25 6.25L8 10l3.75-3.75"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </button>
+                        ) : null}
+                      </div>
+
+                      {isLoadingSeasons ? (
+                        <div
+                          aria-label={t.detailModal.seasons.loadingLabel}
+                          className="space-y-2.5"
+                        >
+                          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+                            <div className="velvet-shimmer h-10 rounded-xl" />
+                            <div className="velvet-shimmer h-10 rounded-xl" />
+                          </div>
+                          <div className="velvet-shimmer h-10 w-full rounded-xl" />
+                          <div className="velvet-shimmer h-10 w-full rounded-xl" />
+                        </div>
+                      ) : seasonPosition && displayedSeasonItem ? (
+                        <>
+                          {/* Quick Season + Episode Selectors */}
+                          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+                            <div className="min-w-0 space-y-1">
+                              <label
+                                htmlFor="detail-season-select"
+                                className="block truncate text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
+                              >
+                                {t.detailModal.seasons.seasonSelectLabel}
+                              </label>
+                              <div className="relative min-w-0">
+                                <select
+                                  id="detail-season-select"
+                                  value={displayedSeasonItem.seasonNumber}
+                                  onChange={(event) =>
+                                    handleSeasonSelect(
+                                      Number(event.target.value),
+                                    )
+                                  }
+                                  className="h-10 w-full min-w-0 appearance-none truncate rounded-xl border border-line-strong bg-surface pl-3 pr-8 font-mono text-xs font-semibold text-ink shadow-xs transition focus:border-accent-bright focus:outline-none dark:bg-canvas"
+                                >
+                                  {seasonPosition.seasonProgressList.map(
+                                    (season) => (
+                                      <option
+                                        key={season.seasonNumber}
+                                        value={season.seasonNumber}
+                                      >
+                                        {t.detailModal.seasons.shortPrefix}
+                                        {season.seasonNumber} —{' '}
+                                        {season.episodeCount}{' '}
+                                        {t.detailModal.seasons.episodesShort}
+                                      </option>
+                                    ),
+                                  )}
+                                </select>
+                                <svg
+                                  aria-hidden="true"
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-secondary"
+                                >
+                                  <path
+                                    d="M4.25 6.25L8 10l3.75-3.75"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
+
+                            <div className="min-w-0 space-y-1">
+                              <label
+                                htmlFor="detail-episode-in-season-select"
+                                className="block truncate text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
+                              >
+                                {t.detailModal.seasons.episodeSelectLabel}
+                              </label>
+                              <div className="relative min-w-0">
+                                <select
+                                  id="detail-episode-in-season-select"
+                                  value={displayedSeasonItem.watchedInSeason}
+                                  onChange={(event) =>
+                                    handleEpisodeInSeasonSelect(
+                                      Number(event.target.value),
+                                    )
+                                  }
+                                  className="h-10 w-full min-w-0 appearance-none truncate rounded-xl border border-line-strong bg-surface pl-3 pr-8 font-mono text-xs font-semibold tabular-nums text-ink shadow-xs transition focus:border-accent-bright focus:outline-none dark:bg-canvas"
+                                >
+                                  {Array.from(
+                                    {
+                                      length:
+                                        displayedSeasonItem.episodeCount + 1,
+                                    },
+                                    (_, epIndex) => (
+                                      <option key={epIndex} value={epIndex}>
+                                        {t.detailModal.seasons.episodeShort}.{' '}
+                                        {epIndex}
+                                      </option>
+                                    ),
+                                  )}
+                                </select>
+                                <svg
+                                  aria-hidden="true"
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-secondary"
+                                >
+                                  <path
+                                    d="M4.25 6.25L8 10l3.75-3.75"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Visual Seasons List */}
+                          {isSeasonsListExpanded ||
+                          seasonPosition.seasonProgressList.length <= 4 ? (
+                            <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
+                              {seasonPosition.seasonProgressList.map(
+                                (season) => {
+                                  const pct = Math.round(
+                                    (season.watchedInSeason /
+                                      season.episodeCount) *
+                                      100,
+                                  );
+                                  const showCustomName = !isGenericSeasonName(
+                                    season.name,
+                                    season.seasonNumber,
+                                  );
+                                  const canRewind =
+                                    season.isCompleted &&
+                                    season.seasonNumber ===
+                                      lastCompletedSeasonNumber &&
+                                    effectiveProgress <= season.endCumulative;
+
+                                  return (
+                                    <div
+                                      key={season.seasonNumber}
+                                      className={`flex min-w-0 items-center justify-between gap-2.5 rounded-xl border px-3 py-2 transition ${
+                                        season.isCompleted
+                                          ? 'border-status-completed/30 bg-status-completed-soft/25'
+                                          : season.isCurrent
+                                            ? 'border-accent/40 bg-accent-soft/40'
+                                            : 'border-line bg-surface/75'
+                                      }`}
+                                    >
+                                      <div className="min-w-0 flex-1 space-y-1.5">
+                                        <div className="flex min-w-0 items-center gap-1.5">
+                                          <span className="shrink-0 font-mono text-[11px] font-bold text-ink">
+                                            {t.detailModal.seasons.shortPrefix}
+                                            {season.seasonNumber}
+                                          </span>
+                                          {showCustomName ? (
+                                            <span className="truncate text-xs text-ink-secondary">
+                                              {season.name}
+                                            </span>
+                                          ) : null}
+                                          {season.airYear ? (
+                                            <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-muted">
+                                              {season.airYear}
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                                          <div
+                                            className={`h-full rounded-full transition-all duration-300 ${
+                                              season.isCompleted
+                                                ? 'bg-status-completed'
+                                                : 'bg-accent-bright'
+                                            }`}
+                                            style={{ width: `${pct}%` }}
+                                          />
+                                        </div>
+                                      </div>
+
+                                      <div className="flex shrink-0 items-center gap-2">
+                                        <span className="font-mono text-[11px] font-semibold tabular-nums text-ink-secondary">
+                                          {season.watchedInSeason} /{' '}
+                                          {season.episodeCount}
+                                        </span>
+
+                                        {!season.isCompleted ? (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleProgressValue(
+                                                toCumulativeProgress(
+                                                  season.seasonNumber,
+                                                  season.episodeCount,
+                                                  seasons,
+                                                  maxEpisodes,
+                                                ),
+                                              )
+                                            }
+                                            aria-label={`${t.detailModal.seasons.completeSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                            title={`${t.detailModal.seasons.completeSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface px-2.5 text-[11px] font-semibold leading-none text-ink shadow-xs transition hover:border-status-completed/60 hover:bg-status-completed-soft hover:text-status-completed active:scale-95"
+                                          >
+                                            <svg
+                                              aria-hidden="true"
+                                              viewBox="0 0 16 16"
+                                              fill="none"
+                                              className="h-3.5 w-3.5"
+                                            >
+                                              <path
+                                                d="M3.5 8.5l3 3 6-6.5"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                              />
+                                            </svg>
+                                          </button>
+                                        ) : canRewind ? (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleProgressValue(
+                                                season.startCumulative - 1,
+                                              )
+                                            }
+                                            aria-label={`${t.detailModal.seasons.rewindSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                            title={`${t.detailModal.seasons.rewindSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-status-completed/45 bg-status-completed-soft px-2.5 text-[11px] font-semibold leading-none text-status-completed transition hover:border-line-strong hover:bg-surface hover:text-ink active:scale-95"
+                                          >
+                                            <svg
+                                              aria-hidden="true"
+                                              viewBox="0 0 16 16"
+                                              fill="none"
+                                              className="h-3.5 w-3.5"
+                                            >
+                                              <path
+                                                d="M3.5 8.5l3 3 6-6.5"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                              />
+                                            </svg>
+                                          </button>
+                                        ) : (
+                                          <span
+                                            aria-label={`${t.detailModal.seasons.completedSeasonAriaPrefix} ${t.detailModal.seasons.shortPrefix}${season.seasonNumber}`}
+                                            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-status-completed/35 bg-status-completed-soft/75 px-2.5 text-[11px] font-semibold leading-none text-status-completed"
+                                          >
+                                            <svg
+                                              aria-hidden="true"
+                                              viewBox="0 0 16 16"
+                                              fill="none"
+                                              className="h-3.5 w-3.5"
+                                            >
+                                              <path
+                                                d="M3.5 8.5l3 3 6-6.5"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                              />
+                                            </svg>
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                },
+                              )}
+                            </div>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   {/* Interactive 1–10 Score Selector (Champagne Gold glow) */}
                   <div className="space-y-2">

@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import type { UnifiedMediaItem } from '@/types/media';
+import type {
+  TvSeasonDTO,
+  TvSeasonsResponse,
+  UnifiedMediaItem,
+} from '@/types/media';
 import type {
   AdapterCandidateItem,
   MediaProviderAdapter,
@@ -17,6 +21,18 @@ const tmdbSearchEnvelopeSchema = z.object({
 
 const tmdbTvDetailsSchema = z.object({
   number_of_episodes: z.number().nullable().optional(),
+});
+
+const tmdbTvSeasonItemSchema = z.object({
+  season_number: z.number().int(),
+  name: z.string().nullable().optional(),
+  episode_count: z.number().int().nullable().optional(),
+  air_date: z.string().nullable().optional(),
+});
+
+const tmdbTvSeasonsDetailsSchema = z.object({
+  number_of_episodes: z.number().nullable().optional(),
+  seasons: z.array(z.unknown()).optional(),
 });
 
 const tmdbMediaItemSchema = z.object({
@@ -278,6 +294,106 @@ export class TmdbAdapter implements MediaProviderAdapter {
       const reason = error instanceof Error ? error.name : 'UnknownError';
       console.error(
         `[TmdbAdapter.getTvTotalEpisodes] Failed to fetch TV details (${reason}) for externalId=${trimmedId}.`,
+      );
+      return null;
+    }
+  }
+
+  async getTvSeasons(
+    externalId: string,
+    signal?: AbortSignal,
+  ): Promise<TvSeasonsResponse | null> {
+    const trimmedId = externalId.trim();
+    if (!trimmedId) {
+      return null;
+    }
+
+    const url = new URL(
+      `${TMDB_API_BASE_URL}/tv/${encodeURIComponent(trimmedId)}`,
+    );
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    };
+
+    if (!applyTmdbAuth(url, headers)) {
+      console.error(
+        '[TmdbAdapter.getTvSeasons] TMDB credentials are not configured.',
+      );
+      return null;
+    }
+
+    try {
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers,
+        signal: buildSignal(signal),
+      });
+
+      if (!response.ok) {
+        console.error(
+          `[TmdbAdapter.getTvSeasons] TMDB request failed with HTTP ${response.status} for externalId=${trimmedId}.`,
+        );
+        return null;
+      }
+
+      const payload: unknown = await response.json();
+      const parsed = tmdbTvSeasonsDetailsSchema.safeParse(payload);
+      if (!parsed.success) {
+        console.error(
+          `[TmdbAdapter.getTvSeasons] TMDB returned an unexpected payload for externalId=${trimmedId}.`,
+        );
+        return null;
+      }
+
+      const seasonsByNumber = new Map<number, TvSeasonDTO>();
+
+      for (const rawSeason of parsed.data.seasons ?? []) {
+        const parsedSeason = tmdbTvSeasonItemSchema.safeParse(rawSeason);
+        if (!parsedSeason.success) {
+          continue;
+        }
+
+        const { season_number, name, episode_count, air_date } =
+          parsedSeason.data;
+
+        if (
+          season_number <= 0 ||
+          typeof episode_count !== 'number' ||
+          episode_count <= 0
+        ) {
+          continue;
+        }
+
+        const normalizedName = name?.trim() || `Season ${season_number}`;
+        seasonsByNumber.set(season_number, {
+          seasonNumber: season_number,
+          name: normalizedName,
+          episodeCount: episode_count,
+          airYear: extractReleaseYear(air_date),
+        });
+      }
+
+      const seasons = Array.from(seasonsByNumber.values()).sort(
+        (a, b) => a.seasonNumber - b.seasonNumber,
+      );
+
+      const rawTotal = parsed.data.number_of_episodes;
+      const totalEpisodes =
+        typeof rawTotal === 'number' &&
+        Number.isInteger(rawTotal) &&
+        rawTotal > 0
+          ? rawTotal
+          : null;
+
+      return {
+        externalId: trimmedId,
+        totalEpisodes,
+        seasons,
+      };
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : 'UnknownError';
+      console.error(
+        `[TmdbAdapter.getTvSeasons] Failed to fetch TV seasons (${reason}) for externalId=${trimmedId}.`,
       );
       return null;
     }

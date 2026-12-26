@@ -16,6 +16,19 @@ export interface UnifiedMediaItem {
   overview: string | null;
 }
 
+export interface TvSeasonDTO {
+  seasonNumber: number;
+  name: string;
+  episodeCount: number;
+  airYear: number | null;
+}
+
+export interface TvSeasonsResponse {
+  externalId: string;
+  totalEpisodes: number | null;
+  seasons: TvSeasonDTO[];
+}
+
 export interface UserEntryMediaDTO {
   id: string;
   externalId: string;

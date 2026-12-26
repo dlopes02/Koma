@@ -464,6 +464,24 @@ export interface Dictionary {
     cancel: string;
     save: string;
     close: string;
+    seasons: {
+      sectionTitle: string;
+      seasonSingular: string;
+      seasonPlural: string;
+      episodesShort: string;
+      episodesLong: string;
+      shortPrefix: string;
+      episodeShort: string;
+      completedBadge: string;
+      seasonSelectLabel: string;
+      episodeSelectLabel: string;
+      expandList: string;
+      collapseList: string;
+      completeSeasonAriaPrefix: string;
+      rewindSeasonAriaPrefix: string;
+      completedSeasonAriaPrefix: string;
+      loadingLabel: string;
+    };
   };
   profileModal: {
     title: string;

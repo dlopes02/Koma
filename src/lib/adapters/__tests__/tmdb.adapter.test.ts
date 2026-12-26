@@ -289,4 +289,102 @@ describe('TmdbAdapter', () => {
       expect(errorSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('getTvSeasons', () => {
+    it('filters out Season 0 specials and empty seasons, sorts ascending, and extracts airYear', async () => {
+      process.env.TMDB_READ_ACCESS_TOKEN = 'test-bearer-token';
+      fetchMock.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 5920,
+            number_of_episodes: 151,
+            seasons: [
+              {
+                season_number: 2,
+                name: 'Season 2',
+                episode_count: 23,
+                air_date: '2009-09-24',
+              },
+              {
+                season_number: 0,
+                name: 'Specials',
+                episode_count: 6,
+                air_date: '2008-09-01',
+              },
+              {
+                season_number: 3,
+                name: 'Upcoming',
+                episode_count: 0,
+                air_date: null,
+              },
+              {
+                season_number: 1,
+                name: '  Season 1  ',
+                episode_count: 23,
+                air_date: '2008-09-23',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+      const adapter = new TmdbAdapter();
+      const result = await adapter.getTvSeasons('5920');
+
+      expect(result).toEqual({
+        externalId: '5920',
+        totalEpisodes: 151,
+        seasons: [
+          {
+            seasonNumber: 1,
+            name: 'Season 1',
+            episodeCount: 23,
+            airYear: 2008,
+          },
+          {
+            seasonNumber: 2,
+            name: 'Season 2',
+            episodeCount: 23,
+            airYear: 2009,
+          },
+        ],
+      });
+
+      const [requestUrl, requestInit] = fetchMock.mock.calls[0] ?? [];
+      expect(String(requestUrl)).toBe('https://api.themoviedb.org/3/tv/5920');
+      expect(requestInit?.headers).toEqual({
+        Accept: 'application/json',
+        Authorization: 'Bearer test-bearer-token',
+      });
+    });
+
+    it('returns null on HTTP failure without leaking credentials', async () => {
+      process.env.TMDB_API_KEY = 'super-secret-tv-key';
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      fetchMock.mockResolvedValueOnce(
+        new Response('Server Error', { status: 500 }),
+      );
+
+      const adapter = new TmdbAdapter();
+      const result = await adapter.getTvSeasons('5920');
+
+      expect(result).toBeNull();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy.mock.calls[0]?.join(' ')).not.toContain(
+        'super-secret-tv-key',
+      );
+    });
+
+    it('returns null without network calls when credentials are missing', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const adapter = new TmdbAdapter();
+      const result = await adapter.getTvSeasons('5920');
+
+      expect(result).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
