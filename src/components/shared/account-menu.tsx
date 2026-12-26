@@ -18,7 +18,7 @@ interface AccountMenuProps {
   user: AccountMenuUser;
   currentRoute?: 'home' | 'library' | 'profile';
   onOpenSettings?: () => void;
-  onSignOut?: () => Promise<void> | void;
+  onSignOut?: () => Promise<boolean | void> | boolean | void;
 }
 
 export function AccountMenu({
@@ -51,7 +51,7 @@ export function AccountMenu({
       return;
     }
 
-    const handlePointerDown = (event: MouseEvent) => {
+    const handlePointerDown = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
@@ -68,10 +68,10 @@ export function AccountMenu({
       }
     };
 
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
@@ -103,7 +103,10 @@ export function AccountMenu({
     setIsSigningOut(true);
     try {
       if (onSignOut) {
-        await onSignOut();
+        const result = await onSignOut();
+        if (result !== false) {
+          setIsOpen(false);
+        }
       } else {
         await authClient.signOut();
         setIsOpen(false);
@@ -111,6 +114,8 @@ export function AccountMenu({
         router.refresh();
       }
     } catch {
+      // Leave menu open so the user can retry if sign out failed
+    } finally {
       setIsSigningOut(false);
     }
   }

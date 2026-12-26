@@ -1307,13 +1307,15 @@ export function LibraryWorkspace({
     ],
   );
 
-  async function handleSignOut() {
+  async function handleSignOut(): Promise<boolean> {
     try {
       await authClient.signOut();
       router.push('/login');
       router.refresh();
+      return true;
     } catch {
       showErrorToast(t.library.messages.signOutFailed);
+      return false;
     }
   }
 

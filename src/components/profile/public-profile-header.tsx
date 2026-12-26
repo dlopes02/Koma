@@ -76,12 +76,28 @@ export function PublicProfileHeader({
               aria-label="Koma"
               className="group inline-flex h-9 shrink-0 items-center"
             >
-              <span className="inline-flex sm:hidden">
-                <KomaLogo variant="full" size="sm" />
-              </span>
-              <span className="hidden sm:inline-flex">
-                <KomaLogo variant="full" size="md" />
-              </span>
+              {viewerUser ? (
+                <>
+                  <span className="inline-flex sm:hidden">
+                    <KomaLogo variant="full" size="sm" />
+                  </span>
+                  <span className="hidden sm:inline-flex">
+                    <KomaLogo variant="full" size="md" />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex min-[400px]:hidden">
+                    <KomaLogo variant="mark" size="sm" />
+                  </span>
+                  <span className="hidden min-[400px]:inline-flex sm:hidden">
+                    <KomaLogo variant="full" size="sm" />
+                  </span>
+                  <span className="hidden sm:inline-flex">
+                    <KomaLogo variant="full" size="md" />
+                  </span>
+                </>
+              )}
             </Link>
             <span className="hidden h-6 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary md:inline-flex">
               {t.publicProfile.badge}
@@ -96,16 +112,11 @@ export function PublicProfileHeader({
                 <>
                   <Link
                     href="/library"
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-4"
+                    className="hidden h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:inline-flex"
                   >
-                    <span className="sm:hidden">
-                      {t.library.mobileNav.library}
-                    </span>
-                    <span className="hidden sm:inline">
-                      {isOwnProfile
-                        ? t.publicProfile.editOwnLibrary
-                        : t.publicProfile.myLibrary}
-                    </span>
+                    {isOwnProfile
+                      ? t.publicProfile.editOwnLibrary
+                      : t.publicProfile.myLibrary}
                   </Link>
                   <AccountMenu user={viewerUser} currentRoute="profile" />
                 </>

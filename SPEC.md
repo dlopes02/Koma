@@ -7,8 +7,8 @@
 ## 2. Core Stack
 
 - **Framework:** Next.js 16 (App Router, `cacheComponents: true`, `partialPrefetching: true`) + React 19 + TypeScript (`strict: true`)
-- **Styling & Design System:** Tailwind CSS 4 (**Velvet Cinema** semantic dual theme: Dark `#080705` / `#40434E` / crimson `#912F40` / `#702632` / `#FFFFFA` / gold `#EAB34B` & Light `#F6F4EE` / `#FFFFFA` with the same accents, custom `KomaLogo` SVG + wordmark, `Bricolage Grotesque` + `Geist` + `Geist Mono`)
-- **Showcase Media Cache:** Server-side `getShowcaseMedia()` (`'use cache'` + `cacheLife('days')`) fetching official TMDB & AniList posters/backdrops with Zod validation, strict host allowlist (`image.tmdb.org` / `s4.anilist.co`), and automatic *Velvet Cinema* SVG/gradient fallback
+- **Styling & Design System:** Tailwind CSS 4 (dual semantic theme: Dark **Velvet Cinema** `#080705` / `#40434E` / crimson `#912F40` / `#702632` / `#FFFFFA` / gold `#EAB34B` & Light **Gallery White** `#EEF1F6` / `#FFFFFF` with `#0F1117` ink, crisp outlines, and `#9E2B40` / `#B46E09` accents), `framer-motion` animations & primitives, custom `KomaLogo` SVG + wordmark, global `<AccountMenu />`, `Bricolage Grotesque` + `Geist` + `Geist Mono`
+- **Showcase & Trending Media Cache:** Server-side `getShowcaseMedia()` (`'use cache'` + `cacheLife('days')`) and `getHeroShowcasePool()` (`'use cache'` + `cacheLife('hours')`, also backing `getSpotlightRecommendations()`) fetching official TMDB & AniList posters/backdrops with Zod validation, strict host allowlist (`image.tmdb.org` / `s4.anilist.co`), rotating 5-item Hero batches, rotating 6-item empty-state Spotlight `⌘K` recommendations, and automatic *Velvet Cinema* SVG/gradient fallback
 - **Internationalization:** Instant client-side `PT | EN` typed dictionary system (`PreferencesProvider` + `useI18n`, hydration-safe via `useSyncExternalStore`)
 - **Virtualization:** `@tanstack/react-virtual` (`useWindowVirtualizer`, synchronous `useIsomorphicLayoutEffect` initial measurement, adaptive `gallery` 2–6 columns & `compact` 1–4 columns from `360px` to `1920px`)
 - **Database:** PostgreSQL (Neon or Supabase compatible, pooled connections)
@@ -22,7 +22,7 @@
 1. **Backend-Only External API Aggregation (Adapter Pattern & Cached Showcase):**
    - The frontend never calls external media APIs directly.
    - Server routes query **TMDB (REST)** and **AniList (GraphQL)** in parallel through typed adapters that normalize responses into a single `UnifiedMediaItem` contract with cross-provider deduplication.
-   - Official showcase artwork for the landing Hero Stage, unified catalog preview, ranked highlights, and split-screen auth panel is resolved server-side via `getShowcaseMedia()` (`src/lib/showcase/showcase-media.ts`) using Next.js 16 `'use cache'` with `cacheLife('days')`, strict URL allowlisting, and graceful fallback to *Velvet Cinema* artwork.
+   - Official showcase artwork for the unified catalog preview, ranked highlights, and split-screen auth panel is resolved server-side via `getShowcaseMedia()` (`src/lib/showcase/showcase-media.ts`) using Next.js 16 `'use cache'` with `cacheLife('days')`. In parallel, `getHeroShowcasePool()` (`'use cache'` + `cacheLife('hours')`) aggregates trending movies, TV series, and anime from TMDB and AniList to power both the rotating 5-trend Hero Stage (rotating batches on reload, every 5 minutes, or on manual `↻` trigger) and the rotating 6-item empty-state Spotlight `⌘K` recommendations (`getSpotlightRecommendations()`), with strict URL allowlisting and graceful fallback to *Velvet Cinema* artwork.
 2. **Normalized Database Cache (`media_items`):**
    - `media_items` only persists titles that users actually add to their library, avoiding unbounded catalog ingestion while keeping user entries fast and relational.
    - Composite uniqueness on `(source, external_id, type)` prevents numeric ID collisions between TMDB movies and TV shows.
@@ -31,12 +31,12 @@
    - Strict column projection (`id`, `name`, `username`, `avatarUrl`, `bio`, `createdAt`) guarantees `email`, `emailVerified`, passwords, tokens, and session metadata are never exposed publicly.
    - Profile statistics (`totalEntries`, `totalEpisodesWatched`, `averageScore`, `ratedCount`, `scoreSum`, counts by status/type, and 1–10 score distribution) plus Top 4 Highlights (`score >= 8`, ordered by `score DESC, updated_at DESC, id DESC`) are queried directly in PostgreSQL in parallel and rendered on `/u/[username]`.
 4. **Responsive UX (360px–1920px), Server-Side Filtering & Sequential Optimistic Mutations:**
-   - `/library` loads initial entries and SQL status/format/score totals in parallel on the server, pairs a desktop slim rail with a mobile bottom navigation bar and compact mobile summary/share strip, supports `⌘K`/`Ctrl+K` (global catalog search) and `/` (local library filter) keyboard shortcuts, fetches filtered/sorted pages via `GET /api/entries` with `AbortController`, and updates SQL badges + live `averageScore` optimistically via `trackedStatusRef`, `trackedProgressRef`, and `trackedScoreRef` with rollback on error.
+   - `/library` loads initial entries, SQL status/format/score totals, and cached Spotlight recommendations (`getSpotlightRecommendations()`) in parallel on the server, pairs a desktop slim rail with a mobile bottom navigation bar and compact mobile summary/share strip, uses the unified global `<AccountMenu />` across `/`, `/library`, and `/u/[username]` (with `pointerdown` outside-click handling and quick access to Library, Public Profile, Copy Link, Account Settings, and Sign Out), supports `⌘K`/`Ctrl+K` (Spotlight global search with rotating trending recommendations when empty) and `/` (local library filter) keyboard shortcuts, fetches filtered/sorted pages via `GET /api/entries` with `AbortController`, and updates SQL badges + live `averageScore` optimistically via `trackedStatusRef`, `trackedProgressRef`, and `trackedScoreRef` with rollback on error.
    - Optimistic UI updates serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
    - Widescreen window-virtualized media grids (`VirtualizedMediaGrid`) measure container width synchronously via `useIsomorphicLayoutEffect` + `ResizeObserver` to avoid initial column shifts, supporting `gallery` (2:3 vertical posters) and `compact` modes paired with deterministic cursor pagination.
    - Audited across `360px`–`1920px` in PT and EN: overflow-safe headers and poster overlays, touch-native modal close controls (`×` on mobile, `ESC` on desktop), and zero unintended horizontal scroll.
 5. **Dual Theme & Bilingual Preferences (Zero FOUC, Hydration-Safe):**
-   - Semantic CSS custom properties in `src/app/globals.css` power **Velvet Cinema** Dark and Light modes, initialized before first paint via an inline `<head>` script and managed alongside `pt` / `en` dictionaries in `PreferencesProvider`.
+   - Semantic CSS custom properties in `src/app/globals.css` power Dark **Velvet Cinema** (`#080705`) and Light **Gallery White** (`#EEF1F6` / `#FFFFFF`) modes with `framer-motion` transitions, initialized before first paint via an inline `<head>` script and managed alongside `pt` / `en` dictionaries in `PreferencesProvider`.
 
 ## 4. Directory Structure
 
@@ -61,12 +61,12 @@
     │   └── u/[username]/     # Panoramic shareable public profile, custom not-found & dynamic opengraph-image
     ├── components/
     │   ├── auth/             # AuthVisualPanel, GoogleAuthButton, PasswordInput, TurnstileWidget & split-screen forms
-    │   ├── home/             # Widescreen Velvet Cinema LandingView (cached backdrops/posters) & Suspense-streamed session CTAs
+    │   ├── home/             # Widescreen Velvet Cinema LandingView (rotating 5-trend Hero Stage via getHeroShowcasePool, cached showcase) & Suspense-streamed session CTAs
     │   ├── legal/            # Bilingual LegalDocumentView for Privacy Policy and Terms of Use
-    │   ├── library/          # MediaSearchBar, EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace
+    │   ├── library/          # MediaSearchBar (Spotlight ⌘K + rotating recommendations), EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace
     │   ├── profile/          # PublicProfileHeader, ProfileHighlightsStrip (Top 4), ProfileStatsPanel & PublicLibrarySection
-    │   ├── providers/        # PreferencesProvider (Velvet Cinema Dark/Light & PT/EN locale hooks)
-    │   └── shared/           # KomaLogo (SVG + wordmark), VirtualizedMediaGrid (up to 6 cols) & ThemeLocaleControls
+    │   ├── providers/        # PreferencesProvider (Velvet Cinema Dark / Gallery White Light & PT/EN locale hooks)
+    │   └── shared/           # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid (up to 6 cols) & ThemeLocaleControls
     ├── db/
     │   ├── index.ts          # Pooled postgres.js client (HMR-safe singleton) & Drizzle db
     │   ├── schema.ts         # PostgreSQL enums, tables, indexes, constraints & relations
@@ -77,7 +77,7 @@
     │   ├── entries/          # Domain CRUD service, cursor pagination, export & anti-IDOR guards
     │   ├── i18n/             # Strictly typed PT & EN dictionaries + key-parity unit tests
     │   ├── security/         # Sliding-window rate limiter & Cloudflare Turnstile verification
-    │   ├── showcase/         # Cached getShowcaseMedia() service (TMDB + AniList, 'use cache')
+    │   ├── showcase/         # Cached getShowcaseMedia(), getHeroShowcasePool() & getSpotlightRecommendations() (TMDB + AniList, 'use cache')
     │   ├── users/            # Public profile service & PostgreSQL aggregation queries
     │   ├── auth.ts           # Better Auth server config (email/password + Google OAuth) & getSessionFromHeaders helper
     │   ├── auth-client.ts    # Better Auth React client with inferred username field
@@ -168,3 +168,4 @@
 | **Milestone 7 (v2.1)** | `main` (Velvet Cinema, Showcase & OAuth) | Velvet Cinema Dark/Light identity & `KomaLogo`, `icon.tsx` (64×64) + `apple-icon.tsx` (180×180), cached official TMDB/AniList showcase posters (`getShowcaseMedia()`), optional Google OAuth with auto-generated `username` & trusted account linking | Completed |
 | **Milestone 8 (Audit)** | `fix/responsive-layout-audit` | Full responsive overflow & layout audit (`360px`–`1920px`), search dropdown overflow fixes, native clear icon cleanup | Completed |
 | **Milestone 9 (Polish)** | `fix/final-ui-polish` | 360px header breathing room (PT/EN), poster overlay truncation guards, touch-native modal close controls (`×` / `ESC`), mobile `/library` summary & share strip, synchronous `VirtualizedMediaGrid` measurement, repository hygiene | Completed |
+| **Milestone 10 (v2.2)** | `main` (Motion, Gallery White & Trending Pools) | `framer-motion` animations & Spotlight `⌘K` redesign, **Gallery White** (`#EEF1F6`/`#FFFFFF`) light theme overhaul, global `<AccountMenu />` with touch-safe `pointerdown`, rotating 5-trend Hero Stage (`getHeroShowcasePool()`), rotating Spotlight recommendations (`getSpotlightRecommendations()`), and final `360px` header/hero polish | Completed |

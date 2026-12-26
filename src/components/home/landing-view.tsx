@@ -54,10 +54,9 @@ export function LandingHeaderNav({ user }: LandingHeaderNavProps) {
       <nav className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold sm:gap-2 sm:text-xs">
         <Link
           href="/library"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
+          className="hidden h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-3.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:inline-flex"
         >
-          <span className="sm:hidden">{t.library.mobileNav.library}</span>
-          <span className="hidden sm:inline">{t.landing.navOpenLibrary}</span>
+          {t.landing.navOpenLibrary}
         </Link>
         <AccountMenu user={user} currentRoute="home" />
       </nav>
@@ -1092,7 +1091,10 @@ export function LandingView({
               aria-label="Koma"
               className="group inline-flex h-9 shrink-0 items-center"
             >
-              <span className="inline-flex sm:hidden">
+              <span className="inline-flex min-[400px]:hidden">
+                <KomaLogo variant="mark" size="sm" />
+              </span>
+              <span className="hidden min-[400px]:inline-flex sm:hidden">
                 <KomaLogo variant="full" size="sm" />
               </span>
               <span className="hidden sm:inline-flex">
@@ -1353,7 +1355,7 @@ export function LandingView({
 
                   {/* Slide Selectors with Animated Autoplay Progress Bar */}
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 dark:border-white/10">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       {slides.map((slide, idx) => {
                         const isActive = idx === safeSlideIndex;
                         return (
@@ -1365,8 +1367,8 @@ export function LandingView({
                             onClick={() => setActiveSlideIndex(idx)}
                             className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
                               isActive
-                                ? 'w-12 bg-subtle dark:bg-white/20'
-                                : 'w-3 bg-subtle hover:bg-line-strong dark:bg-white/20 dark:hover:bg-white/40'
+                                ? 'w-8 bg-subtle sm:w-12 dark:bg-white/20'
+                                : 'w-2 bg-subtle hover:bg-line-strong sm:w-3 dark:bg-white/20 dark:hover:bg-white/40'
                             }`}
                           >
                             {isActive ? (
@@ -1397,7 +1399,7 @@ export function LandingView({
                           onClick={advanceHeroBatch}
                           aria-label={t.landing.heroShowcase.refreshBatchAria}
                           title={t.landing.heroShowcase.refreshBatchAria}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 sm:h-9 sm:w-9 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
                         >
                           <svg
                             aria-hidden="true"
@@ -1419,7 +1421,7 @@ export function LandingView({
                         type="button"
                         onClick={handlePrevSlide}
                         aria-label={t.landing.heroShowcase.previousSlideAria}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 sm:h-9 sm:w-9 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
                       >
                         <svg
                           aria-hidden="true"
@@ -1440,7 +1442,7 @@ export function LandingView({
                         type="button"
                         onClick={handleNextSlide}
                         aria-label={t.landing.heroShowcase.nextSlideAria}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-ink shadow-xs transition hover:border-accent-bright hover:bg-elevated active:scale-95 sm:h-9 sm:w-9 dark:border-white/15 dark:bg-[#181920]/90 dark:text-[#FFFFFA] dark:hover:border-[#DF5B72]/70 dark:hover:bg-[#232530]"
                       >
                         <svg
                           aria-hidden="true"
