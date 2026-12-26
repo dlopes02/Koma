@@ -147,8 +147,8 @@ export function PublicProfileHeader({
                   sizes="100vw"
                   className="scale-125 object-cover opacity-30 blur-3xl dark:opacity-35"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#F6F4EE] via-[#F6F4EE]/75 to-[#F6F4EE]/35 dark:from-[#080705] dark:via-[#080705]/70 dark:to-[#080705]/30" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,transparent_25%,#F6F4EE_95%)] dark:bg-[radial-gradient(ellipse_at_top_right,transparent_25%,#080705_95%)]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/75 to-canvas/35 dark:from-[#080705] dark:via-[#080705]/70 dark:to-[#080705]/30" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,transparent_25%,var(--bg-canvas)_95%)] dark:bg-[radial-gradient(ellipse_at_top_right,transparent_25%,#080705_95%)]" />
               </div>
             ) : (
               <div

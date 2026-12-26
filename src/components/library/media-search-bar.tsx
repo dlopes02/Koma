@@ -281,7 +281,7 @@ export function MediaSearchBar({
                 setOpen(false);
               }
             }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-md sm:items-start sm:px-4 sm:pt-[8vh]"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-md sm:items-start sm:px-4 sm:pt-[8vh] dark:bg-black/75"
           >
             <motion.div
               key="spotlight-panel"

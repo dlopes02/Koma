@@ -202,7 +202,7 @@ function EntryDetailModalContent({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-md sm:items-center sm:p-4 dark:bg-black/75"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();

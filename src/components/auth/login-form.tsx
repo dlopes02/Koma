@@ -201,7 +201,7 @@ export function LoginForm({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder={t.auth.login.emailPlaceholder}
-                  className="h-11 w-full rounded-xl border border-line-strong bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none dark:bg-canvas/75"
                 />
               </div>
 

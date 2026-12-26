@@ -1418,7 +1418,7 @@ export function LibraryWorkspace({
 
       <div className="mx-auto flex w-full min-w-0 max-w-[1920px] flex-1">
         {/* Desktop Refined Editorial Sidebar (256px) */}
-        <aside className="hidden w-[256px] shrink-0 border-r border-line lg:block">
+        <aside className="hidden w-[256px] shrink-0 border-r border-line bg-surface/95 lg:block dark:bg-canvas">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto px-4 py-5">
             <div className="space-y-6">
               {/* Clean User Card with Iconic Actions */}
@@ -2214,7 +2214,7 @@ export function LibraryWorkspace({
                 setIsMobileFilterSheetOpen(false);
               }
             }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md lg:hidden"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-md lg:hidden dark:bg-black/75"
           >
             <motion.div
               key="mobile-filter-sheet"

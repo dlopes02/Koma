@@ -189,7 +189,7 @@ export function RegisterForm({
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder={t.auth.register.namePlaceholder}
-                  className="h-11 w-full rounded-xl border border-line-strong bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none dark:bg-canvas/75"
                 />
               </div>
 
@@ -211,7 +211,7 @@ export function RegisterForm({
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder={t.auth.register.usernamePlaceholder}
-                  className="h-11 w-full rounded-xl border border-line-strong bg-canvas/75 px-3.5 font-mono text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 font-mono text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none dark:bg-canvas/75"
                 />
                 <p className="break-words text-[11px] text-ink-muted">
                   {t.auth.register.usernameHintPrefix}{' '}
@@ -238,7 +238,7 @@ export function RegisterForm({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder={t.auth.register.emailPlaceholder}
-                  className="h-11 w-full rounded-xl border border-line-strong bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none dark:bg-canvas/75"
                 />
               </div>
 

@@ -155,7 +155,7 @@ export function EntryCard({
           className={`relative aspect-[2/3] w-full overflow-hidden rounded-2xl border bg-surface transition-all duration-300 group-hover:-translate-y-1 ${
             justCompleted
               ? 'border-[#EAB34B] ring-2 ring-[#EAB34B]/70 shadow-[0_0_28px_-4px_rgba(234,179,75,0.55)]'
-              : 'border-line/80 shadow-xs group-hover:border-accent-bright/50 group-hover:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.65)]'
+              : 'border-line shadow-sm group-hover:border-accent-bright/55 group-hover:shadow-xl dark:border-line/80 dark:shadow-xs dark:group-hover:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.65)]'
           }`}
         >
           {/* Specular top edge highlight on hover */}
