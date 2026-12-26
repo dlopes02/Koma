@@ -10,29 +10,12 @@ import {
   type ReactNode,
 } from 'react';
 import { dictionaries, getIntlLocale } from '@/lib/i18n/dictionaries';
-import type { Dictionary, Locale, ThemeMode } from '@/lib/i18n/types';
+import type { Dictionary, Locale } from '@/lib/i18n/types';
 
-export const THEME_STORAGE_KEY = 'koma-theme';
 export const LOCALE_STORAGE_KEY = 'koma-locale';
 const PREFERENCES_EVENT = 'koma:preferences-change';
 
-const DEFAULT_THEME: ThemeMode = 'dark';
 const DEFAULT_LOCALE: Locale = 'pt';
-
-function readStoredTheme(): ThemeMode {
-  if (typeof window === 'undefined') {
-    return DEFAULT_THEME;
-  }
-  try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (raw === 'light' || raw === 'dark') {
-      return raw;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return DEFAULT_THEME;
-}
 
 function readStoredLocale(): Locale {
   if (typeof window === 'undefined') {
@@ -56,9 +39,7 @@ function subscribePreferences(onStoreChange: () => void): () => void {
 
   const handleStorage = (event: StorageEvent) => {
     if (
-      event.key === null ||
-      event.key === THEME_STORAGE_KEY ||
-      event.key === LOCALE_STORAGE_KEY
+      event.key === null || event.key === LOCALE_STORAGE_KEY
     ) {
       onStoreChange();
     }
@@ -73,19 +54,6 @@ function subscribePreferences(onStoreChange: () => void): () => void {
   };
 }
 
-function applyThemeToDocument(theme: ThemeMode) {
-  if (typeof document === 'undefined') {
-    return;
-  }
-  const root = document.documentElement;
-  root.dataset.theme = theme;
-  if (theme === 'dark') {
-    root.classList.add('dark');
-  } else {
-    root.classList.remove('dark');
-  }
-}
-
 function applyLocaleToDocument(locale: Locale) {
   if (typeof document === 'undefined') {
     return;
@@ -94,9 +62,6 @@ function applyLocaleToDocument(locale: Locale) {
 }
 
 interface PreferencesContextValue {
-  theme: ThemeMode;
-  setTheme: (next: ThemeMode) => void;
-  toggleTheme: () => void;
   locale: Locale;
   setLocale: (next: Locale) => void;
   toggleLocale: () => void;
@@ -111,14 +76,6 @@ const PreferencesContext = createContext<PreferencesContextValue | null>(null);
  * that hydrates after the stored preference was applied must still render the
  * server default on its first pass, or React reports a hydration mismatch.
  */
-function useStoredTheme(): ThemeMode {
-  return useSyncExternalStore<ThemeMode>(
-    subscribePreferences,
-    readStoredTheme,
-    () => DEFAULT_THEME,
-  );
-}
-
 function useStoredLocale(): Locale {
   return useSyncExternalStore<Locale>(
     subscribePreferences,
@@ -128,31 +85,11 @@ function useStoredLocale(): Locale {
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const theme = useStoredTheme();
   const locale = useStoredLocale();
-
-  useEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
 
   useEffect(() => {
     applyLocaleToDocument(locale);
   }, [locale]);
-
-  const setTheme = useCallback((next: ThemeMode) => {
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write failures
-    }
-    window.dispatchEvent(new Event(PREFERENCES_EVENT));
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    const current = readStoredTheme();
-    setTheme(current === 'dark' ? 'light' : 'dark');
-  }, [setTheme]);
 
   const setLocale = useCallback((next: Locale) => {
     applyLocaleToDocument(next);
@@ -171,16 +108,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
-      theme,
-      setTheme,
-      toggleTheme,
       locale,
       setLocale,
       toggleLocale,
       t: dictionaries[locale],
       intlLocale: getIntlLocale(locale),
     }),
-    [locale, setLocale, setTheme, theme, toggleLocale, toggleTheme],
+    [locale, setLocale, toggleLocale],
   );
 
   return (
@@ -194,9 +128,6 @@ export function usePreferences(): PreferencesContextValue {
   const context = useContext(PreferencesContext);
   if (!context) {
     return {
-      theme: DEFAULT_THEME,
-      setTheme: () => {},
-      toggleTheme: () => {},
       locale: DEFAULT_LOCALE,
       setLocale: () => {},
       toggleLocale: () => {},
@@ -205,12 +136,6 @@ export function usePreferences(): PreferencesContextValue {
     };
   }
   return context;
-}
-
-export function useTheme() {
-  const { setTheme, toggleTheme } = usePreferences();
-  const theme = useStoredTheme();
-  return { theme, setTheme, toggleTheme };
 }
 
 export function useI18n() {

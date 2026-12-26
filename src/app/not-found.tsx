@@ -7,7 +7,7 @@ import {
   CinemaReveal,
   EmptyStateArt,
 } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 
 export default function GlobalNotFound() {
   const { t } = useI18n();
@@ -36,7 +36,7 @@ export default function GlobalNotFound() {
             </span>
           </Link>
 
-          <ThemeLocaleControls compact />
+          <LocaleControls />
         </div>
       </header>
 

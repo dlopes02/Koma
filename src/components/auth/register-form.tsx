@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { CinemaReveal } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
 import { AuthVisualPanel } from './auth-visual-panel';
@@ -137,7 +137,7 @@ export function RegisterForm({
             </span>
             <span className="truncate">{t.auth.backHome}</span>
           </Link>
-          <ThemeLocaleControls compact />
+          <LocaleControls />
         </div>
 
         <CinemaReveal

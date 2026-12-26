@@ -1,5 +1,4 @@
 export type Locale = 'pt' | 'en';
-export type ThemeMode = 'dark' | 'light';
 
 export interface ShowcaseCardCopy {
   title: string;
@@ -55,7 +54,6 @@ export interface LandingPillarCopy {
   tag: string;
   title: string;
   description: string;
-  footnote: string;
 }
 
 export interface LegalSectionCopy {
@@ -65,10 +63,6 @@ export interface LegalSectionCopy {
 
 export interface Dictionary {
   common: {
-    switchToLight: string;
-    switchToDark: string;
-    lightModeShort: string;
-    darkModeShort: string;
     languageSwitchLabel: string;
     closeNotification: string;
     escapeKey: string;

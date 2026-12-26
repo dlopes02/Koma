@@ -11,7 +11,7 @@ import {
 } from '@/components/shared/account-menu';
 import { KomaLogo } from '@/components/shared/koma-logo';
 import { CinemaReveal } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 import type { PublicUserProfileDTO } from '@/types/media';
 
 interface PublicProfileHeaderProps {
@@ -105,7 +105,7 @@ export function PublicProfileHeader({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeLocaleControls compact />
+            <LocaleControls />
 
             <nav className="flex shrink-0 items-center gap-1 text-[11px] font-semibold sm:gap-2 sm:text-xs">
               {viewerUser ? (

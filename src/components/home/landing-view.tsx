@@ -29,7 +29,7 @@ import {
   CinemaStaggerItem,
   SlidingTabPill,
 } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 import type {
   HeroShowcaseItem,
   ShowcaseMediaId,
@@ -1119,7 +1119,7 @@ export function LandingView({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
-            <ThemeLocaleControls compact />
+            <LocaleControls />
             {headerNavSlot}
           </div>
         </div>
@@ -1226,7 +1226,7 @@ export function LandingView({
                 </CinemaStaggerItem>
 
                 <CinemaStaggerItem y={18} className="space-y-3.5">
-                  <p className="hero-text-halo font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-bright dark:text-[#DF5B72]">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-bright dark:text-[#DF5B72]">
                     {t.landing.eyebrow}
                   </p>
                   <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl xl:text-[64px] xl:leading-[1.01] dark:text-[#FFFFFA]">
@@ -1236,7 +1236,7 @@ export function LandingView({
                     </span>
                     {t.landing.titleAfter}
                   </h1>
-                  <p className="hero-text-halo max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base dark:text-[#B4B6C2]">
+                  <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base dark:text-[#B4B6C2]">
                     {t.landing.subtitle}
                   </p>
                 </CinemaStaggerItem>
@@ -1864,10 +1864,6 @@ export function LandingView({
                         {pillar.description}
                       </p>
                     </div>
-
-                    <p className="mt-5 border-t border-line pt-3 font-mono text-[11px] text-ink-muted">
-                      {pillar.footnote}
-                    </p>
                   </article>
                 </CinemaStaggerItem>
               ))}

@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('koma-theme');var t=(s==='light'||s==='dark')?s:'dark';var d=document.documentElement;d.dataset.theme=t;if(t==='dark'){d.classList.add('dark');}else{d.classList.remove('dark');}var l=localStorage.getItem('koma-locale');if(l==='en'||l==='pt'){d.lang=l;}}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.classList.add('dark');}})();`;
+const LOCALE_INIT_SCRIPT = `(function(){try{var l=localStorage.getItem('koma-locale');if(l==='en'||l==='pt'){document.documentElement.lang=l;}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: THEME_INIT_SCRIPT,
+            __html: LOCALE_INIT_SCRIPT,
           }}
         />
       </head>

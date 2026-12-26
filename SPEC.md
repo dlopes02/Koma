@@ -7,7 +7,7 @@
 ## 2. Core Stack
 
 - **Framework:** Next.js 16 (App Router, `cacheComponents: true`, `partialPrefetching: true`) + React 19 + TypeScript (`strict: true`)
-- **Styling & Design System:** Tailwind CSS 4 (dual semantic theme: Dark **Velvet Cinema** `#080705` / `#40434E` / crimson `#912F40` / `#702632` / `#FFFFFA` / gold `#EAB34B` & Light **Gallery White** `#EEF1F6` / `#FFFFFF` with `#0F1117` ink, crisp outlines, and `#9E2B40` / `#B46E09` accents), `framer-motion` animations & primitives, custom `KomaLogo` SVG + wordmark, global `<AccountMenu />`, `Bricolage Grotesque` + `Geist` + `Geist Mono`
+- **Styling & Design System:** Tailwind CSS 4 (single dark semantic theme: **Velvet Cinema** `#080705` / `#40434E` / crimson `#912F40` / `#702632` / `#FFFFFA` / gold `#EAB34B`), `framer-motion` animations & primitives, custom `KomaLogo` SVG + wordmark, global `<AccountMenu />`, `Bricolage Grotesque` + `Geist` + `Geist Mono`
 - **Showcase & Trending Media Cache:** Server-side `getShowcaseMedia()` (`'use cache'` + `cacheLife('days')`) and `getHeroShowcasePool()` (`'use cache'` + `cacheLife('hours')`, also backing `getSpotlightRecommendations()`) fetching official TMDB & AniList posters/backdrops with Zod validation, strict host allowlist (`image.tmdb.org` / `s4.anilist.co`), rotating 5-item Hero batches, rotating 6-item empty-state Spotlight `⌘K` recommendations, and automatic *Velvet Cinema* SVG/gradient fallback
 - **Internationalization:** Instant client-side `PT | EN` typed dictionary system (`PreferencesProvider` + `useI18n`, hydration-safe via `useSyncExternalStore`)
 - **Virtualization:** `@tanstack/react-virtual` (`useWindowVirtualizer`, synchronous `useIsomorphicLayoutEffect` initial measurement, adaptive `gallery` 2–6 columns & `compact` 1–4 columns from `360px` to `1920px`)
@@ -36,8 +36,8 @@
    - Optimistic UI updates serialize `PATCH` requests per `entryId` with a server-confirmed snapshot map (`confirmedEntriesRef`) so rapid `+1` episode clicks never race out of order and reliably roll back on error.
    - Widescreen window-virtualized media grids (`VirtualizedMediaGrid`) measure container width synchronously via `useIsomorphicLayoutEffect` + `ResizeObserver` to avoid initial column shifts, supporting `gallery` (2:3 vertical posters) and `compact` modes paired with deterministic cursor pagination.
    - Audited across `360px`–`1920px` in PT and EN: overflow-safe headers and poster overlays, touch-native modal close controls (`×` on mobile, `ESC` on desktop), and zero unintended horizontal scroll.
-5. **Dual Theme & Bilingual Preferences (Zero FOUC, Hydration-Safe):**
-   - Semantic CSS custom properties in `src/app/globals.css` power Dark **Velvet Cinema** (`#080705`) and Light **Gallery White** (`#EEF1F6` / `#FFFFFF`) modes with `framer-motion` transitions, initialized before first paint via an inline `<head>` script and managed alongside `pt` / `en` dictionaries in `PreferencesProvider`.
+5. **Dark Theme & Bilingual Preferences (Zero FOUC, Hydration-Safe):**
+   - Semantic CSS custom properties in `src/app/globals.css` power the single dark **Velvet Cinema** (`#080705`) theme with `framer-motion` transitions. The stored `pt` / `en` locale is applied before first paint via an inline `<head>` script and managed with its dictionaries in `PreferencesProvider`.
 
 ## 4. Directory Structure
 
@@ -67,7 +67,7 @@
     │   ├── library/          # MediaSearchBar (Spotlight ⌘K + rotating recommendations), EntryCard (gallery/compact), EntryDetailModal, ProfileSettingsModal & LibraryWorkspace; EntryDetailModal includes the season/episode breakdown for TMDB TV
     │   ├── profile/          # PublicProfileHeader, ProfileHighlightsStrip (Top 4), ProfileStatsPanel & PublicLibrarySection
     │   ├── providers/        # PreferencesProvider (Velvet Cinema Dark / Gallery White Light & PT/EN locale hooks)
-    │   └── shared/           # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid (up to 6 cols) & ThemeLocaleControls
+    │   └── shared/           # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid (up to 6 cols) & LocaleControls
     ├── db/
     │   ├── index.ts          # Pooled postgres.js client (HMR-safe singleton) & Drizzle db
     │   ├── schema.ts         # PostgreSQL enums, tables, indexes, constraints & relations

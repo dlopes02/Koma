@@ -8,7 +8,7 @@ import {
   CinemaReveal,
   EmptyStateArt,
 } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 
 interface GlobalRouteErrorProps {
   error: Error & { digest?: string };
@@ -62,7 +62,7 @@ export default function GlobalRouteError({
             </span>
           </Link>
 
-          <ThemeLocaleControls compact />
+          <LocaleControls />
         </div>
       </header>
 

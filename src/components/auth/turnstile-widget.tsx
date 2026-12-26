@@ -1,10 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import {
-  useI18n,
-  useTheme,
-} from '@/components/providers/preferences-provider';
+import { useI18n } from '@/components/providers/preferences-provider';
 
 const TURNSTILE_SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -13,7 +10,7 @@ const TURNSTILE_SITE_KEY =
 
 interface TurnstileRenderOptions {
   sitekey: string;
-  theme?: 'dark' | 'light' | 'auto';
+  theme?: 'dark';
   language?: string;
   callback?: (token: string) => void;
   'expired-callback'?: () => void;
@@ -97,7 +94,6 @@ export function TurnstileWidget({
   onTokenChange,
   resetKey = 0,
 }: TurnstileWidgetProps) {
-  const { theme } = useTheme();
   const { locale } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -133,7 +129,7 @@ export function TurnstileWidget({
         containerRef.current.innerHTML = '';
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          theme,
+          theme: 'dark',
           language: locale,
           callback: (token) => {
             onTokenChangeRef.current(token);
@@ -163,7 +159,7 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [locale, theme]);
+  }, [locale]);
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || resetKey === 0) {

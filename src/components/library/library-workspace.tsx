@@ -19,7 +19,7 @@ import {
   SPRING_MODAL,
   SlidingTabPill,
 } from '@/components/shared/motion-primitives';
-import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
+import { LocaleControls } from '@/components/shared/locale-controls';
 import {
   VirtualizedMediaGrid,
   type MediaGridViewMode,
@@ -1406,7 +1406,7 @@ export function LibraryWorkspace({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <ThemeLocaleControls compact />
+            <LocaleControls />
             <AccountMenu
               user={profileUser}
               currentRoute="library"

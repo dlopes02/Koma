@@ -13,7 +13,7 @@
 - **Tracking Instantâneo e Sem Race Conditions:** Fila sequencial de mutações otimistas por entrada (`PATCH /api/entries/[id]`) apoiada no último estado confirmado pelo servidor, com transição automática para `completed` ao atingir o último episódio e rollback seguro em caso de falha.
 - **Modal de Detalhe, Notas e Reviews:** Edição acessível de estado, progresso por episódio, classificação `1–10` e críticas/apontamentos até 2000 caracteres.
 - **Temporadas de Séries de TV (TMDB):** No `EntryDetailModal`, o progresso de uma série TMDB é apresentado e editado por **temporada e episódio**, mantendo-se guardado como um único contador cumulativo (sem alterações ao esquema). Os dados vêm de `GET /api/media/tv-seasons/[externalId]` (validação Zod do ID numérico, *rate limit* por IP, cache `'use cache'` de dias e `Cache-Control` público longo); se o TMDB não responder, a rota devolve uma lista vazia com `no-store` e o modal mantém o controlo de episódios simples.
-- **Identidade Visual "Velvet Cinema" & Marca Koma (Dark & Light):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Velvet Cinema* (`#080705`, `#40434E`, carmesim/vinho `#912F40` / `#702632`, `#FFFFFA` e dourado `#EAB34B`), tema claro **Gallery White** (`#EEF1F6` / `#FFFFFF` com tinta `#0F1117`, contornos nítidos e acentos `#9E2B40` / `#B46E09`), animações cinematográficas com `framer-motion`, logótipo SVG personalizado (`KomaLogo`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
+- **Identidade Visual "Velvet Cinema" & Marca Koma (apenas tema escuro):** Sistema de tokens semânticos CSS em Tailwind v4 com tema escuro *Velvet Cinema* (`#080705`, `#40434E`, carmesim/vinho `#912F40` / `#702632`, `#FFFFFA` e dourado `#EAB34B`), animações cinematográficas com `framer-motion`, logótipo SVG personalizado (`KomaLogo`), tipografia `Bricolage Grotesque` + `Geist` + `Geist Mono` e script anti-FOUC no `<head>`.
 - **Vitrine Cinematográfica & Hero Rotativo de 5 Tendências (TMDB + AniList):** Serviço server-side `src/lib/showcase/showcase-media.ts` com `'use cache'`: `getShowcaseMedia()` (`cacheLife('days')`) carrega capas e *backdrops* oficiais da vitrine e do painel de autenticação, enquanto `getHeroShowcasePool()` (`cacheLife('hours')`) compõe um pool curado de filmes, séries e anime em tendência (TMDB + AniList, validação Zod e allowlist `image.tmdb.org` / `s4.anilist.co`), alimentando o Hero Stage rotativo de 5 destaques (rotação por lote ao recarregar, a cada 5 minutos ou manualmente via `↻`) com fallback automático para os SVGs/gradientes *Velvet Cinema*.
 - **Interface Bilingue Instantânea (`PT | EN`):** Dicionários tipados estritos (`src/lib/i18n/`) com troca em tempo real em toda a aplicação mantendo URLs limpas (`/`, `/library`, `/u/[username]`) e paridade de chaves validada por testes unitários.
 - **Estúdio Widescreen Poster-First, `<AccountMenu />` Global & Virtual Scrolling:** Workspace `/library` com barra lateral (*rail*) em desktop, barra de navegação inferior (*mobile bottom nav*) em ecrãs pequenos, menu global `<AccountMenu />` unificado em `/`, `/library` e `/u/[username]` (atalhos para Biblioteca, Perfil Público, cópia de link, Definições e Terminar Sessão), cartões *poster-first* limpos (2:3) e alternador de vista **Galeria (até 6 colunas)** e **Compacto (até 4 colunas)** via `@tanstack/react-virtual` + `ResizeObserver`.
@@ -33,7 +33,7 @@
 | --- | --- |
 | **Framework** | Next.js `16.5` (App Router, `cacheComponents: true`, `partialPrefetching: true`), React `19.3` |
 | **Linguagem & Validação** | TypeScript (`strict: true`), Zod `v4` |
-| **Estilização & UI** | Tailwind CSS `4` (Dark *Velvet Cinema* / Light **Gallery White**), `framer-motion`, `Bricolage Grotesque` + `Geist`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
+| **Estilização & UI** | Tailwind CSS `4` (Dark *Velvet Cinema*), `framer-motion`, `Bricolage Grotesque` + `Geist`, `@tanstack/react-virtual`, `next/og` (`ImageResponse`) |
 | **Internacionalização** | Sistema `PT / EN` tipado estrito (`PreferencesProvider` + `useI18n` hydration-safe) |
 | **Base de Dados & ORM** | PostgreSQL (compatível com Neon / Supabase), Drizzle ORM + `drizzle-kit`, `postgres.js` |
 | **Autenticação & Segurança** | Better Auth (email/password, Google OAuth opcional com account linking, reset/change password, delete account), Rate Limiter *sliding-window*, Cloudflare Turnstile opcional, Resend opcional |
@@ -59,7 +59,7 @@ src/
 │   │   ├── profile/            # PATCH /api/profile (nome, avatar e bio até 160 chars)
 │   │   ├── search/             # GET /api/search (TMDB + AniList com rate limit)
 │   │   └── users/[username]/   # GET /api/users/[username] (perfil, stats, top 4 highlights e entradas)
-│   ├── error.tsx & not-found.tsx # Páginas globais editoriais Dark/Light + PT/EN
+│   ├── error.tsx & not-found.tsx # Páginas globais editoriais + PT/EN
 │   ├── forgot-password/        # Pedido seguro de recuperação de palavra-passe
 │   ├── reset-password/         # Redefinição de palavra-passe com Suspense + validação de token
 │   ├── privacy/ & terms/       # Páginas legais bilingues PT/EN e atribuição oficial TMDB/AniList
@@ -75,8 +75,8 @@ src/
 │   ├── legal/                  # LegalDocumentView bilingue para Privacidade e Termos
 │   ├── library/                # Workspace (rail + mobile bottom nav), Spotlight ⌘K com recomendações rotativas, cartões e modais animados
 │   ├── profile/                # Header com bio, ProfileHighlightsStrip (Top 4), Stats e biblioteca pública
-│   ├── providers/              # PreferencesProvider (tema Dark/Light + idioma PT/EN hydration-safe)
-│   └── shared/                 # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid & ThemeLocaleControls
+│   ├── providers/              # PreferencesProvider (idioma PT/EN hydration-safe)
+│   └── shared/                 # AccountMenu, KomaLogo (SVG + wordmark), motion-primitives (framer-motion), VirtualizedMediaGrid & LocaleControls
 ├── db/                         # Cliente postgres.js pooled, schema Drizzle e migrações SQL incrementais
 ├── lib/                        # Adaptadores, showcase cacheado (TMDB/AniList), auth + username, segurança, email, serviços e Zod v4
 │   └── media/                  # tv-seasons.ts (mapeamento temporada/episódio) e tv-seasons.service.ts (cache)

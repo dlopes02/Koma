@@ -8,10 +8,6 @@ export function getIntlLocale(locale: Locale): string {
 export const dictionaries: Record<Locale, Dictionary> = {
   pt: {
     common: {
-      switchToLight: 'Ativar modo claro',
-      switchToDark: 'Ativar modo escuro',
-      lightModeShort: 'Claro',
-      darkModeShort: 'Escuro',
       languageSwitchLabel: 'Selecionar idioma da interface',
       closeNotification: 'Fechar notificação',
       escapeKey: 'Esc',
@@ -251,7 +247,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Cria a tua conta',
             description:
               'Carrega em «Criar conta», no topo. Com email, escolhes o teu @username e uma palavra-passe; com a Google, o username é criado por ti. Já tens conta? Carrega em «Entrar».',
-            footnote: 'Onde: botões no topo da página',
           },
           {
             number: '02',
@@ -259,7 +254,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Procura e guarda',
             description:
               'Na tua biblioteca, abre a pesquisa e escreve pelo menos 2 letras. Filmes, séries e anime aparecem juntos: carrega em «+ Adicionar» para guardar.',
-            footnote: 'Onde: barra de pesquisa ou Ctrl+K (⌘K no Mac)',
           },
           {
             number: '03',
@@ -267,7 +261,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Arruma à tua maneira',
             description:
               'Marca cada obra como A ver, Concluído, Planeado ou Abandonado, dá nota de 1 a 10 e soma episódios com «+1». Em «Editar» escreves a crítica. Filtra, ordena e escolhe Galeria ou Compacto.',
-            footnote: 'Onde: nas capas e nos filtros da biblioteca',
           },
           {
             number: '04',
@@ -275,7 +268,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Faz o perfil à tua medida',
             description:
               'Em «Definições da conta», muda o nome, o avatar e a biografia. Depois carrega em «Copiar link» para partilhar a tua página pública.',
-            footnote: 'O perfil é público; o teu email nunca aparece',
           },
         ],
       },
@@ -283,7 +275,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         eyebrow: 'Pronto para curar o teu arquivo',
         title: 'Reúne cinema, televisão e anime num único endereço.',
         subtitle:
-          'Cria a tua conta em segundos, personaliza o teu perfil público e acompanha cada fotograma em modo escuro ou papel editorial.',
+          'Cria a tua conta em segundos, personaliza o teu perfil público e acompanha cada fotograma.',
         primaryGuest: 'Começar agora gratuitamente',
         secondaryGuest: 'Já tenho conta',
         primaryAuth: 'Continuar na minha biblioteca',
@@ -848,10 +840,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
   },
   en: {
     common: {
-      switchToLight: 'Switch to light mode',
-      switchToDark: 'Switch to dark mode',
-      lightModeShort: 'Light',
-      darkModeShort: 'Dark',
       languageSwitchLabel: 'Select interface language',
       closeNotification: 'Dismiss notification',
       escapeKey: 'Esc',
@@ -1091,7 +1079,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Create your account',
             description:
               'Click “Create account” at the top. With email you pick your @username and a password; with Google the username is created for you. Already have an account? Click “Sign in”.',
-            footnote: 'Where: buttons at the top of the page',
           },
           {
             number: '02',
@@ -1099,7 +1086,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Find and save',
             description:
               'In your library, open search and type at least 2 letters. Movies, series and anime show up together: click “+ Add” to save one.',
-            footnote: 'Where: search bar or Ctrl+K (⌘K on Mac)',
           },
           {
             number: '03',
@@ -1107,7 +1093,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Sort it your way',
             description:
               'Mark each title as Watching, Completed, Planned or Dropped, score it from 1 to 10 and add episodes with “+1”. Use “Edit” to write a review. Filter, sort and pick Gallery or Compact.',
-            footnote: 'Where: on the covers and library filters',
           },
           {
             number: '04',
@@ -1115,7 +1100,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
             title: 'Make the profile yours',
             description:
               'In “Account settings”, change your name, avatar and bio. Then click “Copy link” to share your public page.',
-            footnote: 'Your profile is public; your email never shows',
           },
         ],
       },
@@ -1123,7 +1107,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         eyebrow: 'Ready to curate your archive',
         title: 'Bring cinema, television, and anime under one roof.',
         subtitle:
-          'Create your account in seconds, customize your public profile, and track every frame in Obsidian dark or Ivory light mode.',
+          'Create your account in seconds, customize your public profile, and track every frame.',
         primaryGuest: 'Get started for free',
         secondaryGuest: 'I already have an account',
         primaryAuth: 'Continue to my library',

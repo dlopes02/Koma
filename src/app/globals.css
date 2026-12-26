@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root,
-[data-theme="dark"] {
+:root {
   color-scheme: dark;
 
   --bg-canvas: #080705;
@@ -61,68 +60,6 @@
   --glass-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.72);
   --shimmer-base: rgba(24, 25, 32, 0.9);
   --shimmer-highlight: rgba(255, 255, 250, 0.06);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-
-  --bg-canvas: #EEF1F6;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #E4E8F0;
-  --bg-subtle: #CFD6E3;
-  --slate: #454A59;
-
-  --ink-primary: #0F1117;
-  --ink-secondary: #3D4354;
-  --ink-muted: #5B6378;
-
-  --line: #C8D0DE;
-  --line-strong: #8F9BB3;
-
-  --accent: #9E2B40;
-  --accent-hover: #832032;
-  --accent-deep: #6E1A2A;
-  --accent-bright: #B02E46;
-  --accent-ink: #FFFFFF;
-  --accent-soft: rgba(158, 43, 64, 0.09);
-
-  --gold: #B46E09;
-  --gold-soft: rgba(217, 136, 15, 0.12);
-
-  --format-movie: #BE2E49;
-  --format-movie-soft: rgba(190, 46, 73, 0.10);
-  --format-tv: #0284C7;
-  --format-tv-soft: rgba(2, 132, 199, 0.10);
-  --format-anime: #7C3AED;
-  --format-anime-soft: rgba(124, 58, 237, 0.10);
-
-  --status-completed: #059669;
-  --status-completed-soft: rgba(5, 150, 105, 0.11);
-  --status-watching: #2563EB;
-  --status-watching-soft: rgba(37, 99, 235, 0.11);
-  --status-planned: #4B5563;
-  --status-planned-soft: rgba(75, 85, 99, 0.11);
-  --status-dropped: #DC2626;
-  --status-dropped-soft: rgba(220, 38, 38, 0.10);
-
-  --grid-line: rgba(15, 17, 23, 0.065);
-  --glow-crimson: rgba(158, 43, 64, 0.07);
-  --glow-wine: rgba(110, 26, 42, 0.05);
-  --glow-slate: rgba(15, 17, 23, 0.04);
-
-  --scrollbar-track: #EEF1F6;
-  --scrollbar-thumb: #CBD0DC;
-  --scrollbar-thumb-hover: #9EA6B8;
-
-  --surface-specular: rgba(255, 255, 255, 1);
-  --surface-shadow:
-    0 1px 3px rgba(15, 17, 23, 0.08),
-    0 10px 26px -14px rgba(15, 17, 23, 0.14);
-  --glass-bg: rgba(255, 255, 255, 0.92);
-  --glass-border: #C8D0DE;
-  --glass-shadow: 0 4px 16px -6px rgba(15, 17, 23, 0.12);
-  --shimmer-base: #E4E8F0;
-  --shimmer-highlight: #FFFFFF;
 }
 
 @theme inline {
@@ -342,20 +279,6 @@ input[type="search"]::-webkit-search-results-decoration {
     #000 86%,
     transparent 100%
   );
-}
-
-/* Keeps small hero text legible over dark artwork (light theme, below lg). */
-@media (max-width: 1023.98px) {
-  html:not(.dark) .hero-text-halo {
-    text-shadow:
-      0 0 2px var(--bg-canvas),
-      0 0 2px var(--bg-canvas),
-      0 0 4px var(--bg-canvas),
-      0 0 4px var(--bg-canvas),
-      0 0 6px var(--bg-canvas),
-      0 0 10px var(--bg-canvas),
-      0 0 16px var(--bg-canvas);
-  }
 }
 
 @media (min-width: 1024px) {
