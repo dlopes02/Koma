@@ -100,7 +100,7 @@ export function PasswordInput({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-xl border border-line bg-surface pl-3.5 pr-11 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none disabled:opacity-60"
+          className="h-11 w-full rounded-xl border border-line bg-canvas/75 pl-3.5 pr-11 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none disabled:opacity-60"
         />
 
         <button

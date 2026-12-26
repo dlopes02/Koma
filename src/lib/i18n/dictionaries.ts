@@ -126,6 +126,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         previousSlideAria: 'Obra anterior em destaque',
         nextSlideAria: 'Próxima obra em destaque',
         selectSlideAriaPrefix: 'Ver destaque',
+        featuredLabel: 'Em destaque',
         slides: [
           {
             id: 'frieren',
@@ -302,6 +303,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Desenhado como revista de cinema, construído para escala real.',
         subtitle:
           'Cada interação combina rigor visual poster-first com decisões de engenharia que mantêm a biblioteca instantânea acima de centenas de títulos.',
+        bento: {
+          searchQuery: 'Frieren · Dune · Severance',
+          optimisticBadge: 'Otimista · 0ms',
+          virtualizedBadge: '60fps · Grelha 2:3',
+          profileLiveBadge: 'SQL em tempo real',
+        },
         items: [
           {
             number: '01',
@@ -801,6 +808,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       backHome: 'Voltar ao início',
       openLibrary: 'Abrir biblioteca',
       lastUpdatedLabel: 'Última atualização · Lançamento v2.0 (2026)',
+      tocTitle: 'Secções',
+      tocToggleAria: 'Mostrar ou ocultar índice de secções',
       privacy: {
         badge: 'Privacidade & Segurança',
         title: 'Política de Privacidade',
@@ -980,6 +989,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         previousSlideAria: 'Previous featured title',
         nextSlideAria: 'Next featured title',
         selectSlideAriaPrefix: 'View featured title',
+        featuredLabel: 'Featured',
         slides: [
           {
             id: 'frieren',
@@ -1156,6 +1166,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
         title: 'Designed like a cinema magazine, engineered for real scale.',
         subtitle:
           'Every screen pairs poster-first editorial clarity with backend decisions that keep your archive responsive across hundreds of entries.',
+        bento: {
+          searchQuery: 'Frieren · Dune · Severance',
+          optimisticBadge: 'Optimistic · 0ms',
+          virtualizedBadge: '60fps · 2:3 Grid',
+          profileLiveBadge: 'Live SQL stats',
+        },
         items: [
           {
             number: '01',
@@ -1649,6 +1665,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       backHome: 'Back to home',
       openLibrary: 'Open library',
       lastUpdatedLabel: 'Last updated · v2.0 Release (2026)',
+      tocTitle: 'Contents',
+      tocToggleAria: 'Toggle document contents',
       privacy: {
         badge: 'Privacy & Security',
         title: 'Privacy Policy',

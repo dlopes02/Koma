@@ -146,6 +146,7 @@ export interface Dictionary {
       previousSlideAria: string;
       nextSlideAria: string;
       selectSlideAriaPrefix: string;
+      featuredLabel: string;
       slides: readonly [HeroSlideCopy, HeroSlideCopy, HeroSlideCopy];
     };
     catalogSection: {
@@ -174,6 +175,12 @@ export interface Dictionary {
       eyebrow: string;
       title: string;
       subtitle: string;
+      bento: {
+        searchQuery: string;
+        optimisticBadge: string;
+        virtualizedBadge: string;
+        profileLiveBadge: string;
+      };
       items: readonly [
         LandingPillarCopy,
         LandingPillarCopy,
@@ -594,6 +601,8 @@ export interface Dictionary {
     backHome: string;
     openLibrary: string;
     lastUpdatedLabel: string;
+    tocTitle: string;
+    tocToggleAria: string;
     privacy: {
       badge: string;
       title: string;

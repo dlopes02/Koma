@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import { PreferencesProvider } from '@/components/providers/preferences-provider';
+import { MotionProvider } from '@/components/shared/motion-primitives';
 import { resolveSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
@@ -59,7 +60,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="flex min-h-full flex-col overflow-x-clip bg-canvas font-sans text-ink selection:bg-accent/30 selection:text-ink">
-        <PreferencesProvider>{children}</PreferencesProvider>
+        <PreferencesProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

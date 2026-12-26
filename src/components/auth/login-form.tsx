@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import { CinemaReveal } from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
@@ -148,116 +149,122 @@ export function LoginForm({
           <ThemeLocaleControls compact />
         </div>
 
-        <div className="mx-auto my-10 w-full min-w-0 max-w-md space-y-7">
-          <div className="space-y-2">
-            <Link
-              href="/"
-              aria-label="Koma"
-              className="group inline-flex h-9 items-center lg:hidden"
-            >
-              <KomaLogo variant="full" size="sm" />
-            </Link>
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
-              {t.auth.login.eyebrow}
-            </p>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {t.auth.login.title}
-            </h1>
-            <p className="text-sm leading-relaxed text-ink-secondary">
-              {t.auth.login.subtitle}
-            </p>
-          </div>
-
-          {googleAuthEnabled ? (
-            <GoogleAuthButton
-              disabled={isSubmitting}
-              onError={(message) => {
-                setOauthErrorDismissed(true);
-                setErrorMessage(message);
-              }}
-            />
-          ) : null}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="email"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+        <CinemaReveal
+          immediate
+          y={14}
+          className="mx-auto my-8 w-full min-w-0 max-w-md"
+        >
+          <div className="velvet-surface min-w-0 space-y-6 rounded-3xl p-5 sm:p-7">
+            <div className="space-y-2">
+              <Link
+                href="/"
+                aria-label="Koma"
+                className="group inline-flex h-9 items-center lg:hidden"
               >
-                {t.auth.login.emailLabel}
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t.auth.login.emailPlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
-              />
+                <KomaLogo variant="full" size="sm" />
+              </Link>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
+                {t.auth.login.eyebrow}
+              </p>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                {t.auth.login.title}
+              </h1>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                {t.auth.login.subtitle}
+              </p>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-                >
-                  {t.auth.login.passwordLabel}
-                </label>
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-semibold text-accent-bright transition hover:underline"
-                >
-                  {t.auth.login.forgotPasswordLink}
-                </Link>
-              </div>
-              <PasswordInput
-                id="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={setPassword}
-                placeholder={t.auth.login.passwordPlaceholder}
+            {googleAuthEnabled ? (
+              <GoogleAuthButton
+                disabled={isSubmitting}
+                onError={(message) => {
+                  setOauthErrorDismissed(true);
+                  setErrorMessage(message);
+                }}
               />
-            </div>
-
-            <TurnstileWidget
-              onTokenChange={setTurnstileToken}
-              resetKey={turnstileResetKey}
-            />
-
-            {displayedError ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
-              >
-                {displayedError}
-              </div>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? t.auth.login.submitting : t.auth.login.submit}
-            </button>
-          </form>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.login.emailLabel}
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t.auth.login.emailPlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                />
+              </div>
 
-          <p className="text-center text-xs text-ink-secondary">
-            {t.auth.login.noAccount}{' '}
-            <Link
-              href="/register"
-              className="font-semibold text-accent-bright transition hover:underline"
-            >
-              {t.auth.login.createAccountLink}
-            </Link>
-          </p>
-        </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    {t.auth.login.passwordLabel}
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-semibold text-accent-bright transition hover:underline"
+                  >
+                    {t.auth.login.forgotPasswordLink}
+                  </Link>
+                </div>
+                <PasswordInput
+                  id="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={setPassword}
+                  placeholder={t.auth.login.passwordPlaceholder}
+                />
+              </div>
+
+              <TurnstileWidget
+                onTokenChange={setTurnstileToken}
+                resetKey={turnstileResetKey}
+              />
+
+              {displayedError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                >
+                  {displayedError}
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-8px_rgba(145,47,64,0.6)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? t.auth.login.submitting : t.auth.login.submit}
+              </button>
+            </form>
+
+            <p className="text-center text-xs text-ink-secondary">
+              {t.auth.login.noAccount}{' '}
+              <Link
+                href="/register"
+                className="font-semibold text-accent-bright transition hover:underline"
+              >
+                {t.auth.login.createAccountLink}
+              </Link>
+            </p>
+          </div>
+        </CinemaReveal>
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-ink-muted">
           <span className="font-mono">koma-list.vercel.app</span>

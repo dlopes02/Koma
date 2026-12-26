@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import { CinemaReveal } from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
@@ -139,176 +140,182 @@ export function RegisterForm({
           <ThemeLocaleControls compact />
         </div>
 
-        <div className="mx-auto my-8 w-full min-w-0 max-w-md space-y-6">
-          <div className="space-y-2">
-            <Link
-              href="/"
-              aria-label="Koma"
-              className="group inline-flex h-9 items-center lg:hidden"
-            >
-              <KomaLogo variant="full" size="sm" />
-            </Link>
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
-              {t.auth.register.eyebrow}
-            </p>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {t.auth.register.title}
-            </h1>
-            <p className="text-sm leading-relaxed text-ink-secondary">
-              {t.auth.register.subtitle}
-            </p>
-          </div>
-
-          {googleAuthEnabled ? (
-            <GoogleAuthButton
-              disabled={isSubmitting}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="name"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+        <CinemaReveal
+          immediate
+          y={14}
+          className="mx-auto my-6 w-full min-w-0 max-w-md"
+        >
+          <div className="velvet-surface min-w-0 space-y-6 rounded-3xl p-5 sm:p-7">
+            <div className="space-y-2">
+              <Link
+                href="/"
+                aria-label="Koma"
+                className="group inline-flex h-9 items-center lg:hidden"
               >
-                {t.auth.register.nameLabel}
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder={t.auth.register.namePlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="username"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-              >
-                {t.auth.register.usernameLabel}
-              </label>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                required
-                minLength={3}
-                maxLength={30}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder={t.auth.register.usernamePlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 font-mono text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
-              />
-              <p className="break-words text-[11px] text-ink-muted">
-                {t.auth.register.usernameHintPrefix}{' '}
-                <span className="break-all font-mono font-semibold text-ink">
-                  /u/{username.trim() || 'username'}
-                </span>{' '}
-                {t.auth.register.usernameHintSuffix}
+                <KomaLogo variant="full" size="sm" />
+              </Link>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-bright">
+                {t.auth.register.eyebrow}
+              </p>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                {t.auth.register.title}
+              </h1>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                {t.auth.register.subtitle}
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="email"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-              >
-                {t.auth.register.emailLabel}
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t.auth.register.emailPlaceholder}
-                className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:outline-none"
+            {googleAuthEnabled ? (
+              <GoogleAuthButton
+                disabled={isSubmitting}
+                onError={setErrorMessage}
               />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="password"
-                className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-              >
-                {t.auth.register.passwordLabel}
-              </label>
-              <PasswordInput
-                id="password"
-                name="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                showStrength
-                value={password}
-                onChange={setPassword}
-                placeholder={t.auth.register.passwordPlaceholder}
-              />
-            </div>
-
-            <TurnstileWidget
-              onTokenChange={setTurnstileToken}
-              resetKey={turnstileResetKey}
-            />
-
-            {errorMessage ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
-              >
-                {errorMessage}
-              </div>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting
-                ? t.auth.register.submitting
-                : t.auth.register.submit}
-            </button>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.register.nameLabel}
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder={t.auth.register.namePlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                />
+              </div>
 
-            <p className="text-center text-[11px] leading-relaxed text-ink-muted">
-              {t.auth.legal.agreementPrefix}{' '}
-              <Link
-                href="/terms"
-                className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="username"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.register.usernameLabel}
+                </label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  minLength={3}
+                  maxLength={30}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  placeholder={t.auth.register.usernamePlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas/75 px-3.5 font-mono text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                />
+                <p className="break-words text-[11px] text-ink-muted">
+                  {t.auth.register.usernameHintPrefix}{' '}
+                  <span className="break-all font-mono font-semibold text-ink">
+                    /u/{username.trim() || 'username'}
+                  </span>{' '}
+                  {t.auth.register.usernameHintSuffix}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.register.emailLabel}
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t.auth.register.emailPlaceholder}
+                  className="h-11 w-full rounded-xl border border-line bg-canvas/75 px-3.5 text-sm text-ink placeholder:text-ink-muted transition focus:border-accent-bright focus:ring-2 focus:ring-accent-bright/30 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                >
+                  {t.auth.register.passwordLabel}
+                </label>
+                <PasswordInput
+                  id="password"
+                  name="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  showStrength
+                  value={password}
+                  onChange={setPassword}
+                  placeholder={t.auth.register.passwordPlaceholder}
+                />
+              </div>
+
+              <TurnstileWidget
+                onTokenChange={setTurnstileToken}
+                resetKey={turnstileResetKey}
+              />
+
+              {errorMessage ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-status-dropped/35 bg-status-dropped-soft px-3.5 py-2.5 text-xs font-medium text-status-dropped"
+                >
+                  {errorMessage}
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-8px_rgba(145,47,64,0.6)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {t.auth.legal.termsLink}
-              </Link>{' '}
-              {t.auth.legal.agreementConjunction}{' '}
+                {isSubmitting
+                  ? t.auth.register.submitting
+                  : t.auth.register.submit}
+              </button>
+
+              <p className="text-center text-[11px] leading-relaxed text-ink-muted">
+                {t.auth.legal.agreementPrefix}{' '}
+                <Link
+                  href="/terms"
+                  className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+                >
+                  {t.auth.legal.termsLink}
+                </Link>{' '}
+                {t.auth.legal.agreementConjunction}{' '}
+                <Link
+                  href="/privacy"
+                  className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+                >
+                  {t.auth.legal.privacyLink}
+                </Link>{' '}
+                {t.auth.legal.agreementSuffix}
+              </p>
+            </form>
+
+            <p className="text-center text-xs text-ink-secondary">
+              {t.auth.register.hasAccount}{' '}
               <Link
-                href="/privacy"
-                className="font-medium text-ink-secondary underline decoration-line-strong underline-offset-2 transition hover:text-ink"
+                href="/login"
+                className="font-semibold text-accent-bright transition hover:underline"
               >
-                {t.auth.legal.privacyLink}
-              </Link>{' '}
-              {t.auth.legal.agreementSuffix}
+                {t.auth.register.signInLink}
+              </Link>
             </p>
-          </form>
-
-          <p className="text-center text-xs text-ink-secondary">
-            {t.auth.register.hasAccount}{' '}
-            <Link
-              href="/login"
-              className="font-semibold text-accent-bright transition hover:underline"
-            >
-              {t.auth.register.signInLink}
-            </Link>
-          </p>
-        </div>
+          </div>
+        </CinemaReveal>
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-ink-muted">
           <span className="font-mono">koma-list.vercel.app</span>

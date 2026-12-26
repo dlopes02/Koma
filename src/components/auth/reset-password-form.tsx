@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import { CinemaReveal } from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import { authClient } from '@/lib/auth-client';
 import type { ShowcaseMediaMap } from '@/lib/showcase/showcase-media';
@@ -89,9 +90,13 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
           <ThemeLocaleControls compact />
         </div>
 
-        <div className="mx-auto my-10 w-full min-w-0 max-w-md space-y-7">
+        <CinemaReveal
+          immediate
+          y={14}
+          className="mx-auto my-8 w-full min-w-0 max-w-md"
+        >
           {isInvalidTokenState ? (
-            <div className="space-y-5 rounded-3xl border border-status-dropped/35 bg-surface p-6 shadow-xs">
+            <div className="velvet-surface space-y-5 rounded-3xl border-status-dropped/35 p-6 sm:p-7">
               <span className="inline-flex rounded-full border border-status-dropped/35 bg-status-dropped-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-status-dropped">
                 {t.auth.resetPassword.invalidLinkBadge}
               </span>
@@ -105,13 +110,13 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
               </div>
               <Link
                 href="/forgot-password"
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-8px_rgba(145,47,64,0.6)] active:scale-[0.985]"
               >
                 {t.auth.resetPassword.requestNewLink}
               </Link>
             </div>
           ) : isSuccess ? (
-            <div className="space-y-5 rounded-3xl border border-status-completed/35 bg-surface p-6 shadow-xs">
+            <div className="velvet-surface space-y-5 rounded-3xl border-status-completed/35 p-6 sm:p-7">
               <span className="inline-flex rounded-full border border-status-completed/35 bg-status-completed-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-status-completed">
                 {t.auth.resetPassword.successBadge}
               </span>
@@ -125,13 +130,13 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
               </div>
               <Link
                 href="/login"
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover"
+                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-8px_rgba(145,47,64,0.6)] active:scale-[0.985]"
               >
                 {t.auth.resetPassword.goToLogin}
               </Link>
             </div>
           ) : (
-            <>
+            <div className="velvet-surface min-w-0 space-y-6 rounded-3xl p-5 sm:p-7">
               <div className="space-y-2">
                 <Link
                   href="/"
@@ -203,16 +208,16 @@ export function ResetPasswordForm({ showcaseMedia }: ResetPasswordFormProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-xs transition duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-8px_rgba(145,47,64,0.6)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting
                     ? t.auth.resetPassword.submitting
                     : t.auth.resetPassword.submit}
                 </button>
               </form>
-            </>
+            </div>
           )}
-        </div>
+        </CinemaReveal>
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-ink-muted">
           <span className="font-mono">koma-list.vercel.app</span>

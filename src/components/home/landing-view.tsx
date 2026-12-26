@@ -1,10 +1,18 @@
 'use client';
 
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '@/components/providers/preferences-provider';
 import { KomaLogo } from '@/components/shared/koma-logo';
+import {
+  CINEMA_EASE,
+  CinemaReveal,
+  CinemaStagger,
+  CinemaStaggerItem,
+  SlidingTabPill,
+} from '@/components/shared/motion-primitives';
 import { ThemeLocaleControls } from '@/components/shared/theme-locale-controls';
 import type {
   ShowcaseMediaId,
@@ -16,6 +24,8 @@ interface SessionUsernameProps {
 }
 
 type FormatFilterKey = 'all' | 'movie' | 'tv' | 'anime';
+
+const HERO_AUTOPLAY_MS = 6500;
 
 export function LandingHeaderNav({ username }: SessionUsernameProps) {
   const { t } = useI18n();
@@ -31,7 +41,7 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
         </Link>
         <Link
           href="/library"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-3.5"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
         >
           <span className="sm:hidden">{t.library.mobileNav.library}</span>
           <span className="hidden sm:inline">{t.landing.navOpenLibrary}</span>
@@ -50,7 +60,7 @@ export function LandingHeaderNav({ username }: SessionUsernameProps) {
       </Link>
       <Link
         href="/register"
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover sm:px-3.5"
+        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-2.5 leading-none whitespace-nowrap text-accent-ink shadow-xs transition hover:bg-accent-hover hover:shadow-[0_8px_22px_-6px_rgba(145,47,64,0.65)] active:scale-[0.985] sm:px-3.5"
       >
         {t.landing.navRegister}
       </Link>
@@ -66,14 +76,19 @@ export function LandingHeroActions({ username }: SessionUsernameProps) {
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <Link
           href="/library"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-5 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-lg shadow-[#702632]/40 transition hover:bg-[#A9394C] sm:px-6"
+          className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-5 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-[0_12px_30px_-8px_rgba(145,47,64,0.75)] transition duration-200 hover:bg-[#A9394C] hover:shadow-[0_14px_34px_-6px_rgba(223,91,114,0.58)] active:scale-[0.985] sm:px-6"
         >
           <span>{t.landing.ctaPrimaryAuth}</span>
-          <span aria-hidden="true">→</span>
+          <span
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-0.5"
+          >
+            →
+          </span>
         </Link>
         <Link
           href={`/u/${username}`}
-          className="inline-flex h-11 max-w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#40434E]/80 bg-[#181920]/80 px-4 text-sm font-medium leading-none text-[#FFFFFA] backdrop-blur-md transition hover:border-[#DF5B72]/70 hover:bg-[#232530]/90 sm:px-5"
+          className="velvet-glass-dark inline-flex h-11 max-w-full min-w-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium leading-none text-[#FFFFFA] transition duration-200 hover:border-[#DF5B72]/60 hover:bg-[#232530]/85 active:scale-[0.985] sm:px-5"
         >
           <span className="truncate">
             {t.landing.ctaSecondaryAuthPrefix} (@{username})
@@ -87,14 +102,19 @@ export function LandingHeroActions({ username }: SessionUsernameProps) {
     <div className="flex flex-wrap items-center gap-3">
       <Link
         href="/register"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-6 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-lg shadow-[#702632]/40 transition hover:bg-[#A9394C]"
+        className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#912F40] px-6 text-sm font-semibold leading-none whitespace-nowrap text-[#FFFFFA] shadow-[0_12px_30px_-8px_rgba(145,47,64,0.75)] transition duration-200 hover:bg-[#A9394C] hover:shadow-[0_14px_34px_-6px_rgba(223,91,114,0.58)] active:scale-[0.985]"
       >
         <span>{t.landing.ctaPrimaryGuest}</span>
-        <span aria-hidden="true">→</span>
+        <span
+          aria-hidden="true"
+          className="transition-transform duration-200 group-hover:translate-x-0.5"
+        >
+          →
+        </span>
       </Link>
       <Link
         href="/login"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#40434E]/80 bg-[#181920]/80 px-5 text-sm font-medium leading-none whitespace-nowrap text-[#FFFFFA] backdrop-blur-md transition hover:border-[#DF5B72]/70 hover:bg-[#232530]/90"
+        className="velvet-glass-dark inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium leading-none whitespace-nowrap text-[#FFFFFA] transition duration-200 hover:border-[#DF5B72]/60 hover:bg-[#232530]/85 active:scale-[0.985]"
       >
         {t.landing.ctaSecondaryGuest}
       </Link>
@@ -110,10 +130,15 @@ export function LandingFinalActions({ username }: SessionUsernameProps) {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/library"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-md transition hover:bg-accent-hover"
+          className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-[0_12px_28px_-8px_rgba(145,47,64,0.6)] transition duration-200 hover:bg-accent-hover hover:shadow-[0_14px_32px_-6px_rgba(223,91,114,0.52)] active:scale-[0.985]"
         >
           <span>{t.landing.finalCta.primaryAuth}</span>
-          <span aria-hidden="true">→</span>
+          <span
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:translate-x-0.5"
+          >
+            →
+          </span>
         </Link>
       </div>
     );
@@ -123,14 +148,19 @@ export function LandingFinalActions({ username }: SessionUsernameProps) {
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Link
         href="/register"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-md transition hover:bg-accent-hover"
+        className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-semibold leading-none whitespace-nowrap text-accent-ink shadow-[0_12px_28px_-8px_rgba(145,47,64,0.6)] transition duration-200 hover:bg-accent-hover hover:shadow-[0_14px_32px_-6px_rgba(223,91,114,0.52)] active:scale-[0.985]"
       >
         <span>{t.landing.finalCta.primaryGuest}</span>
-        <span aria-hidden="true">→</span>
+        <span
+          aria-hidden="true"
+          className="transition-transform duration-200 group-hover:translate-x-0.5"
+        >
+          →
+        </span>
       </Link>
       <Link
         href="/login"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-canvas px-6 text-sm font-medium leading-none whitespace-nowrap text-ink transition hover:border-accent-bright/60 hover:bg-elevated"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-canvas/80 px-6 text-sm font-medium leading-none whitespace-nowrap text-ink transition duration-200 hover:border-accent-bright/60 hover:bg-elevated active:scale-[0.985]"
       >
         {t.landing.finalCta.secondaryGuest}
       </Link>
@@ -195,6 +225,8 @@ const STATUS_DOT_CLASSES: Record<'completed' | 'watching' | 'planned', string> =
   watching: 'bg-status-watching',
   planned: 'bg-status-planned',
 };
+
+const HISTOGRAM_BARS = [16, 22, 18, 28, 36, 52, 68, 86, 100, 74] as const;
 
 function PosterArtworkSvg({
   motif,
@@ -526,6 +558,165 @@ function HeroStageBackdrop({
   );
 }
 
+function BentoPillarPreview({
+  pillarNumber,
+  searchQuery,
+  optimisticBadge,
+  virtualizedBadge,
+  profileLiveBadge,
+  demoEpisode,
+  onIncrementEpisode,
+}: {
+  pillarNumber: string;
+  searchQuery: string;
+  optimisticBadge: string;
+  virtualizedBadge: string;
+  profileLiveBadge: string;
+  demoEpisode: number;
+  onIncrementEpisode: () => void;
+}) {
+  if (pillarNumber === '01') {
+    return (
+      <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-elevated/80 px-2.5 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex h-5 shrink-0 items-center rounded border border-line-strong bg-surface px-1.5 font-mono text-[10px] font-semibold text-ink-secondary">
+              ⌘K
+            </span>
+            <span className="truncate font-mono text-[11px] text-ink-muted">
+              {searchQuery}
+            </span>
+          </div>
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-bright"
+          />
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-format-movie/35 bg-format-movie-soft px-2 py-0.5 font-mono text-[10px] font-bold text-format-movie">
+            <span className="h-1.5 w-1.5 rounded-full bg-format-movie" />
+            TMDB
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-format-anime/35 bg-format-anime-soft px-2 py-0.5 font-mono text-[10px] font-bold text-format-anime">
+            <span className="h-1.5 w-1.5 rounded-full bg-format-anime" />
+            AniList
+          </span>
+          <span className="ml-auto font-mono text-[10px] text-ink-muted">
+            2-in-1
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (pillarNumber === '02') {
+    const pct = Math.round((demoEpisode / 19) * 100);
+    const isCompleted = demoEpisode >= 19;
+    return (
+      <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate font-display text-xs font-bold text-ink">
+              Severance
+            </p>
+            <p className="font-mono text-[10px] tabular-nums text-ink-muted">
+              Ep. {demoEpisode} / 19 · {optimisticBadge}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onIncrementEpisode}
+            aria-label="+1"
+            className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg bg-accent px-2.5 font-mono text-xs font-bold text-accent-ink shadow-xs transition hover:bg-accent-hover active:scale-95"
+          >
+            +1
+          </button>
+        </div>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+          <motion.div
+            className={`h-full rounded-full ${
+              isCompleted ? 'bg-status-completed' : 'bg-accent-bright'
+            }`}
+            animate={{ width: `${pct}%` }}
+            transition={{ duration: 0.35, ease: CINEMA_EASE }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (pillarNumber === '03') {
+    const miniColors = [
+      'from-[#3F1F5C] to-[#702632]',
+      'from-[#702632] to-[#B57C14]',
+      'from-[#1B3A57] to-[#40434E]',
+      'from-[#3A2742] to-[#912F40]',
+      'from-[#531E29] to-[#40434E]',
+      'from-[#4C2446] to-[#912F40]',
+    ];
+
+    return (
+      <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
+        <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[10px] text-ink-muted">
+          <span>{virtualizedBadge}</span>
+          <span className="text-gold">2:3</span>
+        </div>
+        <div className="grid grid-cols-6 gap-1.5">
+          {miniColors.map((gradient, idx) => (
+            <motion.div
+              key={gradient}
+              initial={{ opacity: 0.35, y: 6 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{
+                duration: 0.35,
+                delay: idx * 0.04,
+                ease: CINEMA_EASE,
+              }}
+              className={`aspect-[2/3] rounded-md border border-white/10 bg-gradient-to-br ${gradient}`}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-4 rounded-xl border border-line bg-canvas/85 p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="truncate font-mono text-[10px] font-semibold text-ink-secondary">
+          /u/editorial
+        </span>
+        <span className="shrink-0 rounded-md border border-gold/30 bg-gold-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold">
+          ★ 9.4 · {profileLiveBadge}
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="flex h-12 items-end gap-1 rounded-lg bg-elevated/70 px-2 pb-1.5 pt-2"
+      >
+        {HISTOGRAM_BARS.map((height, idx) => (
+          <motion.span
+            key={idx}
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{
+              duration: 0.45,
+              delay: idx * 0.035,
+              ease: CINEMA_EASE,
+            }}
+            style={{ height: `${height}%` }}
+            className={`flex-1 origin-bottom rounded-t-xs ${
+              idx >= 7 ? 'bg-gold' : 'bg-accent/70'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const HERO_SLIDE_MEDIA_IDS: Record<
   'dune' | 'severance' | 'frieren',
   ShowcaseMediaId
@@ -566,11 +757,29 @@ export function LandingView({
   finalCtaSlot,
 }: LandingViewProps) {
   const { t } = useI18n();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [catalogFormat, setCatalogFormat] = useState<FormatFilterKey>('all');
+  const [demoEpisode, setDemoEpisode] = useState(16);
   const [failedImages, setFailedImages] = useState<Set<string>>(
     () => new Set(),
   );
+
+  const slides = t.landing.heroShowcase.slides;
+  const slideCount = slides.length;
+
+  useEffect(() => {
+    if (prefersReducedMotion || isHeroPaused || slideCount <= 1) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setActiveSlideIndex((prev) => (prev + 1) % slideCount);
+    }, HERO_AUTOPLAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeSlideIndex, isHeroPaused, prefersReducedMotion, slideCount]);
 
   const markImageFailed = (imageKey: string) => {
     setFailedImages((prev) => {
@@ -583,7 +792,6 @@ export function LandingView({
     });
   };
 
-  const slides = t.landing.heroShowcase.slides;
   const activeSlide = slides[activeSlideIndex] ?? slides[0];
   const activeHeroMediaId = HERO_SLIDE_MEDIA_IDS[activeSlide.id];
   const activeHeroArtwork = showcaseMedia?.[activeHeroMediaId];
@@ -615,11 +823,11 @@ export function LandingView({
       : null;
 
   const handlePrevSlide = () => {
-    setActiveSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+    setActiveSlideIndex((prev) => (prev - 1 + slideCount) % slideCount);
   };
 
   const handleNextSlide = () => {
-    setActiveSlideIndex((prev) => (prev + 1) % slides.length);
+    setActiveSlideIndex((prev) => (prev + 1) % slideCount);
   };
 
   const catalogTabs: { key: FormatFilterKey; label: string }[] = [
@@ -636,9 +844,15 @@ export function LandingView({
           (item) => item.formatKey === catalogFormat,
         );
 
+  const isCompactFiltered = visibleCatalogItems.length <= 2;
+
   return (
     <div className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
+      <header className="velvet-glass sticky top-0 z-30 border-b">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-bright/45 to-transparent"
+        />
         <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
             <Link
@@ -667,62 +881,101 @@ export function LandingView({
 
       <main className="relative flex min-w-0 flex-1 flex-col">
         {/* Full-Bleed Velvet Cinema Hero Stage */}
-        <section className="relative w-full overflow-hidden border-b border-line bg-[#080705] text-[#FFFFFA]">
+        <section
+          onMouseEnter={() => setIsHeroPaused(true)}
+          onMouseLeave={() => setIsHeroPaused(false)}
+          onFocusCapture={() => setIsHeroPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+              setIsHeroPaused(false);
+            }
+          }}
+          className="relative flex min-h-[76vh] w-full flex-col justify-end overflow-hidden border-b border-line bg-[#080705] text-[#FFFFFA] lg:min-h-[84vh]"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(760px circle at 18% 22%, rgba(112, 38, 50, 0.42), transparent 62%), radial-gradient(640px circle at 82% 32%, rgba(145, 47, 64, 0.34), transparent 64%)',
+                'radial-gradient(840px circle at 16% 24%, rgba(112, 38, 50, 0.46), transparent 62%), radial-gradient(720px circle at 84% 28%, rgba(145, 47, 64, 0.34), transparent 64%), radial-gradient(520px circle at 64% 84%, rgba(234, 179, 75, 0.08), transparent 62%)',
             }}
           />
 
+          {/* Crossfading Cinema Stage Backdrop with Ken Burns */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-75 lg:w-[64%] lg:opacity-95"
+            className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[70%]"
           >
-            {heroStageImageUrl ? (
-              <Image
-                key={heroStageImageUrl}
-                src={heroStageImageUrl}
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 64vw, 100vw"
-                className="object-cover object-center opacity-60 transition-opacity duration-500"
-                onError={() => markImageFailed(heroStageImageErrorKey)}
-              />
-            ) : (
-              <HeroStageBackdrop slideId={activeSlide.id} />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#080705] via-[#080705]/75 to-[#080705]/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-transparent to-[#080705]/55" />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSlide.id}
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.75, ease: CINEMA_EASE }}
+                className="absolute inset-0"
+              >
+                {heroStageImageUrl ? (
+                  <Image
+                    src={heroStageImageUrl}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 70vw, 100vw"
+                    className="animate-ken-burns object-cover object-center opacity-65"
+                    onError={() => markImageFailed(heroStageImageErrorKey)}
+                  />
+                ) : (
+                  <div className="animate-ken-burns h-full w-full">
+                    <HeroStageBackdrop slideId={activeSlide.id} />
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="absolute inset-0 bg-gradient-to-r from-[#080705] via-[#080705]/78 to-[#080705]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080705] via-[#080705]/25 to-[#080705]/60" />
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-[1920px] flex-col justify-between gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[540px] lg:px-10 lg:py-20">
+          <div className="relative mx-auto flex w-full max-w-[1920px] flex-1 flex-col justify-end px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
             <div className="grid min-w-0 items-end gap-10 lg:grid-cols-12">
-              <div className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#EAB34B]/40 bg-[#EAB34B]/15 px-3 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
-                    ★ {activeSlide.score}
-                  </span>
-                  <span
-                    className={`inline-flex h-7 items-center rounded-full border bg-[#101014]/85 px-3 font-mono text-[11px] font-bold tracking-wider backdrop-blur-md ${FORMAT_BADGE_OVERLAY[activeSlide.formatKey]}`}
-                  >
-                    {activeSlide.formatLabel}
-                  </span>
-                  <span className="inline-flex h-7 items-center rounded-full border border-[#40434E]/75 bg-[#101014]/80 px-3 font-mono text-[11px] font-semibold tabular-nums text-[#B4B6C2]">
-                    {activeSlide.year} · {activeSlide.source}
-                  </span>
-                </div>
+              <CinemaStagger
+                immediate
+                staggerChildren={0.08}
+                className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-6"
+              >
+                <CinemaStaggerItem y={12}>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeSlide.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.3, ease: CINEMA_EASE }}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#EAB34B]/45 bg-[#EAB34B]/15 px-3 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
+                        ★ {activeSlide.score}
+                      </span>
+                      <span
+                        className={`inline-flex h-7 items-center rounded-full border bg-[#101014]/85 px-3 font-mono text-[11px] font-bold tracking-wider backdrop-blur-md ${FORMAT_BADGE_OVERLAY[activeSlide.formatKey]}`}
+                      >
+                        {activeSlide.formatLabel}
+                      </span>
+                      <span className="inline-flex h-7 items-center rounded-full border border-[#40434E]/75 bg-[#101014]/80 px-3 font-mono text-[11px] font-semibold tabular-nums text-[#B4B6C2]">
+                        {activeSlide.year} · {activeSlide.source}
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
+                </CinemaStaggerItem>
 
-                <div className="space-y-3">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#DF5B72]">
+                <CinemaStaggerItem y={18} className="space-y-3.5">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#DF5B72]">
                     {t.landing.eyebrow}
                   </p>
-                  <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#FFFFFA] sm:text-5xl xl:text-6xl xl:leading-[1.02]">
+                  <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#FFFFFA] sm:text-5xl lg:text-6xl xl:text-[64px] xl:leading-[1.01]">
                     {t.landing.titleBefore}{' '}
-                    <span className="text-[#DF5B72]">
+                    <span className="bg-gradient-to-r from-[#DF5B72] via-[#F28598] to-[#EAB34B] bg-clip-text text-transparent">
                       {t.landing.titleAccent}
                     </span>
                     {t.landing.titleAfter}
@@ -730,87 +983,128 @@ export function LandingView({
                   <p className="max-w-xl text-sm leading-relaxed text-[#B4B6C2] sm:text-base">
                     {t.landing.subtitle}
                   </p>
-                </div>
+                </CinemaStaggerItem>
 
-                <div className="pt-1">{heroCtaSlot}</div>
+                <CinemaStaggerItem y={14} className="pt-1">
+                  {heroCtaSlot}
+                </CinemaStaggerItem>
 
-                <div className="grid max-w-lg grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5 border-t border-[#40434E]/45 pt-5 sm:gap-4">
-                  <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
-                      {t.landing.metrics.sourcesLabel}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
-                      {t.landing.metrics.sourcesValue}
-                    </p>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
-                      {t.landing.metrics.engineLabel}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
-                      {t.landing.metrics.engineValue}
-                    </p>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
-                      {t.landing.metrics.identityLabel}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
-                      {t.landing.metrics.identityValue}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right-side Cinema Stage Showcase Spotlight & Carousel Controls */}
-              <div className="flex min-w-0 flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6">
-                <div className="w-full min-w-0 max-w-md rounded-2xl border border-[#40434E]/60 bg-[#101014]/80 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
-                  <div className="flex items-start gap-3.5">
-                    <div
-                      className={`relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-lg border border-[#40434E]/70 bg-gradient-to-br ${activeHeroVisual.gradient}`}
-                    >
-                      {heroThumbUrl ? (
-                        <Image
-                          src={heroThumbUrl}
-                          alt={activeSlide.title}
-                          fill
-                          sizes="56px"
-                          className="object-cover"
-                          onError={() => markImageFailed(heroThumbKey)}
-                        />
-                      ) : (
-                        <PosterArtworkSvg motif={activeHeroVisual.motif} />
-                      )}
+                <CinemaStaggerItem y={12}>
+                  <div className="grid max-w-lg grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5 border-t border-[#40434E]/45 pt-5 sm:gap-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                        {t.landing.metrics.sourcesLabel}
+                      </p>
+                      <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                        {t.landing.metrics.sourcesValue}
+                      </p>
                     </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2.5">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[activeSlide.formatKey]}`}
-                            />
-                            <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B4B6C2]">
-                              {activeSlide.statusLabel} · {activeSlide.progress}
-                            </span>
-                          </div>
-                          <h2 className="truncate font-display text-xl font-extrabold tracking-tight text-[#FFFFFA] sm:text-2xl">
-                            {activeSlide.title}
-                          </h2>
-                        </div>
-                        <span className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#EAB34B]/40 bg-[#EAB34B]/15 px-2.5 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
-                          ★ {activeSlide.score}
-                        </span>
-                      </div>
-
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#B4B6C2] sm:text-sm">
-                        {activeSlide.synopsis}
+                    <div className="min-w-0">
+                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                        {t.landing.metrics.engineLabel}
+                      </p>
+                      <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                        {t.landing.metrics.engineValue}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-[#7B7E8C]">
+                        {t.landing.metrics.identityLabel}
+                      </p>
+                      <p className="mt-1 truncate font-mono text-xs font-bold text-[#FFFFFA] sm:text-sm">
+                        {t.landing.metrics.identityValue}
                       </p>
                     </div>
                   </div>
+                </CinemaStaggerItem>
+              </CinemaStagger>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#40434E]/45 pt-4">
-                    <div className="flex items-center gap-1.5">
+              {/* Right-side Featured Work Glass Card & Animated Slide Controls */}
+              <CinemaReveal
+                immediate
+                delay={0.16}
+                y={18}
+                className="flex min-w-0 flex-col items-stretch justify-end gap-4 lg:col-span-5 lg:items-end xl:col-span-6"
+              >
+                <div className="velvet-glass-dark w-full min-w-0 max-w-md rounded-2xl p-4 sm:p-5">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B4B6C2]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#DF5B72]" />
+                      {t.landing.heroShowcase.featuredLabel}
+                    </span>
+                    <span className="font-mono text-[10px] tabular-nums text-[#7B7E8C]">
+                      0{activeSlideIndex + 1} / 0{slideCount}
+                    </span>
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeSlide.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.35, ease: CINEMA_EASE }}
+                      className="flex items-start gap-3.5"
+                    >
+                      <div
+                        className={`relative aspect-[2/3] w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br shadow-lg ${activeHeroVisual.gradient}`}
+                      >
+                        {heroThumbUrl ? (
+                          <Image
+                            src={heroThumbUrl}
+                            alt={activeSlide.title}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                            onError={() => markImageFailed(heroThumbKey)}
+                          />
+                        ) : (
+                          <PosterArtworkSvg motif={activeHeroVisual.motif} />
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`h-2 w-2 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[activeSlide.formatKey]}`}
+                              />
+                              <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B4B6C2]">
+                                {activeSlide.statusLabel} · {activeSlide.progress}
+                              </span>
+                            </div>
+                            <h2 className="truncate font-display text-xl font-extrabold tracking-tight text-[#FFFFFA] sm:text-2xl">
+                              {activeSlide.title}
+                            </h2>
+                          </div>
+
+                          <span className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#EAB34B]/45 bg-[#EAB34B]/15 px-2.5 font-mono text-xs font-bold tabular-nums text-[#EAB34B]">
+                            ★ {activeSlide.score}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#B4B6C2] sm:text-sm">
+                          {activeSlide.synopsis}
+                        </p>
+
+                        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={`h-full rounded-full ${
+                              activeHeroVisual.progressPct >= 100
+                                ? 'bg-[#34D399]'
+                                : 'bg-[#DF5B72]'
+                            }`}
+                            style={{ width: `${activeHeroVisual.progressPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Slide Selectors with Animated Autoplay Progress Bar */}
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                    <div className="flex items-center gap-2">
                       {slides.map((slide, idx) => {
                         const isActive = idx === activeSlideIndex;
                         return (
@@ -820,12 +1114,29 @@ export function LandingView({
                             aria-label={`${t.landing.heroShowcase.selectSlideAriaPrefix}: ${slide.title}`}
                             aria-pressed={isActive}
                             onClick={() => setActiveSlideIndex(idx)}
-                            className={`h-2 rounded-full transition-all ${
+                            className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
                               isActive
-                                ? 'w-8 bg-[#DF5B72]'
-                                : 'w-2.5 bg-[#40434E] hover:bg-[#7B7E8C]'
+                                ? 'w-12 bg-white/20'
+                                : 'w-3 bg-white/20 hover:bg-white/40'
                             }`}
-                          />
+                          >
+                            {isActive ? (
+                              prefersReducedMotion || isHeroPaused ? (
+                                <span className="absolute inset-0 rounded-full bg-[#DF5B72]" />
+                              ) : (
+                                <motion.span
+                                  key={`progress-${activeSlideIndex}`}
+                                  initial={{ scaleX: 0 }}
+                                  animate={{ scaleX: 1 }}
+                                  transition={{
+                                    duration: HERO_AUTOPLAY_MS / 1000,
+                                    ease: 'linear',
+                                  }}
+                                  className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#DF5B72] to-[#EAB34B]"
+                                />
+                              )
+                            ) : null}
+                          </button>
                         );
                       })}
                     </div>
@@ -835,7 +1146,7 @@ export function LandingView({
                         type="button"
                         onClick={handlePrevSlide}
                         aria-label={t.landing.heroShowcase.previousSlideAria}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#40434E]/75 bg-[#181920]/90 text-[#FFFFFA] transition hover:border-[#DF5B72]/70 hover:bg-[#232530]"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#181920]/90 text-[#FFFFFA] transition hover:border-[#DF5B72]/70 hover:bg-[#232530] active:scale-95"
                       >
                         <svg
                           aria-hidden="true"
@@ -856,7 +1167,7 @@ export function LandingView({
                         type="button"
                         onClick={handleNextSlide}
                         aria-label={t.landing.heroShowcase.nextSlideAria}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#40434E]/75 bg-[#181920]/90 text-[#FFFFFA] transition hover:border-[#DF5B72]/70 hover:bg-[#232530]"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#181920]/90 text-[#FFFFFA] transition hover:border-[#DF5B72]/70 hover:bg-[#232530] active:scale-95"
                       >
                         <svg
                           aria-hidden="true"
@@ -876,17 +1187,17 @@ export function LandingView({
                     </div>
                   </div>
                 </div>
-              </div>
+              </CinemaReveal>
             </div>
           </div>
         </section>
 
-        {/* Main Asymmetric Section: Catalog & Top Highlights */}
+        {/* Main Asymmetric Section: Unified Catalog & Editorial Top Highlights */}
         <section className="mx-auto w-full max-w-[1920px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
           <div className="grid min-w-0 items-start gap-8 lg:grid-cols-12 xl:gap-10">
             {/* Left: Unified Catalog Grid */}
             <div className="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
-              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <CinemaReveal className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
@@ -900,7 +1211,7 @@ export function LandingView({
                 <div
                   role="tablist"
                   aria-label={t.landing.catalogSection.tabsAria}
-                  className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto"
+                  className="velvet-surface no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl p-1"
                 >
                   {catalogTabs.map((tab) => {
                     const active = catalogFormat === tab.key;
@@ -911,203 +1222,314 @@ export function LandingView({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setCatalogFormat(tab.key)}
-                        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-xl px-3.5 text-xs font-semibold leading-none whitespace-nowrap transition ${
+                        className={`relative inline-flex h-8 shrink-0 items-center justify-center rounded-xl px-3.5 text-xs font-semibold leading-none whitespace-nowrap transition-colors ${
                           active
-                            ? 'bg-accent text-accent-ink shadow-xs'
-                            : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+                            ? 'text-accent-ink'
+                            : 'text-ink-secondary hover:text-ink'
                         }`}
                       >
-                        {tab.label}
+                        {active ? (
+                          <SlidingTabPill layoutId="landing-catalog-format-pill" />
+                        ) : null}
+                        <span className="relative z-10">{tab.label}</span>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </CinemaReveal>
 
-              <div className="grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 xl:grid-cols-[repeat(6,minmax(0,1fr))]">
-                {visibleCatalogItems.map((card) => {
-                  const visual =
-                    CATALOG_CARD_VISUALS[card.id] ??
-                    CATALOG_CARD_VISUALS.frieren;
-                  const mediaId = CATALOG_CARD_MEDIA_IDS[card.id];
-                  const posterKey = `catalog:${card.id}`;
-                  const posterUrl = mediaId
-                    ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
-                    : null;
-                  const showRealPoster =
-                    Boolean(posterUrl) && !failedImages.has(posterKey);
+              <motion.div
+                layout
+                transition={{ duration: 0.38, ease: CINEMA_EASE }}
+                className={
+                  isCompactFiltered
+                    ? 'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))]'
+                    : 'grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 xl:grid-cols-[repeat(6,minmax(0,1fr))]'
+                }
+              >
+                <AnimatePresence mode="popLayout">
+                  {visibleCatalogItems.map((card) => {
+                    const visual =
+                      CATALOG_CARD_VISUALS[card.id] ??
+                      CATALOG_CARD_VISUALS.frieren;
+                    const mediaId = CATALOG_CARD_MEDIA_IDS[card.id];
+                    const posterKey = `catalog:${card.id}`;
+                    const posterUrl = mediaId
+                      ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
+                      : null;
+                    const showRealPoster =
+                      Boolean(posterUrl) && !failedImages.has(posterKey);
 
-                  return (
-                    <article
-                      key={card.id}
-                      className="group flex min-w-0 flex-col gap-2.5"
-                    >
-                      <div
-                        className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br transition duration-300 group-hover:-translate-y-0.5 group-hover:border-accent-bright/60 group-hover:shadow-lg ${visual.gradient}`}
-                      >
-                        {showRealPoster && posterUrl ? (
-                          <Image
-                            src={posterUrl}
-                            alt={card.title}
-                            fill
-                            sizes="(min-width: 1280px) 14vw, (min-width: 640px) 30vw, 48vw"
-                            className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                            onError={() => markImageFailed(posterKey)}
-                          />
-                        ) : (
-                          <PosterArtworkSvg motif={visual.motif} />
-                        )}
-
-                        <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-between gap-1">
-                          <span className="inline-flex h-6 items-center gap-1 rounded-lg border border-[#EAB34B]/40 bg-black/75 px-2 font-mono text-[11px] font-bold tabular-nums text-[#EAB34B] backdrop-blur-md">
-                            ★ {card.score}
-                          </span>
-                          <span
-                            className={`inline-flex h-6 items-center rounded-lg border bg-black/75 px-1.5 text-[10px] font-semibold backdrop-blur-md ${FORMAT_BADGE_OVERLAY[card.formatKey]}`}
+                    if (isCompactFiltered) {
+                      return (
+                        <motion.article
+                          layout
+                          key={card.id}
+                          initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.96 }}
+                          transition={{ duration: 0.32, ease: CINEMA_EASE }}
+                          className="velvet-surface group flex min-w-0 items-stretch gap-4 rounded-2xl p-3.5 transition duration-300 hover:-translate-y-1 hover:border-accent-bright/55 sm:p-4"
+                        >
+                          <div
+                            className={`relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-gradient-to-br sm:w-28 ${visual.gradient}`}
                           >
-                            {card.formatLabel}
-                          </span>
-                        </div>
+                            {showRealPoster && posterUrl ? (
+                              <Image
+                                src={posterUrl}
+                                alt={card.title}
+                                fill
+                                sizes="(min-width: 640px) 112px, 96px"
+                                className="object-cover transition duration-500 group-hover:scale-[1.06]"
+                                onError={() => markImageFailed(posterKey)}
+                              />
+                            ) : (
+                              <PosterArtworkSvg motif={visual.motif} />
+                            )}
+                          </div>
 
-                        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2.5 pt-8">
-                          <div className="flex min-w-0 items-center justify-between gap-1.5 font-mono text-[10px] font-medium tabular-nums text-[#FFFFFA]/85">
-                            <span className="min-w-0 truncate">
-                              {card.statusLabel}
+                          <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex h-6 items-center gap-1 rounded-lg border border-gold/40 bg-gold-soft px-2 font-mono text-[11px] font-bold tabular-nums text-gold">
+                                  ★ {card.score}
+                                </span>
+                                <span className="inline-flex h-6 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2 font-mono text-[10px] font-semibold text-ink-secondary">
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${FORMAT_DOT_CLASSES[card.formatKey]}`}
+                                  />
+                                  {card.formatLabel}
+                                </span>
+                              </div>
+
+                              <h3 className="truncate font-display text-lg font-extrabold tracking-tight text-ink">
+                                {card.title}
+                              </h3>
+
+                              <p className="font-mono text-xs tabular-nums text-ink-muted">
+                                {card.year} · {card.statusLabel}
+                              </p>
+                            </div>
+
+                            <div className="mt-4 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-secondary">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span
+                                    className={`h-2 w-2 rounded-full ${STATUS_DOT_CLASSES[card.statusKey]}`}
+                                  />
+                                  {card.statusLabel}
+                                </span>
+                                <span className="font-semibold text-ink">
+                                  {card.progress}
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    card.statusKey === 'completed'
+                                      ? 'bg-status-completed'
+                                      : 'bg-accent-bright'
+                                  }`}
+                                  style={{ width: `${visual.progressPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </motion.article>
+                      );
+                    }
+
+                    return (
+                      <motion.article
+                        layout
+                        key={card.id}
+                        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ duration: 0.32, ease: CINEMA_EASE }}
+                        className="group flex min-w-0 flex-col gap-2.5"
+                      >
+                        <div
+                          className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-line bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,250,0.08)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-accent-bright/65 group-hover:shadow-[0_18px_36px_-14px_rgba(145,47,64,0.38)] ${visual.gradient}`}
+                        >
+                          {showRealPoster && posterUrl ? (
+                            <Image
+                              src={posterUrl}
+                              alt={card.title}
+                              fill
+                              sizes="(min-width: 1280px) 14vw, (min-width: 640px) 30vw, 48vw"
+                              className="object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
+                              onError={() => markImageFailed(posterKey)}
+                            />
+                          ) : (
+                            <PosterArtworkSvg motif={visual.motif} />
+                          )}
+
+                          <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-between gap-1">
+                            <span className="inline-flex h-6 items-center gap-1 rounded-lg border border-[#EAB34B]/45 bg-black/75 px-2 font-mono text-[11px] font-bold tabular-nums text-[#EAB34B] backdrop-blur-md">
+                              ★ {card.score}
                             </span>
-                            <span className="shrink-0">{card.progress}</span>
+                            <span
+                              className={`inline-flex h-6 items-center rounded-lg border bg-black/75 px-1.5 text-[10px] font-semibold backdrop-blur-md ${FORMAT_BADGE_OVERLAY[card.formatKey]}`}
+                            >
+                              {card.formatLabel}
+                            </span>
+                          </div>
+
+                          <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/92 via-black/50 to-transparent px-2.5 pb-2.5 pt-9">
+                            <div className="flex min-w-0 items-center justify-between gap-1.5 font-mono text-[10px] font-medium tabular-nums text-[#FFFFFA]/90">
+                              <span className="min-w-0 truncate">
+                                {card.statusLabel}
+                              </span>
+                              <span className="shrink-0">{card.progress}</span>
+                            </div>
+                          </div>
+
+                          <div className="absolute inset-x-0 bottom-0 z-10 h-1 bg-white/15">
+                            <div
+                              className={`h-full ${
+                                card.statusKey === 'completed'
+                                  ? 'bg-[#34D399]'
+                                  : 'bg-[#912F40]'
+                              }`}
+                              style={{ width: `${visual.progressPct}%` }}
+                            />
                           </div>
                         </div>
 
-                        <div className="absolute inset-x-0 bottom-0 z-10 h-1 bg-white/15">
-                          <div
-                            className={`h-full ${
-                              card.statusKey === 'completed'
-                                ? 'bg-[#34D399]'
-                                : 'bg-[#912F40]'
-                            }`}
-                            style={{ width: `${visual.progressPct}%` }}
-                          />
+                        <div className="space-y-1 px-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[card.statusKey]}`}
+                            />
+                            <h3 className="truncate font-display text-sm font-semibold text-ink transition-colors group-hover:text-accent-bright">
+                              {card.title}
+                            </h3>
+                          </div>
+                          <p className="truncate font-mono text-[11px] tabular-nums text-ink-muted">
+                            {card.formatLabel} · {card.year}
+                          </p>
                         </div>
-                      </div>
-
-                      <div className="space-y-1 px-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[card.statusKey]}`}
-                          />
-                          <h3 className="truncate font-display text-sm font-semibold text-ink">
-                            {card.title}
-                          </h3>
-                        </div>
-                        <p className="truncate font-mono text-[11px] tabular-nums text-ink-muted">
-                          {card.formatLabel} · {card.year}
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                      </motion.article>
+                    );
+                  })}
+                </AnimatePresence>
+              </motion.div>
             </div>
 
-            {/* Right: Top Highlights Ranked List */}
-            <aside className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5 lg:col-span-4 xl:col-span-3">
-              <div className="flex min-w-0 items-center justify-between gap-2 border-b border-line pb-3.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="h-5 w-1 shrink-0 rounded-full bg-accent"
-                  />
-                  <div className="min-w-0">
-                    <h2 className="truncate font-display text-base font-extrabold tracking-tight text-ink">
-                      {t.landing.catalogSection.rankingTitle}
-                    </h2>
-                    <p className="truncate font-mono text-[10px] text-ink-muted">
-                      {t.landing.catalogSection.rankingSubtitle}
-                    </p>
+            {/* Right: Top Highlights Editorial Panel */}
+            <CinemaReveal
+              delay={0.1}
+              className="min-w-0 lg:col-span-4 xl:col-span-3"
+            >
+              <aside className="velvet-surface min-w-0 rounded-2xl p-4 sm:p-5">
+                <div className="flex min-w-0 items-center justify-between gap-2 border-b border-line pb-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-5 w-1 shrink-0 rounded-full bg-accent"
+                    />
+                    <div className="min-w-0">
+                      <h2 className="truncate font-display text-base font-extrabold tracking-tight text-ink">
+                        {t.landing.catalogSection.rankingTitle}
+                      </h2>
+                      <p className="truncate font-mono text-[10px] text-ink-muted">
+                        {t.landing.catalogSection.rankingSubtitle}
+                      </p>
+                    </div>
                   </div>
+                  <span className="shrink-0 rounded-lg border border-gold/35 bg-gold-soft px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums whitespace-nowrap text-gold">
+                    {t.landing.showcase.avgBadge}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-lg border border-gold/35 bg-gold-soft px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums whitespace-nowrap text-gold">
-                  {t.landing.showcase.avgBadge}
-                </span>
-              </div>
 
-              <ol className="mt-3 divide-y divide-line">
-                {t.landing.catalogSection.ranking.map((item) => {
-                  const mediaId = RANKING_MEDIA_IDS[item.rank];
-                  const visual = mediaId
-                    ? (CATALOG_CARD_VISUALS[mediaId] ??
-                      CATALOG_CARD_VISUALS.frieren)
-                    : CATALOG_CARD_VISUALS.frieren;
-                  const thumbKey = `ranking:${item.rank}`;
-                  const posterUrl = mediaId
-                    ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
-                    : null;
-                  const showThumb =
-                    Boolean(posterUrl) && !failedImages.has(thumbKey);
+                <ol className="mt-3 space-y-1.5">
+                  {t.landing.catalogSection.ranking.map((item) => {
+                    const isFirst = item.rank === '1';
+                    const mediaId = RANKING_MEDIA_IDS[item.rank];
+                    const visual = mediaId
+                      ? (CATALOG_CARD_VISUALS[mediaId] ??
+                        CATALOG_CARD_VISUALS.frieren)
+                      : CATALOG_CARD_VISUALS.frieren;
+                    const thumbKey = `ranking:${item.rank}`;
+                    const posterUrl = mediaId
+                      ? (showcaseMedia?.[mediaId]?.posterUrl ?? null)
+                      : null;
+                    const showThumb =
+                      Boolean(posterUrl) && !failedImages.has(thumbKey);
 
-                  return (
-                    <li
-                      key={item.rank}
-                      className="flex items-center gap-3 py-3 first:pt-2 last:pb-0"
-                    >
-                      <span
-                        className={`w-6 shrink-0 text-center font-display text-2xl font-extrabold leading-none tabular-nums ${
-                          item.rank === '1'
-                            ? 'text-accent-bright'
-                            : 'text-ink-muted/60'
+                    return (
+                      <li
+                        key={item.rank}
+                        className={`group flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition duration-200 hover:translate-x-1 ${
+                          isFirst
+                            ? 'border border-gold/30 bg-gold-soft/45'
+                            : 'border border-transparent hover:border-line hover:bg-elevated/55'
                         }`}
                       >
-                        {item.rank}
-                      </span>
+                        <span
+                          className={`w-7 shrink-0 text-center font-display text-xl font-extrabold leading-none tabular-nums ${
+                            isFirst ? 'text-gold' : 'text-ink-muted/65'
+                          }`}
+                        >
+                          0{item.rank}
+                        </span>
 
-                      <div
-                        className={`relative aspect-[2/3] w-9 shrink-0 overflow-hidden rounded-md border border-line bg-elevated bg-gradient-to-br ${visual.gradient}`}
-                      >
-                        {showThumb && posterUrl ? (
-                          <Image
-                            src={posterUrl}
-                            alt={item.title}
-                            fill
-                            sizes="36px"
-                            className="object-cover"
-                            onError={() => markImageFailed(thumbKey)}
-                          />
-                        ) : (
-                          <PosterArtworkSvg motif={visual.motif} />
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className="truncate font-display text-sm font-bold text-ink">
-                          {item.title}
-                        </p>
-                        <div className="flex items-center gap-2 text-[11px] text-ink-secondary">
-                          <span
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
-                          />
-                          <span>{item.formatLabel}</span>
-                          <span className="text-ink-muted">·</span>
-                          <span className="font-mono tabular-nums text-ink-muted">
-                            {item.progress}
-                          </span>
+                        <div
+                          className={`relative aspect-[2/3] w-9 shrink-0 overflow-hidden rounded-md border border-line bg-elevated bg-gradient-to-br shadow-xs ${visual.gradient}`}
+                        >
+                          {showThumb && posterUrl ? (
+                            <Image
+                              src={posterUrl}
+                              alt={item.title}
+                              fill
+                              sizes="36px"
+                              className="object-cover transition duration-300 group-hover:scale-105"
+                              onError={() => markImageFailed(thumbKey)}
+                            />
+                          ) : (
+                            <PosterArtworkSvg motif={visual.motif} />
+                          )}
                         </div>
-                      </div>
 
-                      <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-gold/30 bg-gold-soft px-2 font-mono text-xs font-bold tabular-nums text-gold">
-                        ★ {item.score}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </aside>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <p className="truncate font-display text-sm font-bold text-ink">
+                            {item.title}
+                          </p>
+                          <div className="flex items-center gap-1.5 text-[11px] text-ink-secondary">
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${FORMAT_DOT_CLASSES[item.formatKey]}`}
+                            />
+                            <span className="truncate">{item.formatLabel}</span>
+                            <span className="text-ink-muted">·</span>
+                            <span className="shrink-0 font-mono tabular-nums text-ink-muted">
+                              {item.progress}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`inline-flex h-7 shrink-0 items-center rounded-lg border px-2 font-mono text-xs font-bold tabular-nums ${
+                            isFirst
+                              ? 'border-gold/45 bg-gold-soft text-gold'
+                              : 'border-gold/25 bg-gold-soft/60 text-gold'
+                          }`}
+                        >
+                          ★ {item.score}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </aside>
+            </CinemaReveal>
           </div>
         </section>
 
-        {/* 4 Minimalist Pillars */}
-        <section className="border-t border-line bg-surface/40">
-          <div className="mx-auto w-full max-w-[1920px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        {/* Interactive Visual Bento Section (4 Pillars) */}
+        <section className="border-t border-line bg-surface/35">
+          <div className="mx-auto w-full max-w-[1920px] px-4 py-14 sm:px-6 sm:py-18 lg:px-10">
+            <CinemaReveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl space-y-2">
                 <div className="flex items-center gap-2.5">
                   <span
@@ -1125,59 +1547,89 @@ export function LandingView({
               <p className="max-w-md text-xs leading-relaxed text-ink-secondary sm:text-sm">
                 {t.landing.pillarsSection.subtitle}
               </p>
-            </div>
+            </CinemaReveal>
 
-            <div className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+            <CinemaStagger className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
               {t.landing.pillarsSection.items.map((pillar) => (
-                <article
-                  key={pillar.number}
-                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-accent-bright/45"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-extrabold text-accent-bright">
-                        {pillar.number}
-                      </span>
-                      <span className="rounded-lg border border-line bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
-                        {pillar.tag}
-                      </span>
+                <CinemaStaggerItem key={pillar.number} className="flex min-w-0">
+                  <article className="velvet-surface group flex w-full min-w-0 flex-col justify-between rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-bright/45">
+                    <div>
+                      <div className="mb-3.5 flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-extrabold text-accent-bright">
+                          {pillar.number}
+                        </span>
+                        <span className="rounded-lg border border-line bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+                          {pillar.tag}
+                        </span>
+                      </div>
+
+                      <BentoPillarPreview
+                        pillarNumber={pillar.number}
+                        searchQuery={t.landing.pillarsSection.bento.searchQuery}
+                        optimisticBadge={
+                          t.landing.pillarsSection.bento.optimisticBadge
+                        }
+                        virtualizedBadge={
+                          t.landing.pillarsSection.bento.virtualizedBadge
+                        }
+                        profileLiveBadge={
+                          t.landing.pillarsSection.bento.profileLiveBadge
+                        }
+                        demoEpisode={demoEpisode}
+                        onIncrementEpisode={() =>
+                          setDemoEpisode((prev) => (prev >= 19 ? 14 : prev + 1))
+                        }
+                      />
+
+                      <h3 className="font-display text-base font-bold leading-snug text-ink">
+                        {pillar.title}
+                      </h3>
+
+                      <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                        {pillar.description}
+                      </p>
                     </div>
 
-                    <h3 className="font-display text-base font-bold leading-snug text-ink">
-                      {pillar.title}
-                    </h3>
-
-                    <p className="text-xs leading-relaxed text-ink-secondary">
-                      {pillar.description}
+                    <p className="mt-5 border-t border-line pt-3 font-mono text-[11px] text-ink-muted">
+                      {pillar.footnote}
                     </p>
-                  </div>
-
-                  <p className="mt-5 border-t border-line pt-3 font-mono text-[11px] text-ink-muted">
-                    {pillar.footnote}
-                  </p>
-                </article>
+                  </article>
+                </CinemaStaggerItem>
               ))}
-            </div>
+            </CinemaStagger>
           </div>
         </section>
 
-        {/* Final CTA Banner */}
+        {/* Final Cinematographic CTA Banner */}
         <section className="mx-auto w-full max-w-[1920px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
-          <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-surface px-5 py-12 text-center shadow-lg sm:px-12 sm:py-14">
-            <div className="bg-koma-glow pointer-events-none absolute inset-0 opacity-85" />
-            <div className="relative mx-auto max-w-2xl space-y-4">
-              <span className="inline-flex h-7 items-center rounded-full border border-accent/40 bg-accent-soft px-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-bright">
-                {t.landing.finalCta.eyebrow}
-              </span>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                {t.landing.finalCta.title}
-              </h2>
-              <p className="text-sm leading-relaxed text-ink-secondary">
-                {t.landing.finalCta.subtitle}
-              </p>
-              <div className="pt-2">{finalCtaSlot}</div>
+          <CinemaReveal>
+            <div className="velvet-surface relative overflow-hidden rounded-3xl px-5 py-12 text-center sm:px-12 sm:py-16">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(640px circle at 20% 20%, rgba(145, 47, 64, 0.22), transparent 62%), radial-gradient(560px circle at 82% 80%, rgba(234, 179, 75, 0.13), transparent 62%)',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/55 to-transparent"
+              />
+              <div className="relative mx-auto max-w-2xl space-y-4">
+                <span className="inline-flex h-7 items-center rounded-full border border-accent/40 bg-accent-soft px-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-bright">
+                  {t.landing.finalCta.eyebrow}
+                </span>
+                <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                  {t.landing.finalCta.title}
+                </h2>
+                <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
+                  {t.landing.finalCta.subtitle}
+                </p>
+                <div className="pt-2">{finalCtaSlot}</div>
+              </div>
             </div>
-          </div>
+          </CinemaReveal>
         </section>
       </main>
 
@@ -1185,7 +1637,10 @@ export function LandingView({
         <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-3 px-4 text-center text-xs text-ink-muted sm:flex-row sm:px-6 sm:text-left lg:px-10">
           <div className="inline-flex items-center gap-3 font-medium text-ink-secondary">
             <KomaLogo variant="full" size="sm" />
-            <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+            <span
+              className="hidden text-line-strong sm:inline"
+              aria-hidden="true"
+            >
               ·
             </span>
             <span className="hidden sm:inline">{t.landing.footer.tagline}</span>
