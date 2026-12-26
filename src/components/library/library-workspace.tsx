@@ -325,7 +325,6 @@ export function LibraryWorkspace({
   const [toastError, setToastError] = useState<string | null>(null);
   const [toastSuccess, setToastSuccess] = useState<string | null>(null);
   const [copiedProfileLink, setCopiedProfileLink] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const entriesRef = useRef<UserEntryDTO[]>(initialEntries);
   const statusFilterRef = useRef<StatusFilter>('all');
@@ -1307,14 +1306,12 @@ export function LibraryWorkspace({
   );
 
   async function handleSignOut() {
-    setIsSigningOut(true);
     try {
       await authClient.signOut();
       router.push('/login');
       router.refresh();
     } catch {
       showErrorToast(t.library.messages.signOutFailed);
-      setIsSigningOut(false);
     }
   }
 
@@ -1653,7 +1650,7 @@ export function LibraryWorkspace({
               </nav>
             </div>
 
-            {/* Compact Summary + Discrete Sign-Out Footer */}
+            {/* Compact Summary Footer */}
             <div className="mt-6 space-y-3 border-t border-line pt-4">
               <div className="grid grid-cols-2 gap-2">
                 <div className="velvet-surface rounded-xl px-2.5 py-2">
@@ -1708,31 +1705,6 @@ export function LibraryWorkspace({
                   </>
                 ) : null}
               </div>
-
-              <button
-                type="button"
-                disabled={isSigningOut}
-                onClick={() => void handleSignOut()}
-                className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-status-dropped/35 bg-status-dropped-soft/35 px-2.5 text-xs font-semibold text-status-dropped transition hover:border-status-dropped/70 hover:bg-status-dropped hover:text-white disabled:opacity-60"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-3.5 w-3.5 shrink-0"
-                >
-                  <path
-                    d="M8 4H5.2A1.2 1.2 0 0 0 4 5.2v9.6A1.2 1.2 0 0 0 5.2 16H8M13 13.5L16.5 10 13 6.5M16 10H8"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span>
-                  {isSigningOut ? t.library.signingOut : t.library.signOut}
-                </span>
-              </button>
             </div>
           </div>
         </aside>
